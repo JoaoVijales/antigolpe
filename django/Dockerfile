@@ -18,4 +18,4 @@ COPY . .
 # Porta padrão do Gunicorn
 EXPOSE 8000
 
-CMD ["gunicorn", "backend.wsgi:application", "--bind", "0.0.0.0:8000"]
+CMD ["gunicorn", "whatsapp_bot.wsgi:application", "--bind", "0.0.0.0:8000"]
