@@ -30,7 +30,7 @@ export default function DashboardPage() {
   return (
     <div>
       <DashboardHeader userName={userName} />
-      <DashboardContent userName={userName} />
+      <DashboardContent />
     </div>
   );
-} 
+}
