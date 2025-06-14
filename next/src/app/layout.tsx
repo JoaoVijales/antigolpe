@@ -4,6 +4,7 @@ import "@/styles/globals.css";
 import "@/styles/style.css";
 import Script from "next/script";
 import Head from "next/head";
+import { AuthProvider } from '@/context/AuthContext';
 
 const roboto = Roboto({
   weight: ['400', '500', '700'],
@@ -74,9 +75,11 @@ export default function RootLayout({
         <Script src="https://www.gstatic.com/firebasejs/9.1.0/firebase-app-compat.js" strategy="beforeInteractive" />
         <Script src="https://www.gstatic.com/firebasejs/9.1.0/firebase-auth-compat.js" strategy="beforeInteractive" />
         {/* <Header activeSectionId="home" /> */}
-        <main style={{ marginBottom: "4rem" }}>
-          {children}
-        </main>
+        <AuthProvider>
+          <main style={{ marginBottom: "4rem" }}>
+            {children}
+          </main>
+        </AuthProvider>
       </body>
     </html>
   );
