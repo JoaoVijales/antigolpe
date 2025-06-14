@@ -1,0 +1,316 @@
+from .models import UserProfile, Plan, Searchs, CodeAssert, User_Error
+from datetime import datetime
+from firebase_admin import auth
+from .utils import decrypt_data, encrypt_data
+import re
+
+
+class FirebaseService():
+    def __init__(self, token):
+        self.token = token
+
+    def verify_firebase_token(self):
+        try:
+            decoded_token = auth.verify_id_token(self.token)
+            uid = decoded_token['uid']
+            match = re.match(r'^telegram:(.*)', uid_telegram)
+            if match:
+                return uid
+            email = decoded_token['email']
+            return [uid, email]
+        
+        except Exception as e:
+            raise Exception(f"Erro ao verificar token: {e}")
+    
+
+        
+    @staticmethod
+    def create_custom_token(telegram_id: str):
+    # Use telegram_id como UID único (ou prefixe com "tg_")
+        uid = f"telegram:{telegram_id}"
+        custom_token = auth.create_custom_token(uid)
+        return custom_token, uid
+
+        
+        
+class UserProfileService():
+    def __init__(self, uid=None, email=None, plan="Free", phone_hash=None, telegram_chat_id=None):
+        self.uid = uid
+        self.email = email
+        self.plan = plan
+        self.phone_hash = phone_hash
+        self.telegram_chat_id = telegram_chat_id
+
+    def save_code_assert(self, code):
+        code_assert = CodeAssert.objects.create(
+            code=code,
+            user=self.get_user_profile_by_uid(),
+            created_at_day=datetime.now().day,
+            created_at_month=datetime.now().month
+        )
+        code_assert.save()
+        return code_assert
+    
+
+    def create_user_anonymous(self):
+        Plans = PlanService()
+        user = self.get_user_profile_by_phone_hash()
+        if user:
+            return user
+        else:
+            user = UserProfile.objects.create(
+                type_user='guest',
+                plan=Plans.get_plan('Free'),
+                phone_hash=self.phone_hash,
+                phone_encrypted=encrypt_data(self.phone_hash),
+            )
+            user.save()
+            return user
+
+    def create_user_checkout(self):
+        Plans = PlanService()
+        user = self.get_user_profile_by_uid()
+        if user:
+            return user
+        else:
+            try:
+                user = UserProfile.objects.create(
+                    firebase_uid=self.uid,
+                    type_user='user',
+                    plan=Plans.get_plan(self.plan),
+                    email_encrypted=encrypt_data(self.email),
+                )
+                user.save()
+                return user
+            except Exception as e:
+                raise Exception(f"Erro ao salvar no banco de dados o usuário: {e}")
+    
+    def create_user_telegram(self):
+        # user não possui telegram_chat_id
+        user = self.get_user_profile_by_telegram_chat_id()
+        if user:
+            return user
+        Plans = PlanService()
+        [token, uid] = FirebaseService.create_custom_token(self.telegram_chat_id)
+        if not token:
+            pass
+        try:
+            user = UserProfile.objects.create(
+                firebase_uid=uid,
+                type_user='user',
+                plan=Plans.get_plan(self.plan),
+                telegram_chat_id=self.telegram_chat_id,
+            )
+            user.save()
+            return user
+        except Exception as e:
+            raise Exception(f"Erro ao salvar no banco de dados o usuário: {e}")
+
+    def update_user_plan(self):
+        if self.uid:
+            user = self.get_user_profile_by_uid()
+        elif self.telegram_chat_id:
+            user = self.get_user_profile_by_telegram_chat_id()
+        else:
+            raise ValueError('Usuário não encontrado')
+        
+        try:
+            user.plan = self.plan
+            user.save()
+            return user
+        except Exception as e:
+            raise Exception(f"Erro ao atualizar o plano do usuário: {e}")
+        
+    def update_user_stripe_customer_id(self):
+        user = self.get_user_profile_by_uid()
+        if user:
+            user.stripe_customer_id = self.stripe_customer_id
+            user.save()
+            return user
+        else:
+            raise ValueError('Usuário não encontrado')
+
+    def update_user_profile_phone(self, code):
+        user = self.get_user_profile_by_uid()
+        code_assert = self.verify_user_phone_number(code)
+        if code_assert:
+            if user:
+                guest = self.get_user_profile_by_phone_hash()
+                if guest:
+                    UserProfile.objects.filter(phone_hash=self.phone_hash).delete()
+                user.phone_hash = self.phone_hash
+                user.phone_encrypted = encrypt_data(self.phone_hash)
+                user.save()
+                return user
+            else:
+                raise ValueError('Usuário não encontrado')
+        else:
+            raise ValueError('Código de verificação inválido')
+    
+    def update_user_profile_telegram(self):
+        user = self.get_user_profile_by_uid()
+        try:
+            user.telegram_chat_id = self.telegram_chat_id
+            user.save()
+            return user
+        except Exception as e:
+            raise Exception(f"Erro ao atualizar o telegram_chat_id do usuário: {e}")
+        
+    def update_user_email(self):
+        user = self.get_user_profile_by_uid()
+        if user:
+            try:    
+                email = encrypt_data(self.email)
+                user.email_encrypted = email
+                user.save()
+            except Exception as e:
+                raise Exception(f"Erro ao atualizar o email do usuário: {e}")
+        else:
+            return None
+
+    def get_user_phone_by_uid(self):
+        user = self.get_user_profile_by_uid()
+        if user:
+            phone_encrypted = user.phone_encrypted
+            phone_decrypted = decrypt_data(phone_encrypted)
+            return phone_decrypted
+        else:
+            return None
+        
+    def get_user_email(self):
+        user = self.get_user_profile_by_uid()
+        if user:
+            email_encrypted = user.email_encrypted
+            email_decrypted = decrypt_data(email_encrypted)
+            return email_decrypted
+        else:
+            return None
+    
+    def get_user_by_stripe_id(self):
+        user = UserProfile.objects.get(stripe_customer_id=self.stripe_customer_id)
+        if user:
+            return user
+        else:
+            return None
+    
+    def get_user_profile_by_telegram_chat_id(self):
+        try:
+            user = UserProfile.objects.get(telegram_chat_id=self.telegram_chat_id)
+            return user
+        except UserProfile.DoesNotExist:
+            return False
+        
+    def verify_user_searchs_limit(self):
+        if self.phone_hash:
+            user = self.get_user_profile_by_phone_hash()
+        if self.telegram_chat_id:
+            user = self.get_user_profile_by_telegram_chat_id
+        if not user:
+            raise ValueError('Usuário não encontrado')
+        
+        searchs = Searchs.objects.filter(user=user)
+        searchs = searchs.filter(month=datetime.now().month)
+        if searchs:
+            if searchs.searchs < searchs.limit:
+                return True
+            else:
+                return False
+        else:
+            new = Searchs.objects.create(
+                limit=user.plan.search_limit,
+                user=user,
+                month=datetime.now().month,
+                searchs=0
+            )
+            new.save()
+            return True
+
+
+    @staticmethod
+    def update_user_searchs(user_profile: UserProfile):
+        try:
+            searchs = Searchs.objects.filter(user=user_profile)
+            searchs = searchs.filter(month=datetime.now().month)
+            searchs.searchs += 1
+            searchs.save()
+        except Exception as e:
+            return Exception(f"Erro ao atualizar o número de buscas do usuário: {e}")
+
+    def get_user_profile_by_uid(self):
+        try:
+            return UserProfile.objects.get(firebase_uid=self.uid)
+        except UserProfile.DoesNotExist:
+            return False
+    
+    def get_user_profile_by_phone_hash(self):
+        try:
+            return UserProfile.objects.get(phone_hash=self.phone_hash)
+        except UserProfile.DoesNotExist:
+            return False
+    
+    def verify_user_phone_number(self, code) -> bool:
+        code_assert = CodeAssert.objects.filter(created_at_day=datetime.now().day, created_at_month=datetime.now().month)
+        if code_assert:
+            if code_assert.status:
+                if type(code) != str:
+                    code = str(code)
+                if code_assert.code == code:
+                    code_assert.status = False
+                    code_assert.save()
+                    return True
+                else:
+                    return False
+            else:
+                return False
+        else:
+            return False
+    
+    def add_user_error(self, error: str):
+        try:
+            user_error = User_Error.objects.create(
+                user=self.user,
+                error=error
+            )
+            user_error.save()
+            return user_error
+        except Exception as e:
+            raise Exception(f"Erro ao criar usuário: {e}")
+
+
+
+
+# garante que os planos padrões estão criados (refatorar para usar o factory)
+class PlanService():
+    def __init__(self):
+        self.names = ['Free', 'Basic', 'Pro']
+        self.search_limit = [1, 10, 100]
+        for name, search_limit in zip(self.names, self.search_limit):
+            try :
+                if Plan.objects.filter(name=name).exists():
+                    continue
+                Plan.objects.create(
+                    name=name,
+                    search_limit=search_limit
+                )
+            except Exception as e:
+                raise Exception(f"Erro ao criar plano {name}: {e}")
+            
+    def get_plan(self, name):
+        try:
+            return Plan.objects.get(name=name)
+        except Plan.DoesNotExist:
+            return None
+        
+    @staticmethod
+    def get_plan_by_price_id(price_id):
+        try:
+            return Plan.objects.get(price_id=price_id)
+        except Plan.DoesNotExist:
+            return None
+
+    @staticmethod
+    def get_plan_by_name(name):
+        try:
+            return Plan.objects.get(name=name)
+        except Plan.DoesNotExist:
+            return None

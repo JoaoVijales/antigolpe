@@ -1,0 +1,140 @@
+/* Styles for the Hero component */
+
+.containerHero {
+  margin: 6rem 0;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  align-items: flex-start;
+  justify-content: flex-start;
+  /* flex-shrink: 0; Remove if not needed */
+  position: relative;
+}
+
+.hero {
+  background: radial-gradient(circle at center bottom, rgba(225, 228, 233, 0.5) -16%, rgba(255, 255, 255, 1) 65%);
+  padding: 64px 200px;
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  justify-content: space-between;
+  /* flex-shrink: 0; Remove if not needed */
+  /* width: 1278px; Remove fixed width */
+  /* height: 375px; Remove fixed height */
+  position: relative;
+  overflow: hidden;
+  width: 100%; /* Use 100% width for responsiveness */
+}
+
+.heroContent {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  align-items: flex-start;
+  justify-content: center;
+  /* flex-shrink: 0; Remove if not needed */
+  width: 554px; /* This might need adjustment for responsiveness */
+  position: relative;
+}
+
+.heroTitle {
+  color: #000000;
+  text-align: left;
+  font-family: "SegoeUi-Semibold", sans-serif;
+  font-size: 2.1rem;
+  font-weight: 600;
+  position: relative;
+  flex: 1;
+}
+
+.text {
+  color: #5c5c5c;
+  text-align: left;
+  font-family: "SegoeUi-Semibold", sans-serif;
+  font-size: 20px;
+  font-weight: 600;
+  position: relative;
+  width: 435px; /* This might need adjustment for responsiveness */
+}
+
+.heroContent button {
+  background: #1eab67;
+  border-radius: 8px;
+  padding: 12px 24px;
+  display: flex;
+  flex-direction: row;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  box-shadow: 2px 4px 4px 0px rgba(0, 0, 0, 0.25);
+  overflow: hidden;
+  cursor: pointer;
+  border: none;
+}
+
+.buttonText {
+  color: #ffffff;
+  text-align: left;
+  font-family: "SegoeUi-Semibold", sans-serif;
+  font-size: 1rem;
+  font-weight: 600;
+  position: relative;
+}
+
+.heroImg {
+  display: flex;
+  flex-direction: row;
+  gap: 10px;
+  align-items: center;
+  justify-content: flex-start;
+  position: relative;
+}
+
+.whtspMockup {
+  border-radius: 46px;
+  width: 322px;
+  height: 651px;
+  position: relative;
+  box-shadow: 8px 8px 12px 0px rgba(0, 0, 0, 0.25);
+  object-fit: cover;
+  aspect-ratio: 322/651;
+}
+
+/* Media queries from old style.css may need to be added here or globally */
+
+@media (max-width: 800px) {
+  .hero {
+    padding: 0;
+    flex-direction: column;
+    height: 70vh;
+    gap: 32px;
+  }
+
+  .heroTitle {
+    text-align: center;
+  }
+
+  .heroContent {
+    padding: 0 2rem;
+    width: 100%;
+    text-align: center;
+    align-items: center;
+  }
+
+  .text {
+    width: 100%;
+    text-align: center;
+  }
+
+  .heroImg {
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .whtspMockup {
+    width: 80%;
+    height: auto;
+  }
+} 

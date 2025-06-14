@@ -1,0 +1,154 @@
+/* Styles for the Pricing component and plan cards */
+
+.pricing {
+  padding: 75px 150px;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  align-items: center;
+  justify-content: flex-start;
+  /* flex-shrink: 0; Remove if not needed */
+  width: 100%;
+  position: relative;
+}
+
+.plans {
+  display: flex;
+  flex-direction: row; /* Default to row, might need media query for column */
+  gap: 32px;
+  align-items: flex-start;
+  justify-content: center;
+  /* flex-shrink: 0; Remove if not needed */
+  position: relative;
+}
+
+/* .plans_dashboard is not needed here, it controls visibility */
+
+.planCard {
+  max-width: 18rem;
+  min-width: 18rem;
+  background: #ffffff;
+  border-radius: 8px;
+  padding: 2.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  /* flex-shrink: 0; Remove if not needed */
+  position: relative;
+  box-shadow: 0px 4px 8px 0px rgba(0, 0, 0, 0.15);
+}
+
+.basic {
+  gap: 48px;
+}
+
+.pro {
+    gap: 44px;
+}
+
+.empr {
+    gap: 32px;
+}
+
+.titleCard {
+  display: flex;
+  flex-direction: row;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+  align-self: stretch;
+  /* flex-shrink: 0; Remove if not needed */
+  position: relative;
+}
+
+.planName {
+  color: var(--heading-color, #000000); /* Use variable or fallback */
+  text-align: center;
+  font-family: var(--font-primary, "Segoe UI", sans-serif); /* Use variable or fallback */
+  font-size: 28px;
+  font-weight: 600;
+  position: relative;
+  flex: 1;
+}
+
+.priceContainer {
+  display: flex;
+  flex-direction: row;
+  gap: 0px;
+  align-items: center;
+  justify-content: center;
+  align-self: stretch; /* Added based on .plan-price from old CSS */
+  /* flex-shrink: 0; Remove if not needed */
+  position: relative;
+}
+
+.price {
+  /* Styles for the price number and currency container */
+  display: flex; /* Added based on .text-price */
+  flex-direction: row; /* Added */
+  gap: 0px; /* Added */
+  align-items: center; /* Added */
+  justify-content: center; /* Added */
+  text-align: center;
+  position: relative;
+}
+
+.currency {
+  font-family: var(--font-secondary, "Roboto", sans-serif); /* Use variable or fallback, Roboto-Bold */
+  font-size: 32px;
+  font-weight: 700;
+}
+
+.value {
+  font-family: var(--font-secondary, "Roboto", sans-serif); /* Use variable or fallback, Roboto-Bold */
+  font-size: 36px;
+  font-weight: 700;
+}
+
+.cents {
+  color: var(--heading-color, #000000); /* Use variable or fallback */
+  text-align: center;
+  font-family: var(--font-secondary, "Roboto", sans-serif); /* Use variable or fallback, Roboto-Bold */
+  font-size: 24px;
+  font-weight: 700;
+  position: relative;
+  width: 34px; /* May need adjustment */
+  height: 45px; /* May need adjustment */
+}
+
+.featuresList {
+  list-style: circle; /* Or replace with custom bullet points */
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+  /* flex-shrink: 0; Remove if not needed */
+  position: relative;
+}
+
+.feature {
+  max-width: 203px; /* May need adjustment for responsiveness */
+  color: var(--text-secondary, #5c5c5c); /* Use variable or fallback */
+  text-align: center;
+  font-family: var(--font-primary, "Segoe UI", sans-serif); /* Use variable or fallback */
+  font-size: 0.85rem;
+  font-weight: 600;
+  position: relative;
+  width: fit-content;
+}
+
+/* Specific styles for plan-benefit2 if needed */
+/* .planBenefit2 { max-width: 180px; } */
+
+.customLabel {
+  color: var(--text-secondary, #797979); /* Use variable or fallback */
+  text-align: center;
+  font-family: var(--font-primary, "Segoe UI", sans-serif); /* Use variable or fallback */
+  font-size: 16px;
+  font-weight: 600;
+  position: relative;
+}
+
+/* Styles for the button are already in Button.module.css */ 

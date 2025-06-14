@@ -1,0 +1,49 @@
+services:
+  php:
+    build: ./php
+    container_name: php-app
+    expose:
+      - "9000"
+    volumes:
+      - ./php/app:/var/www/html
+    restart: always
+    networks:
+      - app-network
+
+  django:
+    build: ./django
+    container_name: django-api
+    expose:
+      - "8000"
+    command: gunicorn whatsapp_bot.wsgi:application --bind 0.0.0.0:8000
+    restart: always
+    networks:
+      - app-network
+
+  nextjs:
+    build: ./next
+    container_name: nextjs-app
+    expose:
+      - "3000"
+    command: npm run start
+    restart: always
+    networks:
+      - app-network
+
+  npm:
+    image: 'jc21/nginx-proxy-manager:latest'
+    container_name: nginx-proxy-manager
+    restart: always
+    ports:
+      - '80:80'
+      - '443:443'
+      - '81:81'    # painel web do NPM
+    volumes:
+      - ./data/npm/data:/data
+      - ./data/npm/letsencrypt:/etc/letsencrypt
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    driver: bridge

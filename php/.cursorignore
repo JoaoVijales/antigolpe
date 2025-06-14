@@ -1,0 +1,14 @@
+# Add directories or file patterns to ignore during indexing (e.g. foo/ or *.csv)
+/node_modules
+/dist
+/docs
+/examples
+/vendor
+default.php
+/storage
+/database
+database
+/data
+data
+/logs
+logs

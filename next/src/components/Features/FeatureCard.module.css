@@ -1,0 +1,86 @@
+.featureCard {
+  background: #ffffff;
+  border-radius: 8px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+  width: 226px;
+  height: 150px;
+  position: relative;
+  box-shadow: 0px 0px 8px 0px rgba(0, 0, 0, 0.15);
+}
+
+.iconContainer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+}
+
+.icon {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+}
+
+.featureTitle {
+  color: #5c5c5c;
+  text-align: center;
+  font-family: "SegoeUi-Semibold", sans-serif;
+  font-size: 1rem;
+  font-weight: 600;
+  padding-inline: 2rem;
+  width: 100%;
+}
+
+.featureDescription {
+  color: #5c5c5c;
+  text-align: center;
+  font-family: "SegoeUi-Semibold", sans-serif;
+  font-size: 0.9rem;
+  font-weight: 600;
+  padding-inline: 1rem;
+}
+
+/* Animações */
+.animateLeft {
+  opacity: 0;
+  transform: translateX(-100px);
+  transition: all 1.5s cubic-bezier(0.165, 0.84, 0.44, 1);
+}
+
+.animateRight {
+  opacity: 0;
+  transform: translateX(100px);
+  transition: all 1.5s cubic-bezier(0.165, 0.84, 0.44, 1);
+}
+
+.animateTop {
+  opacity: 0;
+  transform: translateY(-50px);
+  transition: all 1.5s cubic-bezier(0.165, 0.84, 0.44, 1);
+}
+
+.animateBottom {
+  opacity: 0;
+  transform: translateY(50px);
+  transition: all 1.5s cubic-bezier(0.165, 0.84, 0.44, 1);
+}
+
+.featureCard.animate {
+  opacity: 1;
+  transform: translate(0);
+}
+
+@media (max-width: 800px) {
+  .featureCard {
+    width: 80%;
+    max-width: 250px;
+    height: auto;
+    min-height: 150px;
+  }
+} 

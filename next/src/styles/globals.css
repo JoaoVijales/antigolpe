@@ -1,0 +1,56 @@
+:root {
+  /* Colors */
+  --primary-color: #1eab67;
+  --primary-dark: #066955;
+  --text-color: #000000;
+  --text-secondary: #5c5c5c;
+  --background: #ffffff;
+  
+  /* Fonts */
+  --font-primary: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-secondary: var(--font-secondary), system-ui, -apple-system, sans-serif;
+}
+
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  border: none;
+  text-decoration: none;
+  background: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+menu, ol, ul {
+  list-style-type: none;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-primary);
+  background: var(--background);
+  color: var(--text-color);
+  line-height: 1.5;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+} 

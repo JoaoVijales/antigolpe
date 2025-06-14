@@ -1,0 +1,488 @@
+import json
+from django.http import HttpResponse, JsonResponse
+from django.views.decorators.csrf import csrf_exempt
+from scam_detector.services.message_processor import MessageProcessor # Importe a classe MessageProcessor
+from .models import UserProfile
+from .utils import hash_phone_number, generate_code_assert
+from .services import FirebaseService, UserProfileService, PlanService
+from scam_detector.services.telegram_service import TelegramService
+import logging
+import stripe
+from .settings import STRIPE_WEBHOOK_SECRET, STRIPE_SIGNATURE
+logger = logging.getLogger(__name__)
+
+@csrf_exempt
+def user_register(request):
+    if request.method == 'POST':
+        try:
+            data = json.loads(request.body)
+            firebase_token = data.get('firebaseToken')
+            
+            firebaseService = FirebaseService(firebase_token)
+            uid, email = firebaseService.verify_firebase_token()
+
+            user = UserProfileService(uid, email)
+            user_exists = user.get_user_profile_by_uid()
+
+            if user_exists:
+                return JsonResponse(
+                    {'message': f'Usuário {email} já cadastrado. por favor faça login ou use outro email para se cadastrar.',},
+                    status=200
+                )
+            else:
+                user = user.create_user_checkout()
+                if type(user) == UserProfile:
+                    return JsonResponse(
+                        {'message': f'Usuário {email} registrado com sucesso.',
+                         'uid': user.uid,
+                         },
+                        status=200
+                    )
+                else:
+                    logger.error(f'Erro ao registrar usuário: ERRO:{user}')
+                    return JsonResponse(
+                        {'error': f'Erro ao registrar usuário: ERRO:{user}'},
+                        status=500
+                    )
+        except Exception as e:
+            logger.error(f'Erro na view user_register: {e}')
+            return JsonResponse({'error': str(e)}, status=500)
+        
+@csrf_exempt
+def user_login_google(request):
+    if request.method == 'POST':
+        try:
+            data = json.loads(request.body)
+            firebase_token = data.get('firebaseToken')
+            logger.debug(f'firebase_token: {firebase_token}')
+            
+            firebaseService = FirebaseService(firebase_token)
+            uid, email = firebaseService.verify_firebase_token()
+            logger.debug(f'uid: {uid}, email: {email}')
+
+            user = UserProfileService(uid, email)
+            user_exists = user.get_user_profile_by_uid()
+            logger.debug(f'user_exists: {user_exists}')
+            if user_exists:
+                return JsonResponse({
+                    'message': f'Usuário {email} logado com sucesso.',
+                    'uid': user_exists.firebase_uid,
+                    },
+                    status=200
+                )
+            else:
+                user = user.create_user_checkout()
+                if type(user) == UserProfile:
+                    return JsonResponse({
+                        'message': f'Usuário {email} registrado com sucesso.',
+                        'uid': user.firebase_uid,
+                        },
+                        status=200
+                    )
+                else:
+                    logger.error(f'Erro ao registrar usuário: ERRO:{user}')
+                    return JsonResponse({'error': f'Erro ao registrar usuário: ERRO:{user}'}, status=500)
+        except Exception as e:
+            logger.error(f'Erro na view user_login_google: {e}')
+            return JsonResponse({'error': str(e)}, status=500)
+    else:
+        return JsonResponse({'error': 'Método não permitido.'}, status=405)
+
+@csrf_exempt
+def user_login(request):
+    if request.method == 'POST':
+        logger.info(f'user_login')
+        try:
+            logger.info(f'user_login try')
+            data = json.loads(request.body)
+            firebase_token = data.get('firebaseToken')
+            logger.info(f'firebase_token: {firebase_token}')
+
+            # Não é mais necessário obter a instância do aplicativo Firebase aqui
+            # firebase_app = firebase_admin.get_app()
+
+            # Instancie FirebaseService apenas com o token
+            firebaseService = FirebaseService(firebase_token)
+            uid, email = firebaseService.verify_firebase_token()
+            logger.info(f'uid: {uid}, email: {email}')
+
+            user = UserProfileService(uid, email)
+            user_exists = user.get_user_profile_by_uid()
+            logger.info(f'user_exists: {user_exists}')
+
+            if user_exists:
+                if user_exists.phone_encrypted is not None and user_exists.phone_encrypted != '':
+                    phone = user.get_user_phone_by_uid()
+                else: 
+                    phone = None
+                return JsonResponse(
+                    {
+                    'message': f'Usuário {email} logado com sucesso.',
+                    'uid': user_exists.uid,
+                    'plan': user_exists.plan,
+                    'email': email,
+                    'phone': phone,
+                    },
+                    status=200
+                )
+            else:
+                logger.error(f'Usuário {email} não encontrado.')
+                return JsonResponse(
+                    {
+                        'error': f'Usuário {email} não encontrado.',
+                        'message': f'Email ou senha inválidos.'
+                    },
+                    status=404
+                )
+        except Exception as e:
+            logger.error(f'Erro na view user_login: {e}')
+            return JsonResponse({'error': str(e)}, status=500)
+    else:
+        return JsonResponse({'error': 'Método não permitido.'}, status=405)
+
+@csrf_exempt
+def user_login_telegram(request):
+    if request.method == 'POST':
+        try:
+            data = json.loads(request.body)
+            telegram_chat_id = str(data.get('telegramChatId'))
+            userProfileService = UserProfileService(telegram_chat_id=telegram_chat_id)
+            user_exists = userProfileService.get_user_profile_by_telegram_chat_id()
+
+            if user_exists:
+                FirebaseService = FirebaseService(user_exists.firebase_token)
+                uid, email = FirebaseService.verify_firebase_token()
+                return JsonResponse({
+                    'message': f'Usuário logado com sucesso.',
+                    'uid': user_exists.uid,
+                    'plan': user_exists.plan,
+                }, status=200)
+            else:
+                user_create = userProfileService.create_user_telegram()
+                if type(user_create) == UserProfile:
+                    return JsonResponse({
+                        'message': f'Usuário {user_create.email} registrado com sucesso.',
+                        'uid': user_create.uid,
+                        'plan': user_create.plan,
+                    }, status=200)
+                else:
+                    logger.error(f'Erro ao registrar usuário: ERRO:{user_create}')
+                    return JsonResponse({'error': f'Erro ao registrar usuário: ERRO:{user_create}'}, status=500)
+        except Exception as e:
+            logger.error(f'Erro na view user_login_telegram: {e}')
+            return JsonResponse({'error': str(e)}, status=500)
+    else:
+        return JsonResponse({'error': 'Método não permitido.'}, status=405)
+
+                    
+def user_update_telegram(request):
+    if request.method == 'POST':
+        try:
+            data = json.loads(request.body)
+            firebase_token = data.get('firebaseToken')
+            telegram_chat_id = str(data.get('telegramChatId'))
+
+            firebaseService = FirebaseService(firebase_token)
+            uid, email = firebaseService.verify_firebase_token()
+
+            if uid and email:
+                userProfileService = UserProfileService(uid=uid, email=email, telegram_chat_id=telegram_chat_id)
+                user_exists = userProfileService.get_user_profile_by_uid()
+
+                if user_exists:
+                    userProfileService.update_user_profile_telegram()
+                    return JsonResponse({
+                        'message': 'Telegram chat ID atualizado com sucesso.'}, 
+                        status=200)
+                else:
+                    return JsonResponse({
+                        'error': 'Usuário não encontrado.'}, status=404)
+            else:
+                logger.error(f'Token do Firebase inválido ou expirado.')
+                return JsonResponse({'error': 'Token do Firebase inválido ou expirado.'}, status=401)
+        except Exception as e:
+            logger.error(f'Erro na view user_update_telegram: {e}')
+            return JsonResponse({'error': str(e)}, status=500)
+    else:
+        return JsonResponse({'error': 'Método não permitido.'}, status=405)
+
+
+@csrf_exempt
+def user_upadete_phone_number(request):
+    if request.method == 'POST':
+        try:
+            data = json.loads(request.body)
+            firebase_token = data.get('firebaseToken')
+            phone_number = data.get('phoneNumber')
+            phone_number_hash = hash_phone_number(phone_number)
+
+            firebaseService = FirebaseService(firebase_token)
+            uid, email = firebaseService.verify_firebase_token()
+
+            if uid and email:
+                userProfileService = UserProfileService(uid=uid, email=email, phone_hash=phone_number_hash)
+                user_exists = userProfileService.get_user_profile_by_uid()
+
+                if user_exists:
+                    verify = userProfileService.update_user_phone_number(phone_number_hash)
+                    if type(verify) == UserProfile:
+                        return JsonResponse({
+                            'message': 'Número de telefone atualizado com sucesso.'}, 
+                            status=200)
+                    else:
+                        return JsonResponse({
+                            'error': 'Erro ao atualizar número de telefone.', 
+                            'message': 'codigo de verificação inválido'}, 
+                            status=500)
+                else:
+                    return JsonResponse({
+                        'error': 'Usuário não encontrado.'}, status=404)
+            else:
+                logger.error(f'Token do Firebase inválido ou expirado.')
+                return JsonResponse({'error': 'Token do Firebase inválido ou expirado.'}, status=401)
+        except Exception as e:
+            logger.error(f'Erro na view user_upadete_phone_number: {e}')
+            return JsonResponse({'error': str(e)}, status=500)
+    else:
+        return JsonResponse({'error': 'Método não permitido.'}, status=405)
+
+@csrf_exempt
+def verify_user_phone_number(request):
+    if request.method == 'POST':
+        try:
+            data = json.loads(request.body)
+            firebase_token = data.get('firebaseToken')
+            phone_number = data.get('phoneNumber')
+            phone_number_hash = hash_phone_number(phone_number)
+            firebaseService = FirebaseService(firebase_token)
+            uid, email = firebaseService.verify_firebase_token()
+            if uid and email:
+                userProfileService = UserProfileService(uid=uid, email=email, phone_hash=phone_number_hash)
+                user_exists = userProfileService.get_user_profile_by_uid()
+                if user_exists:
+                    code = generate_code_assert()
+                    userProfileService.save_code_assert(code)
+                    processor = MessageProcessor()
+                    processor.process_send_code_assert(phone_number, code)
+                    return JsonResponse({'message': 'Código de verificação enviado com sucesso.'}, status=200)
+                else:
+                    logger.error(f'Usuário não encontrado.')
+                    return JsonResponse({'error': 'Usuário não encontrado.'}, status=404)
+            else:
+                logger.error(f'Token do Firebase inválido ou expirado.')
+                return JsonResponse({'error': 'Token do Firebase inválido ou expirado.'}, status=401)
+        except Exception as e:
+            logger.error(f'Erro na view verify_user_phone_number: {e}')
+            return JsonResponse({'error': str(e)}, status=500)
+
+
+
+@csrf_exempt
+def stripe_webhook(request):
+    payload = request.body
+    sig_header = request.META.get('HTTP_STRIPE_SIGNATURE')
+    endpoint_secret = STRIPE_SIGNATURE
+
+    try:
+        event = stripe.Webhook.construct_event(
+            payload, sig_header, endpoint_secret
+        )
+    except ValueError:
+        # Payload inválido
+        return HttpResponse(status=400)
+    except stripe.error.SignatureVerificationError:
+        # Assinatura inválida
+        return HttpResponse(status=400)
+
+    # Processar o evento
+    if event['type'] == 'checkout.session.completed':
+        session = event['data']['object']
+        uid = session.get('client_reference_id')
+        email = session.get('customer_details', {}).get('email')
+        stripe_customer_id = session.get('customer')
+        payment_intent = session.get('payment_intent')
+        userProfileService = UserProfileService(uid=uid, email=email, stripe_customer_id=stripe_customer_id)
+        user_exists = userProfileService.get_user_profile_by_uid()
+        if user_exists:
+            userProfileService.update_user_stripe_customer_id()
+            if not user_exists.email_encrypted:
+                user_exists.update_user_email()
+            return JsonResponse({'message': 'stripe_customer_id atualizado com sucesso.'}, status=200)
+        else:
+            try:
+                if payment_intent:
+                    # Reembolsar o pagamento se o usuário não for encontrado
+                    stripe.Refund.create(payment_intent=payment_intent)
+                    logger.error(f'Pagamento reembolsado: usuário {uid} não encontrado.')
+            except Exception as e:
+                logger.error(f'Erro ao reembolsar pagamento: {e}')
+            return JsonResponse({'error': 'Usuário não encontrado. Pagamento reembolsado.'}, status=400)
+    
+    elif event['type'] == 'invoice.payment_failed':
+        invoice = event['data']['object']
+        stripe_customer_id = invoice.get('customer')
+        plan = PlanService.get_plan_by_name('Free')
+        userProfileService = UserProfileService(plan=plan, stripe_customer_id=stripe_customer_id)
+        user_exists = userProfileService.get_user_by_stripe_id()
+        if user_exists:
+            userProfileService.update_user_plan()
+            return JsonResponse({'message': 'o acesso foi restringido com sucesso.'}, status=200)
+        else:
+            logger.error(f'Usuário não encontrado.')
+            return JsonResponse({'error': 'Usuário não encontrado.'}, status=200)
+    
+    elif event['type'] == 'customer.subscription.created':
+        invoice = event['data']['object']
+        payment_intent = invoice.get('payment_intent')
+        invoice.get('payment_intent')
+        price_id = invoice.get('lines', {}).get('data', [{}])[0].get('price', {}).get('id')
+        plan = PlanService.get_plan_by_price_id(price_id)
+        stripe_customer_id = invoice.get('customer')
+        userProfileService = UserProfileService(plan=plan, stripe_customer_id=stripe_customer_id)
+        user_exists = userProfileService.get_user_by_stripe_id()
+        if user_exists:
+            userProfileService.update_user_plan()
+            return JsonResponse({'message': 'o acesso foi restringido com sucesso.'}, status=200)
+        else:
+            try:
+                if payment_intent:
+                    stripe.Refund.create(
+                        payment_intent=invoice.get('payment_intent')
+                    )
+                # Opcional: cancelar a assinatura
+                subscription_id = invoice.get('subscription')
+                if subscription_id:
+                    stripe.Subscription.delete(subscription_id)
+                    logger.error(f'Pagamento de assinatura reembolsado/cancelado: cliente {stripe_customer_id} não encontrado.')
+            except Exception as e:
+                logger.error(f'Erro ao reembolsar/cancelar assinatura: {e}')
+            return JsonResponse({'error': 'Usuário não encontrado. Pagamento reembolsado.'}, status=400)
+    
+    elif event['type'] == 'invoice.paid':
+        renovate = event['data']['object']
+        price_id = renovate.get('lines', {}).get('data', [{}])[0].get('price', {}).get('id') #$ ver se esta correto
+        plan = PlanService.get_plan_by_price_id(price_id)
+        stripe_customer_id = renovate.get('customer')
+        userProfileService = UserProfileService(plan=plan, stripe_customer_id=stripe_customer_id)
+        user_exists = userProfileService.get_user_by_stripe_id()
+        if user_exists:
+            userProfileService.update_user_plan()
+            return JsonResponse({'message': 'Plano renovado com sucesso.'}, status=200)
+        else:
+            logger.error(f'Usuário não encontrado.')
+            return JsonResponse({'error': 'Usuário não encontrado.'}, status=200)
+
+    return HttpResponse(status=200)
+
+
+@csrf_exempt
+def telegram_webhook(request):
+    if request.method == 'POST':
+        telegram_service = TelegramService()
+        processor = MessageProcessor()
+        data = json.loads(request.body)
+        message = data.get('message', {})
+        chat_id = str(message.get('chat', {}).get('id'))
+        text = message.get('text', '')
+        userProfileService = UserProfileService(telegram_chat_id=chat_id)
+        if text.startswith('/start'):
+            # Enviar mensagem de boas-vindas
+            telegram_service.send_hello(chat_id)
+            return JsonResponse({'message': 'Mensagem de boas-vindas enviada.'}, status=200)
+        user_exists = userProfileService.get_user_profile_by_telegram_chat_id()
+        if user_exists:
+            authed = user_exists.verify_user_searchs_limit()
+            if authed:
+                processor.process_inbound_message(
+                    message_body=text,
+                    user_profile=user_exists,
+                    telegram_chat_id=chat_id
+                )
+                return JsonResponse({'message': 'Menssagem enviada.'}, status=200)
+            else:
+                telegram_service.send_message_limit(chat_id)
+                return JsonResponse({'error': 'Limite de pesquisas excedido.'}, status=200)
+        else:
+            return JsonResponse({'error': 'Usuário não encontrado.'}, status=200)
+
+    else:
+        return JsonResponse({'error': 'Método não permitido.'}, status=405)
+    
+@csrf_exempt
+def telegram_login(request):
+    if request.method == 'POST':
+        try:
+            data = json.loads(request.body)
+            chat_id = str(data.get('chat_id'))
+            telegram_chat_id = str(data.get('telegram_chat_id'))
+            userProfileService = UserProfileService(telegram_chat_id=telegram_chat_id)
+            user_exists = userProfileService.get_user_profile_by_telegram_chat_id()
+
+            if user_exists:
+                return JsonResponse({
+                    'message': f'Usuário {user_exists.email} logado com sucesso.',
+                    'uid': user_exists.uid,
+                    'plan': user_exists.plan,
+                    'email': user_exists.email,
+                    'phone': user_exists.phone_encrypted
+                }, status=200)
+            else:
+                return JsonResponse({'error': 'Usuário não encontrado.'}, status=404)
+        except Exception as e:
+            logger.error(f'Erro na view telegram_login: {e}')
+            return JsonResponse({'error': str(e)}, status=500)
+    else:
+        return JsonResponse({'error': 'Método não permitido.'}, status=405)
+
+
+@csrf_exempt
+def twilio_webhook(request):
+    # O Twilio envia dados via POST
+    if request.method == 'POST':
+        try:
+            from_number = request.POST.get('WaId')
+            message_body = request.POST.get('Body')
+
+            if from_number and message_body:
+                from_number_hash = hash_phone_number(from_number)
+                userProfileService = UserProfileService(phone_hash=from_number_hash)
+                user_exists = userProfileService.get_user_profile_by_phone_hash()
+                if user_exists:
+                    authed = user_exists.verify_user_searchs_limit()
+                    if authed:
+                        processor = MessageProcessor()
+                        processor.process_inbound_message(
+                            from_number=from_number,
+                            message_body=message_body,
+                            user_profile=user_exists
+                        )
+                        return HttpResponse('', status=200)
+                    else:
+                        # TODO: Enviar mensagem de limite de buscas atingido
+                        return HttpResponse('', status=200)
+                else:
+                    user_profile = userProfileService.create_user_anonymous()
+                    if type(user_profile) == UserProfile:
+                        processor = MessageProcessor()
+                        processor.process_inbound_message(
+                            from_number=from_number,
+                            message_body=message_body
+                        )
+                        return HttpResponse('', status=200)
+                    else:
+                        # TODO: Enviar mensagem de erro ao criar usuário
+                        logger.error(f'Erro ao criar usuário.')
+                        return HttpResponse('', status=200)
+            else:
+                logger.error(f'Não recebeu número ou mensagem.')
+                # TODO: Enviar mensagem de erro ao não receber número ou mensagem
+                return HttpResponse('', status=200)
+        except Exception as e:
+            logger.error(f'Erro na view twilio_webhook: {e}')
+            # Em caso de erro, ainda retornamos 200 para evitar que o Twilio reenvie a mensagem,
+            return HttpResponse('', status=200)
+
+    else:
+        return HttpResponse('', status=405)
+
+
