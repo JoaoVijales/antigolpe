@@ -93,7 +93,7 @@ export const ProfileContent: React.FC<ProfileContentProps> = ({ user, onUpdatePr
                     </div>
                 )}
             </form>
-            <Device user={user} onUpdateProfile={onUpdateProfile} />
+            <Device  />
 
 
             <div className={styles.securitySection}>
