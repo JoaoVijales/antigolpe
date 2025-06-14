@@ -3,7 +3,6 @@ import { Roboto } from "next/font/google";
 import "@/styles/globals.css";
 import "@/styles/style.css";
 import Script from "next/script";
-import { Header } from "@/components/Header/Header";
 import Head from "next/head";
 
 const roboto = Roboto({

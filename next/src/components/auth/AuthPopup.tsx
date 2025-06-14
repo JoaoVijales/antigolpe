@@ -1,4 +1,5 @@
 import { ReactNode } from 'react';
+import Image from 'next/image';
 import styles from './AuthPopup.module.css';
 
 interface AuthPopupProps {
@@ -37,9 +38,11 @@ export function AuthPopup({
           onClick={onGoogleClick}
           id={`google-${id}`}
         >
-          <img 
-            src="https://www.google.com/favicon.ico" 
-            alt="Ícone do Google" 
+          <Image 
+            src="/logo.png" 
+            alt="Logo" 
+            width={100} 
+            height={100} 
             className={styles.googleIcon}
           />
           <span>Continuar com o Google</span>
@@ -53,4 +56,4 @@ export function AuthPopup({
       </div>
     </div>
   );
-} 
+}

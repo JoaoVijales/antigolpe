@@ -5,7 +5,7 @@ interface ApiFetchOptions {
 }
 
 export class ApiService {
-  static async apiFetch(url: string, options: ApiFetchOptions = {}): Promise<any> {
+  static async apiFetch(url: string, options: ApiFetchOptions = {}): Promise<unknown> {
     const defaultHeaders = {
       'Content-Type': 'application/json',
     };
@@ -24,4 +24,4 @@ export class ApiService {
 
     return response.json();
   }
-} 
+}

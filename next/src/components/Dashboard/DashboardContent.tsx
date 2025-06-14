@@ -2,15 +2,10 @@
 
 import React from 'react';
 import styles from './DashboardContent.module.css';
-import Link from  'next/link';
 import { useRouter } from 'next/navigation';
 import ChatPage from '../Chat/Chat';
 
-interface DashboardContentProps {
-    userName: string;
-}
-
-export const DashboardContent: React.FC<DashboardContentProps> = ({ userName }) => {
+export const DashboardContent: React.FC = () => {
     const router = useRouter();
     return (
         <div className={styles.dashboardContent}>
@@ -63,4 +58,4 @@ export const DashboardContent: React.FC<DashboardContentProps> = ({ userName }) 
  <ChatPage />
         </div>
     );
-}; 
+};

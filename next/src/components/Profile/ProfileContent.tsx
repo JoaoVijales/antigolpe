@@ -15,7 +15,7 @@ interface ProfileContentProps {
 
 export const ProfileContent: React.FC<ProfileContentProps> = ({ user, onUpdateProfile }) => {
     const [displayName, setDisplayName] = useState(user.displayName || '');
-    const [phoneNumber, setPhoneNumber] = useState(user.phoneNumber || '');
+    const [phoneNumber] = useState(user.phoneNumber || '');
     const [isEditing, setIsEditing] = useState(false);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
@@ -153,4 +153,4 @@ export const ProfileContent: React.FC<ProfileContentProps> = ({ user, onUpdatePr
             </div>
         </div>
     );
-}; 
+};

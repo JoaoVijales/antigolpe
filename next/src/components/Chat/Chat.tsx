@@ -2,7 +2,7 @@ import { useState } from "react";
 import styles from "./Chat.module.css";
 
 export default function ChatPage() {
-  const [messages, setMessages] = useState<Array<{text: string}>>([]);
+  const [messages] = useState<Array<{text: string}>>([]);
   const [input, setInput] = useState("");
 
 

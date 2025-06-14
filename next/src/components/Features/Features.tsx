@@ -1,4 +1,4 @@
-import React, { forwardRef, use } from 'react';
+import React, { forwardRef } from 'react';
 import styles from './Features.module.css';
 import FeatureCard from './FeatureCard';
 
@@ -60,4 +60,4 @@ const Features = forwardRef<HTMLElement, FeaturesProps>(({ features }, ref) => {
 
 Features.displayName = 'Features';
 
-export default Features; 
+export default Features;

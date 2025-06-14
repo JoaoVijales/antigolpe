@@ -1,11 +1,10 @@
-import { useEffect, useRef } from 'react';
+import { useEffect } from 'react';
 
 // TODO: Refatorar a lógica de cálculo de progresso se necessário
 const getScrollProgress = (element: HTMLElement): number => {
   const rect = element.getBoundingClientRect();
   const windowHeight = window.innerHeight;
   const elementTop = rect.top;
-  const elementHeight = rect.height;
 
   // Calcula o progresso baseado na posição do elemento
   let progress = 0;

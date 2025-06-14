@@ -1,10 +1,9 @@
 'use client';
 
-import React, { createContext, useContext, useState, useEffect, ReactNode, useCallback } from 'react';
-import { useRouter } from 'next/navigation'; // Importar useRouter
+import React, { createContext, useContext, useState, ReactNode, useCallback } from 'react';
 // Importar e inicializar o Firebase SDK v9+ de forma adequada para Next.js
 import { initializeApp, getApps, getApp } from 'firebase/app';
-import { getAuth, onAuthStateChanged, User, signInWithEmailAndPassword, createUserWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, signOut } from 'firebase/auth'; // Importar funções de auth
+import { getAuth } from 'firebase/auth'; // Importar funções de auth
 
 // TODO: Importar backendService
 // import { backendService } from '@/services/api'; // Ajustar o caminho conforme necessário
@@ -213,4 +212,4 @@ export function useAuthContext() {
     throw new Error('useAuthContext deve ser usado dentro de um AuthProvider');
   }
   return context;
-} 
+}

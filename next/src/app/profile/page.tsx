@@ -2,14 +2,11 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { useAuthContext } from '@/context/AuthContext';
 import { DashboardHeader } from '@/components/DashboardHeader/DashboardHeader';
 import { ProfileContent } from '@/components/Profile/ProfileContent';
 
 export default function ProfilePage() {
   const router = useRouter();
-  // USAR O CONTEXTO DE AUTENTICAÇÃO
-  //const { user, loading, updateProfile } = useAuthContext();
   const [userName, setUserName] = useState('');
   const user = {
     displayName: 'John Doe',
@@ -21,7 +18,7 @@ export default function ProfilePage() {
     // Implemente a lógica de atualização do perfil aqui
     // Por exemplo, você pode chamar uma API para atualizar os dados do usuário
     // e atualizar o estado local do componente
-    return 
+    return;
   };
 
   useEffect(() => {
@@ -58,4 +55,4 @@ export default function ProfilePage() {
       />
     </div>
   );
-} 
+}

@@ -14,7 +14,7 @@ interface SelectedPlan {
 
 export default function CheckoutPage() {
   const router = useRouter();
-  const { user, isAuthenticated } = useAuthContext();
+  const { isAuthenticated } = useAuthContext();
   const [loading, setLoading] = useState(true);
   const [selectedPlan, setSelectedPlan] = useState<SelectedPlan | null>(null);
 
@@ -47,4 +47,4 @@ export default function CheckoutPage() {
 
     </main>
   );
-} 
+}

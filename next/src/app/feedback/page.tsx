@@ -2,7 +2,6 @@
 
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { useAuthContext } from '@/context/AuthContext';
 import { DashboardHeader } from '@/components/DashboardHeader/DashboardHeader';
 import { FeedbackContent } from '@/components/Feedback/FeedbackContent';
 import styles from './page.module.css';
@@ -49,4 +48,4 @@ export default function FeedbackPage() {
       </main>
     </div>
   );
-} 
+}

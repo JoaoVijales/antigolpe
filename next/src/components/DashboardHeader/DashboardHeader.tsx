@@ -1,7 +1,6 @@
 import React from 'react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
-import { useAuthContext } from '@/context/AuthContext';
 import styles from './DashboardHeader.module.css';
 
 interface DashboardHeaderProps {
@@ -10,16 +9,6 @@ interface DashboardHeaderProps {
 
 export const DashboardHeader: React.FC<DashboardHeaderProps> = ({ userName }) => {
   const router = useRouter();
-//   const { logout } = useAuthContext();
-
-//   const handleLogout = async () => {
-//     try {
-//       await logout();
-//       router.push('/');
-//     } catch (error) {
-//       console.error('Erro ao fazer logout:', error);
-//     }
-//   };210
 
   return (
     <header className={styles.header}>

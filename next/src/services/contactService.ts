@@ -1,5 +1,3 @@
-import { backendService } from './backendService';
-
 interface ContactResponse {
   success: boolean;
   message: string;
@@ -32,4 +30,4 @@ export const contactService = {
       };
     }
   }
-}; 
+};
