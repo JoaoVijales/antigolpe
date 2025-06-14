@@ -32,7 +32,7 @@ class BackendService {
       method: 'POST',
       body: JSON.stringify({ idToken }),
     });
-    return response;
+    return response as AuthResponse;
   }
 
   async loginWithGoogle(idToken: string): Promise<AuthResponse> {
@@ -40,7 +40,7 @@ class BackendService {
       method: 'POST',
       body: JSON.stringify({ idToken }),
     });
-    return response;
+    return response as AuthResponse;
   }
 
   async register(idToken: string): Promise<AuthResponse> {
@@ -48,7 +48,7 @@ class BackendService {
       method: 'POST',
       body: JSON.stringify({ idToken }),
     });
-    return response;
+    return response as AuthResponse;
   }
 
   async updatePhone(phoneNumber: string): Promise<ProfileResponse> {
@@ -56,7 +56,7 @@ class BackendService {
       method: 'POST',
       body: JSON.stringify({ phoneNumber }),
     });
-    return response;
+    return response as ProfileResponse;
   }
 
   async verifyPhone(code: string): Promise<ProfileResponse> {
@@ -64,7 +64,7 @@ class BackendService {
       method: 'POST',
       body: JSON.stringify({ code }),
     });
-    return response;
+    return response as ProfileResponse;
   }
 
   async updateProfile(data: { displayName: string; phoneNumber: string }): Promise<ProfileResponse> {
@@ -72,10 +72,10 @@ class BackendService {
       method: 'PUT',
       body: JSON.stringify(data),
     });
-    return response;
+    return response as ProfileResponse;
   }
 }
 
 export const backendService = new BackendService();
 
-// TODO: Considerar refatorar para funções em vez de classe estática, comum em services em JS/TS modernos 
+// TODO: Considerar refatorar para funções em vez de classe estática, comum em services em JS/TS modernos
