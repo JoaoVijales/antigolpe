@@ -2,33 +2,33 @@ services:
   php:
     build: ./php
     container_name: php-app
-    expose:
-      - "9000"
+    ports:
+      - "9000:9000"
     volumes:
       - ./php/app:/var/www/html
     restart: always
     networks:
-      - app-network
+      - nginx-net
 
   django:
     build: ./django
     container_name: django-api
-    expose:
-      - "8000"
+    ports:
+      - "8000:8000"
     command: gunicorn whatsapp_bot.wsgi:application --bind 0.0.0.0:8000
     restart: always
     networks:
-      - app-network
+      - nginx-net
 
   nextjs:
     build: ./next
     container_name: nextjs-app
-    expose:
-      - "3000"
+    ports:
+      - "3000:3000"
     command: npm run start
     restart: always
     networks:
-      - app-network
+      - nginx-net
 
   npm:
     image: 'jc21/nginx-proxy-manager:latest'
@@ -42,8 +42,8 @@ services:
       - ./data/npm/data:/data
       - ./data/npm/letsencrypt:/etc/letsencrypt
     networks:
-      - app-network
+      - nginx-net
 
 networks:
-  app-network:
-    driver: bridge
+  nginx-net:
+    external: true
