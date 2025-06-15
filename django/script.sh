@@ -1,7 +1,12 @@
-
+#!/bin/sh
+echo "Running makemigrations..."
 python manage.py makemigrations
+
+echo "Running migrate..."
 python manage.py migrate --noinput
 
-# python manage.py collectstatic
+echo "Running collectstatic..."
+python manage.py collectstatic --noinput
 
+echo "Starting application..."
 exec "$@"
