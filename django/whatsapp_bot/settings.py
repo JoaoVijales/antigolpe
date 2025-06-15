@@ -33,7 +33,7 @@ STRIPE_WEBHOOK_SECRET = os.environ.get('STRIPE_WEBHOOK_SECRET')
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = ['d311-2804-12a0-5005-c200-20ee-c070-dbf6-ce4f.ngrok-free.app', '127.0.0.1', 'localhost']
+ALLOWED_HOSTS = ['127.0.0.1', 'localhost', 'app.vijales.com']
 
 
 # Application definition
