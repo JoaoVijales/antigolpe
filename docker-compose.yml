@@ -28,7 +28,7 @@ services:
     restart: always
     volumes:
       - static_volume:/usr/share/nginx/html/static  # Monta os arquivos estáticos na pasta padrão do Nginx
-      - ./nginx-static.conf:/etc/nginx/conf.d/default.conf:ro  # Configuração customizada do nginx
+      - ./infra/nginx/conf.d/nginx-static.conf:/etc/nginx/conf.d/default.conf  # Configuração customizada do nginx
     networks:
       - nginx-net
 
