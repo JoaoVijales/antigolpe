@@ -18,4 +18,8 @@ COPY . .
 # Porta padrão do Gunicorn
 EXPOSE 8000
 
+COPY script.sh /app/script.sh
+RUN chmod +x /app/script.sh
+ENTRYPOINT ["/app/script.sh"]
+
 CMD ["gunicorn", "whatsapp_bot.wsgi:application", "--bind", "0.0.0.0:8000"]
