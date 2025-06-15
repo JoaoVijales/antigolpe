@@ -30,18 +30,3 @@ def main():
 if __name__ == '__main__':
     main()
 
-def set_webhook():
-    """Set the webhook for the Telegram bot."""
-    url = f"https://api.telegram.org/bot{settings.TELEGRAM_BOT_TOKEN}/setWebhook"
-    data = {
-        "url": settings.TELEGRAM_WEBHOOK_URL,
-        "allowed_updates": ["message", "edited_message", "channel_post"]
-    }
-
-    try:
-        response = requests.post(url, json=data)
-        response.raise_for_status()
-        logger.info("Webhook set successfully.")
-    except requests.exceptions.RequestException as e:
-        logger.error(f"Failed to set webhook: {e}")
-
