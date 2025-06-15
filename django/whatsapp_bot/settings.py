@@ -177,6 +177,7 @@ CORS_ALLOW_HEADERS = [
 
 CSRF_TRUSTED_ORIGINS = [
     'https://d311-2804-12a0-5005-c200-20ee-c070-dbf6-ce4f.ngrok-free.app',
+    'https://app.vijales.com',
 ]
 
 
