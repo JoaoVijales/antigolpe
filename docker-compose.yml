@@ -6,6 +6,8 @@ services:
       - "9000:9000"
     volumes:
       - ./php/app:/var/www/html
+      - ./php/public:/var/www/html/public
+      - ./php/resources:/var/www/html/resources
     restart: always
     networks:
       - nginx-net
