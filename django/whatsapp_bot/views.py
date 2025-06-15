@@ -208,7 +208,7 @@ def user_update_telegram(request):
 
 
 @csrf_exempt
-def user_upadete_phone_number(request):
+def user_update_phone_number(request):
     if request.method == 'POST':
         try:
             data = json.loads(request.body)
