@@ -3,14 +3,17 @@
 import React from 'react';
 import styles from './DashboardContent.module.css';
 import { useRouter } from 'next/navigation';
+import Image from 'next/image';
 import ChatPage from '../Chat/Chat';
+import IconSettings from '../Icons/IconSettings';
+import IconHelp from '../Icons/IconHelp';
 
 export const DashboardContent: React.FC = () => {
     const router = useRouter();
     return (
         <div className={styles.dashboardContent}>
             <div className={styles.containerInline}>
-                <div>
+                <div style={{ width: '45%' }}>
                     <div className={styles.welcomeSection}>
                         <h2>Bem-vindo(a)!</h2>
                         <p>Gerencie sua conta e acompanhe suas atividades</p>
@@ -19,11 +22,23 @@ export const DashboardContent: React.FC = () => {
                         <h3>Ações Rápidas</h3>
                         <div className={styles.actionsGrid}>
                             <button className={styles.actionButton} onClick={() => router.push('/profile')}>
-                                <span className={styles.actionIcon}>⚙️</span>
+                                <span className={styles.actionIcon}>
+                                    <IconSettings
+                                        width={48} 
+                                        height={48} 
+                                        strokeWidth={16}
+                                        />
+                                </span>
                                 Configurações
                             </button>
                             <button className={styles.actionButton} onClick={() => router.push('/feedback')}>
-                                <span className={styles.actionIcon}>❓</span>
+                                <span className={styles.actionIcon}>
+                                    <IconHelp
+                                        width={48}
+                                        height={48}
+                                        strokeWidth={8}
+                                        />
+                                </span>
                                 Suporte
                             </button>
                         </div>
@@ -55,7 +70,6 @@ export const DashboardContent: React.FC = () => {
                 </div>
                 
             </div>
- <ChatPage />
         </div>
     );
 };

@@ -16,15 +16,15 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({ userName }) =>
         <div className={styles.menuLogo}>
           <Image
             // Use the correct relative path for the image in public/
-            src="/images/logo-icon0.png"
+            src="/images/logo.png"
             alt="AntiGolpe Logo"
-            width={48}
-            height={52}
+            width={64}
+            height={64}
             // Use styles.logoIcon
             className={styles.logoIcon}
           />
           <div className={styles.logoName}> {/* Use styles.logoName */}
-            <h1 className={styles.logoNameText}>AntiGolpe</h1> {/* Use styles.logoNameText */}
+            <h1 className={styles.logoNameText}>É Cilada Bot!</h1> {/* Use styles.logoNameText */}
           </div>
         </div>
         <div className={styles.userMenu}>

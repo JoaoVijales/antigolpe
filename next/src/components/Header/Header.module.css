@@ -56,7 +56,7 @@
 }
 
 .logoNameText {
-  color: var(--heading-color, #000000); /* Using variable or fallback */
+  color: #FFFFFF; /* Using variable or fallback */
   text-align: left;
   font-family: var(--font-primary, "Segoe UI", sans-serif); /* Using variable or fallback */
   font-size: 20px;

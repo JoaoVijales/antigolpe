@@ -11,21 +11,21 @@ export default function DashboardPage() {
   const { user, loading } = useAuthContext();
   const [userName, setUserName] = useState('');
 
-  useEffect(() => {
-    if (!loading && !user) {
-      router.push('/login');
-    } else if (user) {
-      setUserName(user.displayName || user.email || 'Usuário');
-    }
-  }, [user, loading, router]);
+//   useEffect(() => {
+//     if (!loading && !user) {
+//       router.push('/login');
+//     } else if (user) {
+//       setUserName(user.displayName || user.email || 'Usuário');
+//     }
+//   }, [user, loading, router]);
 
-  if (loading) {
-    return <div>Carregando...</div>;
-  }
+//   if (loading) {
+//     return <div>Carregando...</div>;
+//   }
 
-  if (!user) {
-    return null;
-  }
+//   if (!user) {
+//     return null;
+//   }
 
   return (
     <div>

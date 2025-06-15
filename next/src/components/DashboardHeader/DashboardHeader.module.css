@@ -33,8 +33,8 @@
 }
 
 .logoIcon {
-  width: 48px;
-  height: 52px;
+  width: 4rem;
+  height: 4rem;
   object-fit: cover;
 }
 
@@ -47,7 +47,7 @@
 }
 
 .logoNameText {
-  color: var(--heading-color, #000000); /* Using variable or fallback */
+  color: var(--color-yellow); /* Using variable or fallback */
   text-align: left;
   font-family: var(--font-primary, "Segoe UI", sans-serif); /* Using variable or fallback */
   font-size: 20px;
@@ -57,22 +57,29 @@
 .logoutButton {
   padding: 0.5rem 1.5rem;
   background-color: transparent; /* Default state */
-  color: #1eab67; /* Using variable or fallback */
-  border: 0.1rem solid #1eab67; /* Basic border */
+  color: var(--color-blue); /* Using variable or fallback */
+  border: 0.1rem solid var(--color-blue); /* Basic border */
   border-radius: 4px;
   cursor: pointer;
   transition: all 0.3s ease; /* Smooth transition */
 }
 
 .logoutButton:hover {
-  background-color: var(--primary-color, #1eab67); /* Highlight on hover */
-  color: #ffffff;
-  border-color: var(--primary-color, #1eab67);
-} 
+  background-color: var(--color-yellow); /* Highlight on hover */
+  color: var(--background); /* Change text color on hover */
+  border-color: var(--color-yellow);
+}
 
 .userMenu {
   display: flex;
   flex-direction: row;
   align-items: center;
   gap: 10px;
+}
+
+.userName {
+  color: var(--color-yellow); /* Using variable or fallback */
+  font-family: var(--font-primary, "Segoe UI", sans-serif); /* Using variable or fallback */
+  font-size: 0.9rem;
+  font-weight: 600;
 }

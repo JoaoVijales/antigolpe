@@ -103,18 +103,18 @@ export const ProfileContent: React.FC<ProfileContentProps> = ({ user, onUpdatePr
                         <span className={styles.buttonIcon}>🔑</span>
                         Alterar Senha
                     </button>
-                    <button className={styles.securityButton}>
+                    {/* <button className={styles.securityButton}>
                         <span className={styles.buttonIcon}>📱</span>
                         Autenticação em Duas Etapas
                     </button>
                     <button className={styles.securityButton}>
                         <span className={styles.buttonIcon}>🔒</span>
                         Sessões Ativas
-                    </button>
+                    </button> */}
                 </div>
             </div>
 
-            <div className={styles.preferencesSection}>
+            {/* <div className={styles.preferencesSection}>
                 <h3>Preferências</h3>
                 <div className={styles.preferencesOptions}>
                     <div className={styles.preferenceItem}>
@@ -150,7 +150,7 @@ export const ProfileContent: React.FC<ProfileContentProps> = ({ user, onUpdatePr
                         </div>
                     </div>
                 </div>
-            </div>
+            </div> */}
         </div>
     );
 };

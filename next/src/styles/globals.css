@@ -2,10 +2,14 @@
   /* Colors */
   --primary-color: #1eab67;
   --primary-dark: #066955;
-  --text-color: #000000;
+  --text-color: #FFFFFF;
   --text-secondary: #5c5c5c;
-  --background: #ffffff;
-  
+  --background: #1E1E1E;
+  --color-yellow: #FFD400;
+  --color-blue: #3BA6FF;
+  --color-gray: #CCCCCC;
+
+
   /* Fonts */
   --font-primary: 'Segoe UI', system-ui, -apple-system, sans-serif;
   --font-secondary: var(--font-secondary), system-ui, -apple-system, sans-serif;

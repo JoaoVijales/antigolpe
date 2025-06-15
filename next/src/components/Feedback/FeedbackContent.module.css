@@ -2,6 +2,7 @@
   max-width: 800px;
   margin: 0 auto;
   padding: 2rem;
+  background: var(--background);
 }
 
 .feedbackHeader {
@@ -11,12 +12,12 @@
 
 .feedbackHeader h2 {
   font-size: 2rem;
-  color: #333;
+  color: var(--color-yellow);
   margin-bottom: 0.5rem;
 }
 
 .feedbackHeader p {
-  color: #666;
+  color: var(--color-gray);
   font-size: 1.1rem;
 }
 
@@ -37,7 +38,7 @@
 }
 
 .feedbackForm {
-  background: white;
+    background-color: #2b2b2b;
   padding: 1.5rem;
   border-radius: 8px;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
@@ -51,39 +52,43 @@
 .formGroup label {
   display: block;
   margin-bottom: 0.5rem;
-  color: #333;
+  color: var(--color-gray);
   font-weight: 500;
 }
 
 .select {
   width: 100%;
   padding: 0.75rem;
-  border: 1px solid #ced4da;
+  border: 1px solid var(--text-secondary) !important;
   border-radius: 4px;
   font-size: 1rem;
-  background-color: white;
+  color: var(--color-gray);
+  background-color: var(--background);
   transition: border-color 0.2s;
+  outline: none;
 }
 
 .select:focus {
   outline: none;
-  border-color: #28a745;
+  border-color: var(--color-blue) !important;
 }
 
 .textarea {
   width: 100%;
   padding: 0.75rem;
-  border: 1px solid #ced4da;
+  border: 1px solid var(--text-secondary) !important;
   border-radius: 4px;
   font-size: 1rem;
   resize: vertical;
   min-height: 120px;
   transition: border-color 0.2s;
+  background-color: var(--background);
+  color: var(--color-gray);
 }
 
 .textarea:focus {
   outline: none;
-  border-color: #28a745;
+  border-color: var(--color-blue) !important;
 }
 
 .formActions {
@@ -92,28 +97,30 @@
   margin-top: 1.5rem;
 }
 
-.submitButton {
-  background: #28a745;
-  color: white;
+.submitButton {   
+  color: var(--color-blue);
   border: none;
   padding: 0.75rem 1.5rem;
+  border: 1px solid var(--color-blue) ;
   border-radius: 4px;
   font-size: 1rem;
   cursor: pointer;
-  transition: background-color 0.2s;
+  transition: all 0.2s;
 }
 
 .submitButton:hover:not(:disabled) {
-  background: #218838;
+  background: var(--color-yellow);
+  color: var(--background);
+  border: 1px solid var(--color-yellow);
 }
 
 .submitButton:disabled {
-  background: #6c757d;
+  background: var(--color-gray);
   cursor: not-allowed;
 }
 
 .feedbackInfo {
-  background: white;
+  background: #2b2b2b;
   padding: 1.5rem;
   border-radius: 8px;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
@@ -121,7 +128,7 @@
 
 .feedbackInfo h3 {
   font-size: 1.3rem;
-  color: #333;
+  color: var(--color-yellow);
   margin-bottom: 1.5rem;
   text-align: center;
 }
@@ -135,13 +142,22 @@
 .infoCard {
   text-align: center;
   padding: 1.5rem;
-  background: #f8f9fa;
+  background: var(--background);
   border-radius: 6px;
   transition: transform 0.2s;
 }
 
 .infoCard:hover {
   transform: translateY(-5px);
+  background-color: var(--color-yellow);
+}
+
+.infoCard:hover h4 {
+  color: var(--background);
+}
+
+.infoCard:hover p {
+  color: var(--background);
 }
 
 .infoIcon {
@@ -152,12 +168,12 @@
 
 .infoCard h4 {
   font-size: 1.1rem;
-  color: #333;
+  color: var(--color-gray);
   margin-bottom: 0.5rem;
 }
 
 .infoCard p {
-  color: #666;
+  color: var(--color-gray);
   font-size: 0.9rem;
   margin: 0;
 }

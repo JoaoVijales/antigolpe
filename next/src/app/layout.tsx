@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Roboto } from "next/font/google";
 import "@/styles/globals.css";
-import "@/styles/style.css";
 import Script from "next/script";
 import Head from "next/head";
 import { AuthProvider } from '@/context/AuthContext';
@@ -14,26 +13,26 @@ const roboto = Roboto({
 });
 
 export const metadata: Metadata = {
-    title: "AntiGolpe",
+    title: "É Cilada Bot",
     description: "Verifique anúncios em segundos e evite cair em golpes",
-    keywords: "anti golpe, verificação de anúncios, segurança online",
-    authors: [{ name: "AntiGolpe Team" }],
-    creator: "AntiGolpe Team",
+    keywords: "não caia em golpes, verificação de anúncios, segurança online, é cilada bot, proteção online",
+    authors: [{ name: "ECiladaBot Team" }],
+    creator: "ECiladaBot Team",
     themeColor: "#ffffff",
-    applicationName: "AntiGolpe",
+    applicationName: "EciladaBot",
     icons: {
-      icon: "/images/logo-icon0.png",
-      apple: "/images/logo-icon0.png",
+      icon: "/images/logo.png",
+      apple: "/images/logo.png",
       other: [
         { rel: "manifest", url: "/manifest.json" },
-        { rel: "apple-touch-icon", url: "/images/logo-icon0.png" }
+        { rel: "apple-touch-icon", url: "/images/logo.png" }
       ]
     },
     appleWebApp: {
       capable: true,
       statusBarStyle: "default",
       title: "AntiGolpe",
-      startupImage: "/images/logo-icon0.png"
+      startupImage: "/images/logo.png"
     },
     viewport: {
       width: "device-width",

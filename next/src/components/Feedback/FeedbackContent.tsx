@@ -56,7 +56,6 @@ export const FeedbackContent: React.FC<FeedbackContentProps> = ({ onSubmit }) =>
             value={type}
             onChange={(e) => setType(e.target.value)}
             className={styles.select}
-            required
             defaultValue={""}
             
           >

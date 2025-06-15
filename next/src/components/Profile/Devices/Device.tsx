@@ -33,13 +33,14 @@ export default function Device() {
             <div className={styles.devices}>
                 <div className={styles.devicesGroup}>
                     <h3>whatsapp</h3>
-                    <button
+                    <p>Em breve!</p>
+                    {/* <button
                         className={styles.editButton}
                         onClick={() => setIsEditing(!isEditing)}
                         
                     >
                         {isEditing ? 'Cancelar' : 'Editar Perfil'}
-                    </button>
+                    </button> */}
                 </div>
 
                 <div className={styles.devicesGroup}>
