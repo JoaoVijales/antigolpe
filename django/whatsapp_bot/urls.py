@@ -25,7 +25,6 @@ urlpatterns = [
     path('auth/login/', views.user_login, name='user_login'),
     path('auth/login/google/', views.user_login_google, name='user_login_google'),
     path('auth/register/', views.user_register, name='user_register'),
-    path('auth/update-plan/', views.user_update_plan, name='user_update_plan'),
-    path('auth/update-phone/', views.user_upadete_phone_number, name='user_update_phone'),
+    path('auth/update-phone/', views.user_update_phone_number, name='user_update_phone'),
     path('stripe/webhook/', views.stripe_webhook, name='stripe_webhook'),
 ]
