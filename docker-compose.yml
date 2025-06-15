@@ -17,6 +17,8 @@ services:
       - "8000:8000"
     command: gunicorn whatsapp_bot.wsgi:application --bind 0.0.0.0:8000
     restart: always
+    volumes:
+       - static_volume:/app/staticfiles
     networks:
       - nginx-net
 
@@ -41,6 +43,7 @@ services:
     volumes:
       - ./data/npm/data:/data
       - ./data/npm/letsencrypt:/etc/letsencrypt
+      - static_volume:/app/staticfiles
     networks:
       - nginx-net
 
