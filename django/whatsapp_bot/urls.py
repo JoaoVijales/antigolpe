@@ -21,10 +21,11 @@ from . import views
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('webhook/', views.twilio_webhook, name='twilio_webhook'),
+    path('twilio/webhook/', views.twilio_webhook, name='twilio_webhook'),
     path('auth/login/', views.user_login, name='user_login'),
     path('auth/login/google/', views.user_login_google, name='user_login_google'),
     path('auth/register/', views.user_register, name='user_register'),
     path('auth/update-phone/', views.user_update_phone_number, name='user_update_phone'),
     path('stripe/webhook/', views.stripe_webhook, name='stripe_webhook'),
+    path('telegram/webhook/', views.telegram_webhook, name='telegram_webhook'),
 ]
