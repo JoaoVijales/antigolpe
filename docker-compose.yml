@@ -8,6 +8,7 @@ services:
       - ./php/app:/var/www/html
       - ./php/public:/var/www/html/public
       - ./php/resources:/var/www/html/resources
+      - ./php/vendor:/var/www/html/vendor
     restart: always
     networks:
       - nginx-net
