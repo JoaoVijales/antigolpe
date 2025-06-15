@@ -13,7 +13,7 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 def set_webhook():
-    url = f"https://api.telegram.org/bot{settings.TELEGRAM_BOT_TOKEN}/setWebhook"
+    url = f"https://api.telegram.org/bot{settings.TELEGRAM_ACCESS_TOKEN}/setWebhook"
     data = {
         "url": settings.TELEGRAM_WEBHOOK_URL,
         "allowed_updates": ["message", "edited_message", "channel_post"]
