@@ -39,7 +39,7 @@ services:
     ports:
       - "8080:80"
     volumes:
-      - ./django/staticfiles:/usr/share/nginx/html
+      - ./django/staticfiles:/usr/share/nginx/html/static
     networks:
       - nginx-net
 
