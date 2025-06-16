@@ -44,8 +44,15 @@ const AuthModal = ({ isOpen, onOpenChange, initialTab = "login", selectedPlan })
             if (activeTab == 'register') {
                 const response = await register(token);
                 if (!response.ok) {
-                    const errorData = await response.json();
-                    throw new Error(errorData.message || 'Falha ao comunicar com o backend.');
+                    let errorMessage = 'Falha ao comunicar com o backend para login com Google.';
+                    try {
+                        const errorData = await response.clone().json();
+                        errorMessage = errorData.message || errorMessage;
+                    } catch (jsonErr) {
+                        console.error('Erro ao ler JSON da resposta do backend:', jsonErr);
+                    }
+                    console.error('Resposta do backend:', response);
+                    throw new Error(errorMessage);
                 }
                 if (selectedPlan.ref == "Gratuito") {
                     route.push(url_telegram_bot);
@@ -55,13 +62,20 @@ const AuthModal = ({ isOpen, onOpenChange, initialTab = "login", selectedPlan })
                 }
                 else if (selectedPlan.ref == "Pro") {
                     route.push(url_stripe_pro);
-                } 
+                }
             }
             if (activeTab == 'login') {
                 const response = await login(token);
                 if (!response.ok) {
-                    const errorData = await response.json();
-                    throw new Error(errorData.message || 'Falha ao comunicar com o backend.');
+                    let errorMessage = 'Falha ao comunicar com o backend para login com Google.';
+                    try {
+                        const errorData = await response.clone().json();
+                        errorMessage = errorData.message || errorMessage;
+                    } catch (jsonErr) {
+                        console.error('Erro ao ler JSON da resposta do backend:', jsonErr);
+                    }
+                    console.error('Resposta do backend:', response);
+                    throw new Error(errorMessage);
                 }
                 if (selectedPlan) {
                     if (selectedPlan.ref == "Gratuito") {
@@ -140,8 +154,15 @@ const AuthModal = ({ isOpen, onOpenChange, initialTab = "login", selectedPlan })
             const token = await result.user.getIdToken();
             const response = await backendService.loginWithGoogle(token);
             if (!response.ok) {
-                const errorData = await response.json();
-                throw new Error(errorData.message || 'Falha ao comunicar com o backend para login com Google.');
+                let errorMessage = 'Falha ao comunicar com o backend para login com Google.';
+                try {
+                    const errorData = await response.clone().json();
+                    errorMessage = errorData.message || errorMessage;
+                } catch (jsonErr) {
+                    console.error('Erro ao ler JSON da resposta do backend:', jsonErr);
+                }
+                console.error('Resposta do backend:', response);
+                throw new Error(errorMessage);
             }
 
             toast({
@@ -213,7 +234,7 @@ const AuthModal = ({ isOpen, onOpenChange, initialTab = "login", selectedPlan })
         setConfirmPassword('');
         setError('');
     }
-    
+
     return (
         <Dialog open={isOpen} onOpenChange={(open) => {
             if (!open) clearForm();
