@@ -153,8 +153,8 @@ TELEGRAM_ACCESS_TOKEN = os.environ.get('TELEGRAM_ACCESS_TOKEN')
 TELEGRAM_WEBHOOK_URL = os.environ.get('TELEGRAM_WEBHOOK_URL')
 
 CORS_ALLOWED_ORIGINS = [
-    "https://app.eciladabot.com.br",
-    "https://eciladabot.com.br",
+    "app.eciladabot.com.br",
+    "eciladabot.com.br",
     # Adicione outras origens se necessário (ex: para desenvolvimento local)
     # "http://localhost:8000",
     # "http://127.0.0.1:8000",
@@ -176,10 +176,8 @@ CORS_ALLOW_HEADERS = [
 ]
 
 CSRF_TRUSTED_ORIGINS = [
-    'https://eciladabot.com.br',
-    'https://app.eciladabot.com.br',
-    'https://dashboard.eciladabot.com.br'
-    ,
+    'eciladabot.com.br',
+    'app.eciladabot.com.br',
 ]
 
 
