@@ -3,10 +3,10 @@
 import React from 'react';
 import styles from './DashboardContent.module.css';
 import { useRouter } from 'next/navigation';
-import Image from 'next/image';
-import ChatPage from '../Chat/Chat';
-import IconSettings from '../Icons/IconSettings';
-import IconHelp from '../Icons/IconHelp';
+// import Image from 'next/image';
+// import ChatPage from '../Chat/Chat';
+import IconSettings from '@/components/Icons/IconSettings';
+import IconHelp from '@/components/Icons/IconHelp';
 
 export const DashboardContent: React.FC = () => {
     const router = useRouter();
