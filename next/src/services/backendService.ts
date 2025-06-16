@@ -30,7 +30,7 @@ class BackendService {
   async login(idToken: string): Promise<AuthResponse> {
     const response = await ApiService.apiFetch(`${this.backendUrl}/auth/login/`, {
       method: 'POST',
-      body: JSON.stringify({ idToken }),
+      body: JSON.stringify({ firebaseToken:idToken }),
     });
     return response as AuthResponse;
   }
@@ -38,7 +38,7 @@ class BackendService {
   async loginWithGoogle(idToken: string): Promise<AuthResponse> {
     const response = await ApiService.apiFetch(`${this.backendUrl}/auth/login/google/`, {
       method: 'POST',
-      body: JSON.stringify({ idToken }),
+      body: JSON.stringify({ firebaseToken: idToken }),
     });
     return response as AuthResponse;
   }
@@ -53,7 +53,7 @@ class BackendService {
   async register(idToken: string): Promise<AuthResponse> {
     const response = await ApiService.apiFetch(`${this.backendUrl}/auth/register/`, {
       method: 'POST',
-      body: JSON.stringify({ idToken }),
+      body: JSON.stringify({ firebaseToken: idToken }),
     });
     return response as AuthResponse;
   }
@@ -85,7 +85,7 @@ class BackendService {
   async update_telegram_id(telegram_id: string): Promise<ProfileResponse> {
     const response = await ApiService.apiFetch(`${this.backendUrl}/auth/telegram/update/`, {
       method: 'POST',
-      body: JSON.stringify({ telegram_id }),
+      body: JSON.stringify({ telegramChatId: telegram_id }),
     });
     return response as ProfileResponse;
   }
