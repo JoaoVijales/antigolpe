@@ -175,7 +175,7 @@ CORS_ALLOW_HEADERS = [
 ]
 
 CSRF_TRUSTED_ORIGINS = [
-    'https://aeciladabot.com.br',
+    'https://eciladabot.com.br',
     'https://app.eciladabot.com.br',
     'https://dashboard.eciladabot.com.br'
     ,
