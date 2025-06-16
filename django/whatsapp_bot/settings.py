@@ -33,7 +33,7 @@ STRIPE_WEBHOOK_SECRET = os.environ.get('STRIPE_WEBHOOK_SECRET')
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = ['127.0.0.1', 'localhost', 'app.vijales.com']
+ALLOWED_HOSTS = ['127.0.0.1', 'localhost', 'https://app.eciladabot.com.br']
 
 
 # Application definition
@@ -153,7 +153,7 @@ TELEGRAM_ACCESS_TOKEN = os.environ.get('TELEGRAM_ACCESS_TOKEN')
 TELEGRAM_WEBHOOK_URL = os.environ.get('TELEGRAM_WEBHOOK_URL')
 
 CORS_ALLOWED_ORIGINS = [
-    "https://cyan-stinkbug-337154.hostingersite.com",
+    "https://app.eciladabot.com.br",
     # Adicione outras origens se necessário (ex: para desenvolvimento local)
     # "http://localhost:8000",
     # "http://127.0.0.1:8000",
@@ -175,8 +175,10 @@ CORS_ALLOW_HEADERS = [
 ]
 
 CSRF_TRUSTED_ORIGINS = [
-    'https://d311-2804-12a0-5005-c200-20ee-c070-dbf6-ce4f.ngrok-free.app',
-    'https://app.vijales.com',
+    'https://aeciladabot.com.br',
+    'https://app.eciladabot.com.br',
+    'https://dashboard.eciladabot.com.br'
+    ,
 ]
 
 

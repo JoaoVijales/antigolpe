@@ -1,3 +1,4 @@
+from datetime import datetime
 import json
 from django.http import HttpResponse, JsonResponse
 from django.views.decorators.csrf import csrf_exempt
@@ -9,6 +10,7 @@ from scam_detector.services.telegram_service import TelegramService
 import logging
 import stripe
 from .settings import STRIPE_WEBHOOK_SECRET, STRIPE_SIGNATURE
+
 logger = logging.getLogger(__name__)
 
 @csrf_exempt
@@ -32,18 +34,30 @@ def user_register(request):
             else:
                 user = user.create_user_checkout()
                 if type(user) == UserProfile:
-                    return JsonResponse(
+                    expires_in = expires_in = datetime.timedelta(days=5)
+                    session_cookie = firebaseService.create_cookies(expires_in)
+                    response = JsonResponse(
                         {'message': f'Usuário {email} registrado com sucesso.',
-                         'uid': user.uid,
-                         },
+                        'uid': user.uid,
+                        },
                         status=200
                     )
+                    response.set_cookies(
+                        "session",
+                        session_cookie,
+                        max_age=expires_in.total_seconds(),
+                        httponly=True,
+                        secure=True,  # use HTTPS!
+                        samesite="Strict"
+                    )
+                    return response
                 else:
                     logger.error(f'Erro ao registrar usuário: ERRO:{user}')
                     return JsonResponse(
                         {'error': f'Erro ao registrar usuário: ERRO:{user}'},
                         status=500
                     )
+
         except Exception as e:
             logger.error(f'Erro na view user_register: {e}')
             return JsonResponse({'error': str(e)}, status=500)
@@ -64,21 +78,43 @@ def user_login_google(request):
             user_exists = user.get_user_profile_by_uid()
             logger.debug(f'user_exists: {user_exists}')
             if user_exists:
-                return JsonResponse({
-                    'message': f'Usuário {email} logado com sucesso.',
-                    'uid': user_exists.firebase_uid,
+                expires_in = expires_in = datetime.timedelta(days=5)
+                session_cookie = firebaseService.create_cookies(expires_in)
+                response = JsonResponse(
+                    {'message': f'Usuário {email} registrado com sucesso.',
+                    'uid': user.uid,
                     },
                     status=200
                 )
+                response.set_cookies(
+                    "session",
+                    session_cookie,
+                    max_age=expires_in.total_seconds(),
+                    httponly=True,
+                    secure=True,  # use HTTPS!
+                    samesite="Strict"
+                )
+                return response
             else:
                 user = user.create_user_checkout()
                 if type(user) == UserProfile:
-                    return JsonResponse({
-                        'message': f'Usuário {email} registrado com sucesso.',
-                        'uid': user.firebase_uid,
+                    expires_in = expires_in = datetime.timedelta(days=5)
+                    session_cookie = firebaseService.create_cookies(expires_in)
+                    response = JsonResponse(
+                        {'message': f'Usuário {email} registrado com sucesso.',
+                        'uid': user.uid,
                         },
                         status=200
                     )
+                    response.set_cookies(
+                        "session",
+                        session_cookie,
+                        max_age=expires_in.total_seconds(),
+                        httponly=True,
+                        secure=True,  # use HTTPS!
+                        samesite="Strict"
+                    )
+                    return response
                 else:
                     logger.error(f'Erro ao registrar usuário: ERRO:{user}')
                     return JsonResponse({'error': f'Erro ao registrar usuário: ERRO:{user}'}, status=500)
@@ -96,26 +132,17 @@ def user_login(request):
             logger.info(f'user_login try')
             data = json.loads(request.body)
             firebase_token = data.get('firebaseToken')
-            logger.info(f'firebase_token: {firebase_token}')
-
-            # Não é mais necessário obter a instância do aplicativo Firebase aqui
-            # firebase_app = firebase_admin.get_app()
-
-            # Instancie FirebaseService apenas com o token
             firebaseService = FirebaseService(firebase_token)
             uid, email = firebaseService.verify_firebase_token()
-            logger.info(f'uid: {uid}, email: {email}')
-
             user = UserProfileService(uid, email)
             user_exists = user.get_user_profile_by_uid()
-            logger.info(f'user_exists: {user_exists}')
-
+            logger.debug(f'user_exists: {user_exists}')
             if user_exists:
                 if user_exists.phone_encrypted is not None and user_exists.phone_encrypted != '':
                     phone = user.get_user_phone_by_uid()
                 else: 
                     phone = None
-                return JsonResponse(
+                response = JsonResponse(
                     {
                     'message': f'Usuário {email} logado com sucesso.',
                     'uid': user_exists.uid,
@@ -125,6 +152,17 @@ def user_login(request):
                     },
                     status=200
                 )
+                expires_in = expires_in = datetime.timedelta(days=5)
+                session_cookie = firebaseService.create_cookies(expires_in)
+                response.set_cookies(
+                    "session",
+                    session_cookie,
+                    max_age=expires_in.total_seconds(),
+                    httponly=True,
+                    secure=True,  # use HTTPS!
+                    samesite="Strict"
+                )
+                return response
             else:
                 logger.error(f'Usuário {email} não encontrado.')
                 return JsonResponse(
@@ -140,55 +178,70 @@ def user_login(request):
     else:
         return JsonResponse({'error': 'Método não permitido.'}, status=405)
 
-@csrf_exempt
-def user_login_telegram(request):
+def fast_login(request):
     if request.method == 'POST':
+        session_cookie = request.COOKIES.get("session")
+        if not session_cookie:
+            return JsonResponse({"error": "Não autenticado"}, status=401)
         try:
-            data = json.loads(request.body)
-            telegram_chat_id = str(data.get('telegramChatId'))
-            userProfileService = UserProfileService(telegram_chat_id=telegram_chat_id)
-            user_exists = userProfileService.get_user_profile_by_telegram_chat_id()
-
+            decoded = FirebaseService.verify_session_cookie(session_cookie)
+            uid = decoded['uid']
+            user = UserProfileService(uid)
+            user_exists = user.get_user_profile_by_uid()
+            searchs = user.get_user_searchs_by_uid() 
             if user_exists:
-                FirebaseService = FirebaseService(user_exists.firebase_token)
-                uid, email = FirebaseService.verify_firebase_token()
                 return JsonResponse({
-                    'message': f'Usuário logado com sucesso.',
-                    'uid': user_exists.uid,
-                    'plan': user_exists.plan,
-                }, status=200)
+                        'message': f'Usuário {user_exists.email} logado com sucesso.',
+                        'email': user_exists.email,
+                        'plan': user_exists.plan,
+                        'limit': searchs.limit,
+                        'limit_used': searchs.searchs,
+                    },
+                    status=200
+                )
             else:
-                user_create = userProfileService.create_user_telegram()
-                if type(user_create) == UserProfile:
-                    return JsonResponse({
-                        'message': f'Usuário {user_create.email} registrado com sucesso.',
-                        'uid': user_create.uid,
-                        'plan': user_create.plan,
-                    }, status=200)
-                else:
-                    logger.error(f'Erro ao registrar usuário: ERRO:{user_create}')
-                    return JsonResponse({'error': f'Erro ao registrar usuário: ERRO:{user_create}'}, status=500)
+                return JsonResponse({"error": "Usuário não encontrado"}, status=404)
         except Exception as e:
-            logger.error(f'Erro na view user_login_telegram: {e}')
-            return JsonResponse({'error': str(e)}, status=500)
+            return JsonResponse({"error": "Não autenticado"}, status=401)
+    else:
+        return JsonResponse({'error': 'Método não permitido.'}, status=405)
+
+
+@csrf_exempt
+def user_logout(request):
+    if request.method == 'POST':
+        logger.info(f'user_logout')
+        try:
+            logger.info(f'user_logout try')
+            response = JsonResponse(
+                {
+                    'message': 'Usuário deslogado com sucesso.',
+                },
+                status=200
+            )
+            response.delete_cookie("session")
+            return response
+        except Exception as e:
+            logger.error(f'Erro na view user_logout: {e}')
+            return JsonResponse({'error ': str(e)}, status=500)
     else:
         return JsonResponse({'error': 'Método não permitido.'}, status=405)
 
                     
 def user_update_telegram(request):
     if request.method == 'POST':
+        session_cookie = request.COOKIES.get("session")
+        if not session_cookie:
+            return JsonResponse({"error": "Não autenticado"}, status=401)
         try:
+            decoded = FirebaseService.verify_session_cookie(session_cookie)
+            uid = decoded['uid']
+            email = decoded['email']               
             data = json.loads(request.body)
-            firebase_token = data.get('firebaseToken')
             telegram_chat_id = str(data.get('telegramChatId'))
-
-            firebaseService = FirebaseService(firebase_token)
-            uid, email = firebaseService.verify_firebase_token()
-
             if uid and email:
                 userProfileService = UserProfileService(uid=uid, email=email, telegram_chat_id=telegram_chat_id)
                 user_exists = userProfileService.get_user_profile_by_uid()
-
                 if user_exists:
                     userProfileService.update_user_profile_telegram()
                     return JsonResponse({
@@ -405,32 +458,6 @@ def telegram_webhook(request):
         else:
             return JsonResponse({'error': 'Usuário não encontrado.'}, status=200)
 
-    else:
-        return JsonResponse({'error': 'Método não permitido.'}, status=405)
-    
-@csrf_exempt
-def telegram_login(request):
-    if request.method == 'POST':
-        try:
-            data = json.loads(request.body)
-            chat_id = str(data.get('chat_id'))
-            telegram_chat_id = str(data.get('telegram_chat_id'))
-            userProfileService = UserProfileService(telegram_chat_id=telegram_chat_id)
-            user_exists = userProfileService.get_user_profile_by_telegram_chat_id()
-
-            if user_exists:
-                return JsonResponse({
-                    'message': f'Usuário {user_exists.email} logado com sucesso.',
-                    'uid': user_exists.uid,
-                    'plan': user_exists.plan,
-                    'email': user_exists.email,
-                    'phone': user_exists.phone_encrypted
-                }, status=200)
-            else:
-                return JsonResponse({'error': 'Usuário não encontrado.'}, status=404)
-        except Exception as e:
-            logger.error(f'Erro na view telegram_login: {e}')
-            return JsonResponse({'error': str(e)}, status=500)
     else:
         return JsonResponse({'error': 'Método não permitido.'}, status=405)
 

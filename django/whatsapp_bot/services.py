@@ -6,24 +6,32 @@ import re
 
 
 class FirebaseService():
-    def __init__(self, token):
+    def __init__(self, token,):
         self.token = token
+        self.uid_telegram
+        
 
     def verify_firebase_token(self):
         try:
             decoded_token = auth.verify_id_token(self.token)
             uid = decoded_token['uid']
-            match = re.match(r'^telegram:(.*)', uid_telegram)
-            if match:
-                return uid
             email = decoded_token['email']
             return [uid, email]
         
         except Exception as e:
             raise Exception(f"Erro ao verificar token: {e}")
+        
+    def create_cookie(self, expires_in):    
+        session_cookie = auth.create_session_cookie(self.id_token, expires_in=expires_in)
+        return session_cookie
+    
+    @staticmethod
+    def verify_session_cookie(session_cookie):
+        session_cookie = auth.verify_session_cookie(session_cookie)
+        return session_cookie
+    
     
 
-        
     @staticmethod
     def create_custom_token(telegram_id: str):
     # Use telegram_id como UID único (ou prefixe com "tg_")
@@ -61,8 +69,7 @@ class UserProfileService():
             user = UserProfile.objects.create(
                 type_user='guest',
                 plan=Plans.get_plan('Free'),
-                phone_hash=self.phone_hash,
-                phone_encrypted=encrypt_data(self.phone_hash),
+                
             )
             user.save()
             return user
@@ -97,7 +104,7 @@ class UserProfileService():
         try:
             user = UserProfile.objects.create(
                 firebase_uid=uid,
-                type_user='user',
+                type_user='guest',
                 plan=Plans.get_plan(self.plan),
                 telegram_chat_id=self.telegram_chat_id,
             )
@@ -148,8 +155,11 @@ class UserProfileService():
             raise ValueError('Código de verificação inválido')
     
     def update_user_profile_telegram(self):
-        user = self.get_user_profile_by_uid()
         try:
+            user = self.get_user_profile_by_uid()
+            user_anonymous = self.get_user_profile_by_telegram_chat_id()
+            if user_anonymous:
+                UserProfile.objects.filter(type_user='guest').filter(telegram_chat_id=self.telegram_chat_id).delete()
             user.telegram_chat_id = self.telegram_chat_id
             user.save()
             return user
@@ -199,6 +209,14 @@ class UserProfileService():
             return user
         except UserProfile.DoesNotExist:
             return False
+    
+    def get_user_searchs_by_uid(self):
+        user = self.get_user_profile_by_uid()
+        if user:
+            searchs = Searchs.objects.filter(user=user)
+            return searchs
+        else:
+            return None
         
     def verify_user_searchs_limit(self):
         if self.phone_hash:
