@@ -39,7 +39,13 @@ def user_register(request):
                     session_cookie = firebaseService.create_cookie(expires_in)
                     response = JsonResponse(
                         {'message': f'Usuário {email} registrado com sucesso.',
-                        'uid': user_exists.firebase_uid,
+                        'user': {
+                            'uid': user_exists.firebase_uid,
+                            'plan': user_exists.plan,
+                            'email': email,
+                            'limit': user_exists.limit,
+                            'limit_used': user_exists.limit_used,
+                            }
                         },
                         status=200
                     )
@@ -81,9 +87,16 @@ def user_login_google(request):
             if user_exists:
                 expires_in = expires_in = timedelta(days=5)
                 session_cookie = firebaseService.create_cookie(expires_in)
+                searchs = user.get_user_searchs_by_uid() 
                 response = JsonResponse(
                     {'message': f'Usuário {email} registrado com sucesso.',
-                    'uid': user_exists.firebase_uid,
+                    'user': {
+                        'uid': user_exists.firebase_uid,
+                        'email': user_exists.email,
+                        'plan': user_exists.plan,
+                        'limit': searchs.limit,
+                        'limit_used': searchs.searchs,
+                        },
                     },
                     status=200
                 )
@@ -99,12 +112,20 @@ def user_login_google(request):
             else:
                 user = userProfileService.create_user_checkout()
                 user_exists = userProfileService.get_user_profile_by_uid()
+ 
                 if type(user) == UserProfile:
                     expires_in = expires_in = timedelta(days=5)
                     session_cookie = firebaseService.create_cookie(expires_in)
+                    searchs = user.get_user_searchs_by_uid()
                     response = JsonResponse(
                         {'message': f'Usuário {email} registrado com sucesso.',
-                        'uid': user_exists.firebase_uid,
+                        'user': {
+                            'uid': user_exists.firebase_uid,
+                            'email': user_exists.email,
+                            'plan': user_exists.plan,
+                            'limit': searchs.limit,
+                            'limit_used': searchs.searchs,
+                        },
                         },
                         status=200
                     )
@@ -144,13 +165,17 @@ def user_login(request):
                     phone = user.get_user_phone_by_uid()
                 else: 
                     phone = None
+                searchs = user.get_user_searchs_by_uid() 
                 response = JsonResponse(
                     {
                     'message': f'Usuário {email} logado com sucesso.',
-                    'uid': user_exists.firebase_uid,
-                    'plan': user_exists.plan,
-                    'email': email,
-                    'phone': phone,
+                    'user': {
+                        'uid': user_exists.firebase_uid,
+                        'email': user_exists.email,
+                        'plan': user_exists.plan,
+                        'limit': searchs.limit,
+                        'limit_used': searchs.searchs,
+                    }
                     },
                     status=200
                 )
@@ -194,10 +219,13 @@ def fast_login(request):
             if user_exists:
                 return JsonResponse({
                         'message': f'Usuário {user_exists.email} logado com sucesso.',
-                        'email': user_exists.email,
-                        'plan': user_exists.plan,
-                        'limit': searchs.limit,
-                        'limit_used': searchs.searchs,
+                        'user': {
+                            'uid': user_exists.firebase_uid,
+                            'email': user_exists.email,
+                            'plan': user_exists.plan,
+                            'limit': searchs.limit,
+                            'limit_used': searchs.searchs,
+                        },
                     },
                     status=200
                 )
