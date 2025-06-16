@@ -23,8 +23,8 @@ def user_register(request):
             firebaseService = FirebaseService(firebase_token)
             uid, email = firebaseService.verify_firebase_token()
 
-            user = UserProfileService(uid, email)
-            user_exists = user.get_user_profile_by_uid()
+            userProfileService = UserProfileService(uid, email)
+            user_exists = userProfileService.get_user_profile_by_uid()
 
             if user_exists:
                 return JsonResponse(
@@ -32,13 +32,14 @@ def user_register(request):
                     status=200
                 )
             else:
-                user = user.create_user_checkout()
+                user = userProfileService.create_user_checkout()
+                user_exists = userProfileService.get_user_profile_by_uid()
                 if type(user) == UserProfile:
                     expires_in = expires_in = timedelta(days=5)
                     session_cookie = firebaseService.create_cookie(expires_in)
                     response = JsonResponse(
                         {'message': f'Usuário {email} registrado com sucesso.',
-                        'uid': user.firebase_uid,
+                        'uid': user_exists.firebase_uid,
                         },
                         status=200
                     )
@@ -74,15 +75,15 @@ def user_login_google(request):
             uid, email = firebaseService.verify_firebase_token()
             logger.debug(f'uid: {uid}, email: {email}')
 
-            user = UserProfileService(uid, email)
-            user_exists = user.get_user_profile_by_uid()
+            userProfileService = UserProfileService(uid, email)
+            user_exists = userProfileService.get_user_profile_by_uid()
             logger.debug(f'user_exists: {user_exists}')
             if user_exists:
                 expires_in = expires_in = timedelta(days=5)
                 session_cookie = firebaseService.create_cookie(expires_in)
                 response = JsonResponse(
                     {'message': f'Usuário {email} registrado com sucesso.',
-                    'uid': user.firebase_uid,
+                    'uid': user_exists.firebase_uid,
                     },
                     status=200
                 )
@@ -96,13 +97,14 @@ def user_login_google(request):
                 )
                 return response
             else:
-                user = user.create_user_checkout()
+                user = userProfileService.create_user_checkout()
+                user_exists = userProfileService.get_user_profile_by_uid()
                 if type(user) == UserProfile:
                     expires_in = expires_in = timedelta(days=5)
                     session_cookie = firebaseService.create_cookie(expires_in)
                     response = JsonResponse(
                         {'message': f'Usuário {email} registrado com sucesso.',
-                        'uid': user.firebase_uid,
+                        'uid': user_exists.firebase_uid,
                         },
                         status=200
                     )
