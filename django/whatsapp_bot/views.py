@@ -42,7 +42,7 @@ def user_register(request):
                         },
                         status=200
                     )
-                    response.set_cookies(
+                    response.set_cookie(
                         "session",
                         session_cookie,
                         max_age=expires_in.total_seconds(),
@@ -86,7 +86,7 @@ def user_login_google(request):
                     },
                     status=200
                 )
-                response.set_cookies(
+                response.set_cookie(
                     "session",
                     session_cookie,
                     max_age=expires_in.total_seconds(),
@@ -154,7 +154,7 @@ def user_login(request):
                 )
                 expires_in = expires_in = timedelta(days=5)
                 session_cookie = firebaseService.create_cookie(expires_in)
-                response.set_cookies(
+                response.set_cookie(
                     "session",
                     session_cookie,
                     max_age=expires_in.total_seconds(),
