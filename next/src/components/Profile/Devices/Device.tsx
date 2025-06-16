@@ -1,3 +1,4 @@
+'use client'
 import React, {useState } from 'react';
 import styles from './Device.module.css';
 import TelegramLogin from './Telegram/TelegramLogin';

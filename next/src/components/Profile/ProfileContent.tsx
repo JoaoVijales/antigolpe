@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import styles from './ProfileContent.module.css';
 import Device from './Devices/Device';
-import { useRouter } from 'next/router';
+import { useRouter } from 'next/navigation';
 
 interface ProfileContentProps {
     user: {

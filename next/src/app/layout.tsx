@@ -18,7 +18,6 @@ export const metadata: Metadata = {
     keywords: "não caia em golpes, verificação de anúncios, segurança online, é cilada bot, proteção online",
     authors: [{ name: "ECiladaBot Team" }],
     creator: "ECiladaBot Team",
-    themeColor: "#ffffff",
     applicationName: "EciladaBot",
     icons: {
       icon: "/images/logo.png",
@@ -33,12 +32,15 @@ export const metadata: Metadata = {
       statusBarStyle: "default",
       title: "AntiGolpe",
       startupImage: "/images/logo.png"
-    },
-    viewport: {
-      width: "device-width",
-        initialScale: 1,
-        maximumScale: 1,
     }
+    // Remova themeColor e viewport daqui!
+};
+
+export const viewport = {
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 1,
+  themeColor: "#ffffff"
 };
 
 export default function RootLayout({
