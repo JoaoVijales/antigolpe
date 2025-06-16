@@ -35,7 +35,7 @@ def user_register(request):
                 user = user.create_user_checkout()
                 if type(user) == UserProfile:
                     expires_in = expires_in = timedelta(days=5)
-                    session_cookie = firebaseService.create_cookies(expires_in)
+                    session_cookie = firebaseService.create_cookie(expires_in)
                     response = JsonResponse(
                         {'message': f'Usuário {email} registrado com sucesso.',
                         'uid': user.uid,
@@ -79,7 +79,7 @@ def user_login_google(request):
             logger.debug(f'user_exists: {user_exists}')
             if user_exists:
                 expires_in = expires_in = timedelta(days=5)
-                session_cookie = firebaseService.create_cookies(expires_in)
+                session_cookie = firebaseService.create_cookie(expires_in)
                 response = JsonResponse(
                     {'message': f'Usuário {email} registrado com sucesso.',
                     'uid': user.uid,
@@ -99,7 +99,7 @@ def user_login_google(request):
                 user = user.create_user_checkout()
                 if type(user) == UserProfile:
                     expires_in = expires_in = timedelta(days=5)
-                    session_cookie = firebaseService.create_cookies(expires_in)
+                    session_cookie = firebaseService.create_cookie(expires_in)
                     response = JsonResponse(
                         {'message': f'Usuário {email} registrado com sucesso.',
                         'uid': user.uid,
@@ -153,7 +153,7 @@ def user_login(request):
                     status=200
                 )
                 expires_in = expires_in = timedelta(days=5)
-                session_cookie = firebaseService.create_cookies(expires_in)
+                session_cookie = firebaseService.create_cookie(expires_in)
                 response.set_cookies(
                     "session",
                     session_cookie,
