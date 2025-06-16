@@ -25,7 +25,7 @@ class UserProfile(models.Model):
     phone_number_hash = models.CharField(max_length=64, unique=True, db_index=True) # SHA-256 gera 64 caracteres hex
     plan =  models.ForeignKey(Plan, null=False, blank=False, on_delete=models.PROTECT)
     stripe_customer_id = models.CharField(null=True, blank=True)
-    telegram_chat_id = models.CharField(null=True, blank=True)
+    telegram_chat_id = models.CharField(null=True, blank=True, max_length=100, unique=True, default='')
     
     def __str__(self):
         return self.firebase_uid
