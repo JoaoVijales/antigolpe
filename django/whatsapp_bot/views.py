@@ -106,7 +106,7 @@ def user_login_google(request):
                         },
                         status=200
                     )
-                    response.set_cookies(
+                    response.set_cookie(
                         "session",
                         session_cookie,
                         max_age=expires_in.total_seconds(),
