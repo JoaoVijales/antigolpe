@@ -23,7 +23,7 @@ export default function ProfilePage() {
 
   useEffect(() => {
     if (!loading && !user) {
-      router.push('/login');
+      router.push('/dashboard');
     } else if (user) {
       setUserName(user.displayName || user.email || 'Usuário');
     }

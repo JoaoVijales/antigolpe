@@ -20,7 +20,7 @@ export default function FeedbackPage() {
 
   useEffect(() => {
     if (!loading && !user) {
-      router.push('/login');
+      router.push('/dashboard');
     }
   }, [user, loading, router]);
 

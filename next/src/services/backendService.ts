@@ -24,7 +24,7 @@ class BackendService {
   private backendUrl: string;
 
   constructor() {
-    this.backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:3000/api';
+    this.backendUrl =  'https://app.eciladabot.com.br';
   }
 
   async login(idToken: string): Promise<AuthResponse> {
@@ -36,11 +36,18 @@ class BackendService {
   }
 
   async loginWithGoogle(idToken: string): Promise<AuthResponse> {
-    const response = await ApiService.apiFetch(`${this.backendUrl}/auth/google`, {
+    const response = await ApiService.apiFetch(`${this.backendUrl}/auth/login/google`, {
       method: 'POST',
       body: JSON.stringify({ idToken }),
     });
     return response as AuthResponse;
+  }
+
+    async fastLogin(): Promise<AuthResponse> {
+        const response = await ApiService.apiFetch(`${this.backendUrl}/auth/login/fast/`, {
+        method: 'POST',
+        });
+        return response as AuthResponse;
   }
 
   async register(idToken: string): Promise<AuthResponse> {
@@ -71,6 +78,14 @@ class BackendService {
     const response = await ApiService.apiFetch(`${this.backendUrl}/auth/profile`, {
       method: 'PUT',
       body: JSON.stringify(data),
+    });
+    return response as ProfileResponse;
+  }
+
+  async update_telegram_id(telegram_id: string): Promise<ProfileResponse> {
+    const response = await ApiService.apiFetch(`${this.backendUrl}/auth/telegram/update`, {
+      method: 'POST',
+      body: JSON.stringify({ telegram_id }),
     });
     return response as ProfileResponse;
   }

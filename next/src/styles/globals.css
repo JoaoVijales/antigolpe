@@ -1,60 +1,129 @@
-:root {
-  /* Colors */
-  --primary-color: #1eab67;
-  --primary-dark: #066955;
-  --text-color: #FFFFFF;
-  --text-secondary: #5c5c5c;
-  --background: #1E1E1E;
-  --color-yellow: #FFD400;
-  --color-blue: #3BA6FF;
-  --color-gray: #CCCCCC;
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
-
-  /* Fonts */
-  --font-primary: 'Segoe UI', system-ui, -apple-system, sans-serif;
-  --font-secondary: var(--font-secondary), system-ui, -apple-system, sans-serif;
-}
-
-
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-  border: none;
-  text-decoration: none;
-  background: none;
-  -webkit-font-smoothing: antialiased;
-}
-
-menu, ol, ul {
-  list-style-type: none;
-  margin: 0;
-  padding: 0;
-}
-
-body {
-  font-family: var(--font-primary);
-  background: var(--background);
-  color: var(--text-color);
-  line-height: 1.5;
-}
-
-@keyframes fadeIn {
-  from {
-    opacity: 0;
+@layer base {
+  :root {
+    --background: 240 10% 4%; /* Graphite Black adjusted for dark theme */
+    --foreground: 0 0% 98%; /* Snow White */
+    --card: 240 10% 8%;
+    --card-foreground: 0 0% 98%;
+    --popover: 240 10% 8%;
+    --popover-foreground: 0 0% 98%;
+    --primary: 208 100% 62%; /* Tech Blue */
+    --primary-foreground: 240 10% 4%; /* Graphite Black for contrast on Tech Blue */
+    --secondary: 48 100% 50%; /* Alert Yellow */
+    --secondary-foreground: 240 10% 4%; /* Graphite Black for contrast on Alert Yellow */
+    --muted: 240 10% 15%;
+    --muted-foreground: 0 0% 63%;
+    --accent: 208 100% 72%; /* Lighter Tech Blue for accents */
+    --accent-foreground: 240 10% 4%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 240 10% 15%;
+    --input: 240 10% 15%;
+    --ring: 208 100% 62%; /* Tech Blue */
+    --radius: 0.5rem;
   }
-  to {
-    opacity: 1;
+
+  .dark {
+    --background: 240 10% 4%;
+    --foreground: 0 0% 98%;
+    --card: 240 10% 8%;
+    --card-foreground: 0 0% 98%;
+    --popover: 240 10% 8%;
+    --popover-foreground: 0 0% 98%;
+    --primary: 208 100% 62%;
+    --primary-foreground: 240 10% 4%;
+    --secondary: 48 100% 50%;
+    --secondary-foreground: 240 10% 4%;
+    --muted: 240 10% 15%;
+    --muted-foreground: 0 0% 63%;
+    --accent: 208 100% 72%;
+    --accent-foreground: 240 10% 4%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 240 10% 15%;
+    --input: 240 10% 15%;
+    --ring: 208 100% 62%;
   }
 }
 
-@keyframes slideUp {
-  from {
-    transform: translateY(20px);
-    opacity: 0;
+@layer base {
+  * {
+    @apply border-border;
   }
-  to {
-    transform: translateY(0);
-    opacity: 1;
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: "rlig" 1, "calt" 1;
   }
-} 
+}
+
+@layer utilities {
+  .gradient-text-cilada {
+    @apply bg-gradient-to-r from-primary via-secondary to-yellow-300 bg-clip-text text-transparent;
+  }
+  
+  .gradient-bg-cilada {
+    background: linear-gradient(135deg, hsl(var(--primary) / 0.8) 0%, hsl(var(--primary)) 25%, hsl(var(--background)) 50%, hsl(var(--secondary) / 0.7) 75%, hsl(var(--secondary)) 100%);
+    background-color: hsl(var(--background)); /* fallback */
+  }
+
+  .dark-bg-cilada {
+    background-color: #1E1E1E; /* Graphite Black */
+  }
+  
+  .glass-effect-cilada {
+    @apply bg-white/10 backdrop-blur-lg border border-white/20; /* Adjusted for lighter elements on dark bg */
+  }
+  
+  .glow-effect-cilada {
+    box-shadow: 0 0 20px hsl(var(--secondary) / 0.5); /* Alert Yellow glow */
+  }
+
+  .tech-blue-glow {
+    box-shadow: 0 0 20px hsl(var(--primary) / 0.5); /* Tech Blue glow */
+  }
+}
+
+.hero-pattern-cilada {
+  background-image: 
+    radial-gradient(circle at 15% 20%, hsl(var(--primary) / 0.15) 0%, transparent 40%),
+    radial-gradient(circle at 85% 80%, hsl(var(--secondary) / 0.15) 0%, transparent 40%);
+}
+
+.floating-animation {
+  animation: float 6s ease-in-out infinite;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-15px); }
+}
+
+.pulse-glow-cilada {
+  animation: pulse-glow-cilada 2s ease-in-out infinite alternate;
+}
+
+@keyframes pulse-glow-cilada {
+  from { box-shadow: 0 0 15px hsl(var(--secondary) / 0.4); }
+  to { box-shadow: 0 0 25px hsl(var(--secondary) / 0.7); }
+}
+
+.scrollbar-thumb::-webkit-scrollbar {
+  width: 4px;
+}
+
+.scrollbar-thumb::-webkit-scrollbar-thumb {
+  border-radius: 9999px; /* thumb bem arredondada */
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+/* Remove as setas (botões) */
+.scrollbar-thumb::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+

@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import styles from './ProfileContent.module.css';
 import Device from './Devices/Device';
+import { useRouter } from 'next/router';
 
 interface ProfileContentProps {
     user: {
@@ -14,12 +15,17 @@ interface ProfileContentProps {
 }
 
 export const ProfileContent: React.FC<ProfileContentProps> = ({ user, onUpdateProfile }) => {
+    const router = useRouter();
     const [displayName, setDisplayName] = useState(user.displayName || '');
     const [phoneNumber] = useState(user.phoneNumber || '');
     const [isEditing, setIsEditing] = useState(false);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [success, setSuccess] = useState<string | null>(null);
+
+    function planConfig() {
+        router.push('');
+    }
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -95,7 +101,6 @@ export const ProfileContent: React.FC<ProfileContentProps> = ({ user, onUpdatePr
             </form>
             <Device  />
 
-
             <div className={styles.securitySection}>
                 <h3>Segurança</h3>
                 <div className={styles.securityOptions}>
@@ -103,10 +108,11 @@ export const ProfileContent: React.FC<ProfileContentProps> = ({ user, onUpdatePr
                         <span className={styles.buttonIcon}>🔑</span>
                         Alterar Senha
                     </button>
-                    {/* <button className={styles.securityButton}>
-                        <span className={styles.buttonIcon}>📱</span>
-                        Autenticação em Duas Etapas
+                     <button className={styles.securityButton}>
+                        <span className={styles.buttonIcon}>💳</span>
+                        Assinatura
                     </button>
+                    {/*
                     <button className={styles.securityButton}>
                         <span className={styles.buttonIcon}>🔒</span>
                         Sessões Ativas
