@@ -6,7 +6,7 @@ import re
 
 
 class FirebaseService():
-    def __init__(self,uid_telegram=None, token=None):
+    def __init__(self, token, uid_telegram=None):
         self.token = token
         self.uid_telegram = uid_telegram
         
