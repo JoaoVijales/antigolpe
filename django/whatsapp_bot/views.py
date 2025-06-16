@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timedelta
 import json
 from django.http import HttpResponse, JsonResponse
 from django.views.decorators.csrf import csrf_exempt
@@ -34,7 +34,7 @@ def user_register(request):
             else:
                 user = user.create_user_checkout()
                 if type(user) == UserProfile:
-                    expires_in = expires_in = datetime.timedelta(days=5)
+                    expires_in = expires_in = timedelta(days=5)
                     session_cookie = firebaseService.create_cookies(expires_in)
                     response = JsonResponse(
                         {'message': f'Usuário {email} registrado com sucesso.',
@@ -78,7 +78,7 @@ def user_login_google(request):
             user_exists = user.get_user_profile_by_uid()
             logger.debug(f'user_exists: {user_exists}')
             if user_exists:
-                expires_in = expires_in = datetime.timedelta(days=5)
+                expires_in = expires_in = timedelta(days=5)
                 session_cookie = firebaseService.create_cookies(expires_in)
                 response = JsonResponse(
                     {'message': f'Usuário {email} registrado com sucesso.',
@@ -98,7 +98,7 @@ def user_login_google(request):
             else:
                 user = user.create_user_checkout()
                 if type(user) == UserProfile:
-                    expires_in = expires_in = datetime.timedelta(days=5)
+                    expires_in = expires_in = timedelta(days=5)
                     session_cookie = firebaseService.create_cookies(expires_in)
                     response = JsonResponse(
                         {'message': f'Usuário {email} registrado com sucesso.',
@@ -152,7 +152,7 @@ def user_login(request):
                     },
                     status=200
                 )
-                expires_in = expires_in = datetime.timedelta(days=5)
+                expires_in = expires_in = timedelta(days=5)
                 session_cookie = firebaseService.create_cookies(expires_in)
                 response.set_cookies(
                     "session",
