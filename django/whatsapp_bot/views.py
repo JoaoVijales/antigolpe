@@ -93,7 +93,7 @@ def user_login_google(request):
                     {'message': f'Usuário {email} registrado com sucesso.',
                     'user': {
                         'uid': user_exists.firebase_uid,
-                        'email': user_exists.email,
+                        'email': email,
                         'plan': user_exists.plan,
                         'limit': searchs.limit,
                         'limit_used': searchs.searchs,
@@ -122,7 +122,7 @@ def user_login_google(request):
                         {'message': f'Usuário {email} registrado com sucesso.',
                         'user': {
                             'uid': user_exists.firebase_uid,
-                            'email': user_exists.email,
+                            'email': email,
                             'plan': user_exists.plan,
                             'limit': searchs.limit,
                             'limit_used': searchs.searchs,
@@ -172,7 +172,7 @@ def user_login(request):
                     'message': f'Usuário {email} logado com sucesso.',
                     'user': {
                         'uid': user_exists.firebase_uid,
-                        'email': user_exists.email,
+                        'email': email,
                         'plan': user_exists.plan,
                         'limit': searchs.limit,
                         'limit_used': searchs.searchs,
@@ -217,12 +217,14 @@ def fast_login(request):
             userProfileService = UserProfileService(uid)
             user_exists = userProfileService.get_user_profile_by_uid()
             searchs = userProfileService.get_user_searchs_by_uid() 
+            email =  userProfileService.get_user_email()
+
             if user_exists:
                 return JsonResponse({
                         'message': f'Usuário {user_exists.email} logado com sucesso.',
                         'user': {
                             'uid': user_exists.firebase_uid,
-                            'email': user_exists.email,
+                            'email': email,
                             'plan': user_exists.plan,
                             'limit': searchs.limit,
                             'limit_used': searchs.searchs,
