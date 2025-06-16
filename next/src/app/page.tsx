@@ -11,6 +11,7 @@ import Footer from '@/components/LandingPage/components/landing/Footer';
 import AuthModal from '@/components/LandingPage/components/auth/AuthModal';
 import { toast } from '@/components/LandingPage/components/ui/use-toast';
 import { AuthProvider } from '@/context/AuthContext';
+import { handleFeatureClick } from './handleFeatureClick';
 
 export const fadeInUp = {
     initial: { opacity: 0, y: 60 },
@@ -36,15 +37,6 @@ export const staggerContainer = {
             delayChildren: 0.15
         }
     }
-};
-
-export const handleFeatureClick = () => {
-    toast({
-        title: "🚧 Funcionalidade em desenvolvimento!",
-        description: "Esta área ainda está sendo construída. Volte em breve para novidades! 🚀",
-        variant: "default",
-        className: "bg-secondary text-secondary-foreground border-secondary/50"
-    });
 };
 
 function App() {

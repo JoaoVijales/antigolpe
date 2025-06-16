@@ -5,8 +5,8 @@ import styles from './DashboardContent.module.css';
 import { useRouter } from 'next/navigation';
 // import Image from 'next/image';
 // import ChatPage from '../Chat/Chat';
-import IconSettings from '@/components/Icons/IconSettings';
-import IconHelp from '@/components/Icons/IconHelp';
+import IconSettings from '@/components/IconsSvg/IconSettings';
+import IconHelp from '@/components/IconsSvg/IconHelp';
 
 export const DashboardContent: React.FC = () => {
     const router = useRouter();
