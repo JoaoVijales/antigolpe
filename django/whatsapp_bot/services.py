@@ -22,7 +22,7 @@ class FirebaseService():
             raise Exception(f"Erro ao verificar token: {e}")
         
     def create_cookie(self, expires_in):    
-        session_cookie = auth.create_session_cookie(self.id_token, expires_in=expires_in)
+        session_cookie = auth.create_session_cookie(self.token, expires_in=expires_in)
         return session_cookie
     
     @staticmethod
