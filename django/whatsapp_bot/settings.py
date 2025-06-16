@@ -33,7 +33,7 @@ STRIPE_WEBHOOK_SECRET = os.environ.get('STRIPE_WEBHOOK_SECRET')
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = ['127.0.0.1', 'localhost', 'https://app.eciladabot.com.br']
+ALLOWED_HOSTS = ['127.0.0.1', 'localhost', 'app.eciladabot.com.br']
 
 
 # Application definition
