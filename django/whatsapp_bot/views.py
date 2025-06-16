@@ -38,7 +38,7 @@ def user_register(request):
                     session_cookie = firebaseService.create_cookie(expires_in)
                     response = JsonResponse(
                         {'message': f'Usuário {email} registrado com sucesso.',
-                        'uid': user.uid,
+                        'uid': user.firebase_uid,
                         },
                         status=200
                     )
@@ -82,7 +82,7 @@ def user_login_google(request):
                 session_cookie = firebaseService.create_cookie(expires_in)
                 response = JsonResponse(
                     {'message': f'Usuário {email} registrado com sucesso.',
-                    'uid': user.uid,
+                    'uid': user.firebase_uid,
                     },
                     status=200
                 )
@@ -102,7 +102,7 @@ def user_login_google(request):
                     session_cookie = firebaseService.create_cookie(expires_in)
                     response = JsonResponse(
                         {'message': f'Usuário {email} registrado com sucesso.',
-                        'uid': user.uid,
+                        'uid': user.firebase_uid,
                         },
                         status=200
                     )
@@ -145,7 +145,7 @@ def user_login(request):
                 response = JsonResponse(
                     {
                     'message': f'Usuário {email} logado com sucesso.',
-                    'uid': user_exists.uid,
+                    'uid': user_exists.firebase_uid,
                     'plan': user_exists.plan,
                     'email': email,
                     'phone': phone,
