@@ -37,14 +37,15 @@ def user_register(request):
                 if type(user) == UserProfile:
                     expires_in = expires_in = timedelta(days=5)
                     session_cookie = firebaseService.create_cookie(expires_in)
+                    searchs = userProfileService.get_user_searchs_by_uid()
                     response = JsonResponse(
                         {'message': f'Usuário {email} registrado com sucesso.',
                         'user': {
                             'uid': user_exists.firebase_uid,
                             'plan': user_exists.plan,
                             'email': email,
-                            'limit': user_exists.limit,
-                            'limit_used': user_exists.limit_used,
+                            'limit': searchs.limit,
+                            'limit_used': searchs.limit_used,
                             }
                         },
                         status=200
@@ -87,7 +88,7 @@ def user_login_google(request):
             if user_exists:
                 expires_in = expires_in = timedelta(days=5)
                 session_cookie = firebaseService.create_cookie(expires_in)
-                searchs = user.get_user_searchs_by_uid() 
+                searchs = userProfileService.get_user_searchs_by_uid() 
                 response = JsonResponse(
                     {'message': f'Usuário {email} registrado com sucesso.',
                     'user': {
@@ -116,7 +117,7 @@ def user_login_google(request):
                 if type(user) == UserProfile:
                     expires_in = expires_in = timedelta(days=5)
                     session_cookie = firebaseService.create_cookie(expires_in)
-                    searchs = user.get_user_searchs_by_uid()
+                    searchs = userProfileService.get_user_searchs_by_uid()
                     response = JsonResponse(
                         {'message': f'Usuário {email} registrado com sucesso.',
                         'user': {
@@ -157,15 +158,15 @@ def user_login(request):
             firebase_token = data.get('firebaseToken')
             firebaseService = FirebaseService(firebase_token)
             uid, email = firebaseService.verify_firebase_token()
-            user = UserProfileService(uid, email)
-            user_exists = user.get_user_profile_by_uid()
+            userProfileService = UserProfileService(uid, email)
+            user_exists = userProfileService.get_user_profile_by_uid()
             logger.debug(f'user_exists: {user_exists}')
             if user_exists:
                 if user_exists.phone_encrypted is not None and user_exists.phone_encrypted != '':
-                    phone = user.get_user_phone_by_uid()
+                    phone = userProfileService.get_user_phone_by_uid()
                 else: 
                     phone = None
-                searchs = user.get_user_searchs_by_uid() 
+                searchs = userProfileService.get_user_searchs_by_uid() 
                 response = JsonResponse(
                     {
                     'message': f'Usuário {email} logado com sucesso.',
@@ -213,9 +214,9 @@ def fast_login(request):
         try:
             decoded = FirebaseService.verify_session_cookie(session_cookie)
             uid = decoded['uid']
-            user = UserProfileService(uid)
-            user_exists = user.get_user_profile_by_uid()
-            searchs = user.get_user_searchs_by_uid() 
+            userProfileService = UserProfileService(uid)
+            user_exists = userProfileService.get_user_profile_by_uid()
+            searchs = userProfileService.get_user_searchs_by_uid() 
             if user_exists:
                 return JsonResponse({
                         'message': f'Usuário {user_exists.email} logado com sucesso.',
