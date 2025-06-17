@@ -86,6 +86,8 @@ class UserProfileService():
                     type_user='user',
                     plan=Plans.get_plan(self.plan),
                     email_encrypted=encrypt_data(self.email),
+                    phone_hash=self.uid,
+                    phone_encrypted=self.uid
                 )
                 user.save()
                 searchs = Searchs.objects.create(
@@ -105,15 +107,13 @@ class UserProfileService():
         if user:
             return user
         Plans = PlanService()
-        [token, uid] = FirebaseService.create_custom_token(self.telegram_chat_id)
-        if not token:
-            pass
         try:
             user = UserProfile.objects.create(
-                firebase_uid=uid,
+                firebase_uid= self.telegram_chat_id,
                 type_user='guest',
                 plan=Plans.get_plan(self.plan),
                 telegram_chat_id=self.telegram_chat_id,
+                phone_hash=self.telegram_chat_id,
             )
             user.save()
             searchs = Searchs.objects.create(
