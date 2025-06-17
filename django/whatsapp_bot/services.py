@@ -86,7 +86,7 @@ class UserProfileService():
                     type_user='user',
                     plan=Plans.get_plan(self.plan),
                     email_encrypted=encrypt_data(self.email),
-                    phone_hash=self.uid,
+                    phone_number_hash=self.uid,
                     phone_encrypted=self.uid
                 )
                 user.save()
@@ -113,7 +113,7 @@ class UserProfileService():
                 type_user='guest',
                 plan=Plans.get_plan(self.plan),
                 telegram_chat_id=self.telegram_chat_id,
-                phone_hash=self.telegram_chat_id,
+                phone_number_hash=self.telegram_chat_id,
             )
             user.save()
             searchs = Searchs.objects.create(
