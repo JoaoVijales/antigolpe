@@ -9,8 +9,8 @@ import { useRouter } from 'next/navigation';
 const PricingSection = ({ cardVariants, staggerContainer, handleFeatureClick, setSelectedPlan, openAuthModal }) => {
     const route = useRouter();
     const { fastLogin } = useAuthContext();
-    const setPlan = (plan) => {
-        const response = fastLogin();
+    const setPlan = async (plan) => {
+        const response = await fastLogin();
         if (response.ok) {
             route.push(plan.link);
         } else {
