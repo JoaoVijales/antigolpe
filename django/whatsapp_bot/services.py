@@ -87,7 +87,6 @@ class UserProfileService():
                     plan=Plans.get_plan(self.plan),
                     email_encrypted=encrypt_data(self.email),
                     phone_number_hash=self.uid,
-                    phone_encrypted=self.uid
                 )
                 user.save()
                 searchs = Searchs.objects.create(
