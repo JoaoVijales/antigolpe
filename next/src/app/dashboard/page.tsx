@@ -37,7 +37,6 @@ export default function DashboardPage() {
                 initialTab={authModalInitialTab}
                 selectedPlan={selectedPlan}
             />
-
         </div>
     );
 }
