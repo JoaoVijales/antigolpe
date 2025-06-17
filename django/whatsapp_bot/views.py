@@ -42,7 +42,7 @@ def user_register(request):
                         {'message': f'Usuário {email} registrado com sucesso.',
                         'user': {
                             'uid': user_exists.firebase_uid,
-                            'plan': user_exists.plan,
+                            'plan': user_exists.plan.name,
                             'email': email,
                             'limit': searchs.limit,
                             'limit_used': searchs.limit_used,
@@ -94,7 +94,7 @@ def user_login_google(request):
                     'user': {
                         'uid': user_exists.firebase_uid,
                         'email': email,
-                        'plan': user_exists.plan,
+                        'plan': user_exists.plan.name,
                         'limit': searchs.limit,
                         'limit_used': searchs.searchs,
                         },
@@ -123,7 +123,7 @@ def user_login_google(request):
                         'user': {
                             'uid': user_exists.firebase_uid,
                             'email': email,
-                            'plan': user_exists.plan,
+                            'plan': user_exists.plan.name,
                             'limit': searchs.limit,
                             'limit_used': searchs.searchs,
                         },
@@ -173,7 +173,7 @@ def user_login(request):
                     'user': {
                         'uid': user_exists.firebase_uid,
                         'email': email,
-                        'plan': user_exists.plan,
+                        'plan': user_exists.plan.name,
                         'limit': searchs.limit,
                         'limit_used': searchs.searchs,
                     }
@@ -225,7 +225,7 @@ def fast_login(request):
                         'user': {
                             'uid': user_exists.firebase_uid,
                             'email': email,
-                            'plan': user_exists.plan,
+                            'plan': user_exists.plan.name,
                             'limit': searchs.limit,
                             'limit_used': searchs.searchs,
                         },
