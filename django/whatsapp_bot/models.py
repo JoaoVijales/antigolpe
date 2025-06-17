@@ -32,9 +32,9 @@ class UserProfile(models.Model):
 
 class Searchs(models.Model):
     user = models.ForeignKey(UserProfile, on_delete=models.CASCADE)
-    limit = models.IntegerField()
-    month = models.IntegerField()
-    searchs = models.IntegerField()
+    limit = models.IntegerField( null=False, blank=False)
+    month = models.IntegerField( null=False, blank=False)
+    searchs = models.IntegerField( null=False, blank=False)
     
     def __str__(self):
         return f"Search ID: {self.pk}"
