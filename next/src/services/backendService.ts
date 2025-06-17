@@ -25,6 +25,14 @@ class BackendService {
 
   constructor() {
     this.backendUrl =  'https://app.eciladabot.com.br';
+    this.getCsrfToken();
+  }
+
+  async getCsrfToken(): Promise<string> {
+    const response = await ApiService.apiFetch(`${this.backendUrl}/auth/login/fast/`, {
+      method: 'GET',
+    });
+    return response as string;
   }
 
   async login(idToken: string): Promise<AuthResponse> {
