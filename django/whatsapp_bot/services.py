@@ -88,6 +88,13 @@ class UserProfileService():
                     email_encrypted=encrypt_data(self.email),
                 )
                 user.save()
+                searchs = Searchs.objects.create(
+                    limit=user.plan.search_limit,
+                    user=user,
+                    month=datetime.now().month,
+                    searchs=0
+                )
+                searchs.save()
                 return user
             except Exception as e:
                 raise Exception(f"Erro ao salvar no banco de dados o usuário: {e}")
@@ -109,6 +116,13 @@ class UserProfileService():
                 telegram_chat_id=self.telegram_chat_id,
             )
             user.save()
+            searchs = Searchs.objects.create(
+                limit=user.plan.search_limit,
+                user=user,
+                month=datetime.now().month,
+                searchs=0
+            )
+            searchs.save()
             return user
         except Exception as e:
             raise Exception(f"Erro ao salvar no banco de dados o usuário: {e}")
@@ -213,8 +227,18 @@ class UserProfileService():
     def get_user_searchs_by_uid(self):
         user = self.get_user_profile_by_uid()
         if user:
-            searchs = Searchs.objects.filter(user=user)
-            return searchs
+            searchs = Searchs.objects.filter(user=user).filter(month=datetime.now().month)
+            if searchs:
+                return searchs
+            else:
+                searchs = Searchs.objects.create(
+                    limit=user.plan.search_limit,
+                    user=user,
+                    month=datetime.now().month,
+                    searchs=0
+                )
+                searchs.save()
+                return searchs
         else:
             return None
         
