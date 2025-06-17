@@ -149,19 +149,19 @@ const AuthModal = ({ isOpen, onOpenChange, initialTab = "login", selectedPlan })
             onOpenChange(false);
             if (selectedPlan) {
                 if (selectedPlan.ref == "Free") {
-                    window.location.href = url_telegram_bot;
+                    route.push(url_stripe_basic);
                 }
                 else if (selectedPlan.ref == "Basic") {
-                    window.location.href = url_stripe_basic;
+                    route.push(url_stripe_basic);
                 }
                 else if (selectedPlan.ref == "Pro") {
-                    window.location.href = url_stripe_pro;
+                    route.push(url_stripe_pro);
                 }
             }
             if (response.plan == "Free") {
-                window.location.href = url_telegram_bot;
+                route.push(url_telegram_bot);
             } else {
-                window.location.href = '/dashboard';
+                route.push("/dashboard");
             }
         } catch (error) {
             setError(error.message);
