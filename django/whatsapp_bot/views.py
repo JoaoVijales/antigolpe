@@ -76,74 +76,56 @@ def user_login_google(request):
         try:
             data = json.loads(request.body)
             firebase_token = data.get('firebaseToken')
-            logger.debug(f'firebase_token: {firebase_token}')
+            logger.info(f'user_login_google - Iniciando login com token Firebase')
             
             firebaseService = FirebaseService(firebase_token)
             uid, email = firebaseService.verify_firebase_token()
-            logger.debug(f'uid: {uid}, email: {email}')
+            logger.info(f'user_login_google - Token verificado para uid: {uid}, email: {email}')
 
             userProfileService = UserProfileService(uid, email)
-            user_exists = userProfileService.get_user_profile_by_uid()
-            logger.debug(f'user_exists: {user_exists}')
-            if user_exists:
-                expires_in = expires_in = timedelta(days=5)
-                session_cookie = firebaseService.create_cookie(expires_in)
-                searchs = userProfileService.get_user_searchs_by_uid() 
-                response = JsonResponse(
-                    {'message': f'Usuário {email} registrado com sucesso.',
+            user = userProfileService.get_user_profile_by_uid()
+            logger.info(f'user_login_google - Usuário encontrado: {user is not None}')
+            
+            if not user:
+                logger.info(f'user_login_google - Criando novo usuário para uid: {uid}, email: {email}')
+                user = userProfileService.create_user_checkout()
+                if not user or not isinstance(user, UserProfile):
+                    logger.error(f'user_login_google - Falha ao criar usuário. Retorno: {user}')
+                    return JsonResponse(
+                        {'error': 'Falha ao criar usuário'},
+                        status=500
+                    )
+                logger.info(f'user_login_google - Usuário criado com sucesso: {user.firebase_uid}')
+
+            expires_in = timedelta(days=5)
+            session_cookie = firebaseService.create_cookie(expires_in)
+            searchs = userProfileService.get_user_searchs_by_uid()
+            
+            response = JsonResponse(
+                {
+                    'message': f'Usuário {email} logado com sucesso.',
                     'user': {
-                        'uid': user_exists.firebase_uid,
+                        'uid': user.firebase_uid,
                         'email': email,
-                        'plan': user_exists.plan.name,
+                        'plan': user.plan.name,
                         'limit': searchs.limit,
                         'limit_used': searchs.searchs,
-                        },
-                    },
-                    status=200
-                )
-                response.set_cookie(
-                    "session",
-                    session_cookie,
-                    max_age=expires_in.total_seconds(),
-                    httponly=True,
-                    secure=True,  # use HTTPS!
-                    samesite="Strict"
-                )
-                return response
-            else:
-                user = userProfileService.create_user_checkout()
-                user_exists = userProfileService.get_user_profile_by_uid()
- 
-                if type(user) == UserProfile:
-                    expires_in = expires_in = timedelta(days=5)
-                    session_cookie = firebaseService.create_cookie(expires_in)
-                    searchs = userProfileService.get_user_searchs_by_uid()
-                    response = JsonResponse(
-                        {'message': f'Usuário {email} registrado com sucesso.',
-                        'user': {
-                            'uid': user_exists.firebase_uid,
-                            'email': email,
-                            'plan': user_exists.plan.name,
-                            'limit': searchs.limit,
-                            'limit_used': searchs.searchs,
-                        },
-                        },
-                        status=200
-                    )
-                    response.set_cookie(
-                        "session",
-                        session_cookie,
-                        max_age=expires_in.total_seconds(),
-                        httponly=True,
-                        secure=True,  # use HTTPS!
-                        samesite="Strict"
-                    )
-                    return response
-                else:
-                    logger.error(f'Erro ao registrar usuário: ERRO:{user}')
-                    return JsonResponse({'error': f'Erro ao registrar usuário: ERRO:{user}'}, status=500)
+                    }
+                },
+                status=200
+            )
+            response.set_cookie(
+                "session",
+                session_cookie,
+                max_age=expires_in.total_seconds(),
+                httponly=True,
+                secure=True,
+                samesite="Strict"
+            )
+            return response
+
         except Exception as e:
-            logger.error(f'Erro na view user_login_google: {e}')
+            logger.error(f'user_login_google - Erro: {str(e)}', exc_info=True)
             return JsonResponse({'error': str(e)}, status=500)
     else:
         return JsonResponse({'error': 'Método não permitido.'}, status=405)
@@ -207,7 +189,6 @@ def user_login(request):
         return JsonResponse({'error': 'Método não permitido.'}, status=405)
 
 @csrf_exempt
-@csrf_exempt
 def fast_login(request):
     logger.info(f'fast_login - method: {request.method}')
     if request.method == 'POST':
@@ -222,7 +203,6 @@ def fast_login(request):
             userProfileService = UserProfileService(uid)
             user_exists = userProfileService.get_user_profile_by_uid()
             logger.info(f'fast_login - user_exists: {user_exists is not None}')
-            
             if user_exists:
                 searchs = userProfileService.get_user_searchs_by_uid() 
                 email = userProfileService.get_user_email()
