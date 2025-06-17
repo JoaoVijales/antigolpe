@@ -206,6 +206,7 @@ def user_login(request):
     else:
         return JsonResponse({'error': 'Método não permitido.'}, status=405)
 
+@csrf_exempt
 def fast_login(request):
     if request.method == 'POST':
         session_cookie = request.COOKIES.get("session")
