@@ -207,22 +207,27 @@ def user_login(request):
         return JsonResponse({'error': 'Método não permitido.'}, status=405)
 
 @csrf_exempt
+@csrf_exempt
 def fast_login(request):
+    logger.info(f'fast_login - method: {request.method}')
     if request.method == 'POST':
         session_cookie = request.COOKIES.get("session")
+        logger.info(f'fast_login - session_cookie: {session_cookie is not None}')
         if not session_cookie:
-            return JsonResponse({"error": "Não autenticado"}, status=401)
+            return JsonResponse({"error": "Não autenticado - Cookie não encontrado"}, status=401)
         try:
             decoded = FirebaseService.verify_session_cookie(session_cookie)
             uid = decoded['uid']
+            logger.info(f'fast_login - uid: {uid}')
             userProfileService = UserProfileService(uid)
             user_exists = userProfileService.get_user_profile_by_uid()
-            searchs = userProfileService.get_user_searchs_by_uid() 
-            email =  userProfileService.get_user_email()
-
+            logger.info(f'fast_login - user_exists: {user_exists is not None}')
+            
             if user_exists:
+                searchs = userProfileService.get_user_searchs_by_uid() 
+                email = userProfileService.get_user_email()
                 return JsonResponse({
-                        'message': f'Usuário {user_exists.email} logado com sucesso.',
+                        'message': f'Usuário {email} logado com sucesso.',
                         'user': {
                             'uid': user_exists.firebase_uid,
                             'email': email,
@@ -234,10 +239,14 @@ def fast_login(request):
                     status=200
                 )
             else:
-                return JsonResponse({"error": "Usuário não encontrado"}, status=404)
+                logger.error(f'fast_login - Usuário não encontrado para uid: {uid}')
+                return JsonResponse({"error": f"Usuário não encontrado para uid: {uid}"}, status=404)
         except Exception as e:
-            return JsonResponse({"error": "Não autenticado"}, status=401)
+            logger.error(f'fast_login - Erro ao verificar sessão: {str(e)}')
+            return JsonResponse({"error": f"Não autenticado - {str(e)}"}, status=401)
     else:
+        logger.error(f'fast_login - Método não permitido: {request.method}')
+        return JsonResponse({"error": f"Método não permitido: {request.method}"}, status=405)
         return JsonResponse({'error': 'Método não permitido.'}, status=405)
 
 

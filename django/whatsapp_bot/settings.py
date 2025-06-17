@@ -155,11 +155,15 @@ TELEGRAM_WEBHOOK_URL = os.environ.get('TELEGRAM_WEBHOOK_URL')
 CSRF_TRUSTED_ORIGINS = [
     "https://app.eciladabot.com.br",
     "https://eciladabot.com.br",
+    "https://www.eciladabot.com.br",
+    "http://localhost:3000",
 ]
 
 CORS_ALLOWED_ORIGINS = [
     "https://app.eciladabot.com.br",
     "https://eciladabot.com.br",
+    "https://www.eciladabot.com.br",
+    "http://localhost:3000",
 ]
 
 CORS_ALLOW_CREDENTIALS = True

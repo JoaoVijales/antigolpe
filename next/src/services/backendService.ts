@@ -21,10 +21,8 @@ export interface ProfileResponse {
 }
 
 class BackendService {
-  private backendUrl: string;
-
-  constructor() {
-    this.backendUrl =  'https://app.eciladabot.com.br';
+  private backendUrl: string;  constructor() {
+    this.backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL || 'https://app.eciladabot.com.br';
   }
 
   async login(idToken: string): Promise<AuthResponse> {
