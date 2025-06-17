@@ -10,15 +10,17 @@ import CtaSection from '@/components/LandingPage/components/landing/CtaSection';
 import Footer from '@/components/LandingPage/components/landing/Footer';
 import AuthModal from '@/components/LandingPage/components/auth/AuthModal';
 import { toast } from '@/components/LandingPage/components/ui/use-toast';
-import { AuthProvider } from '@/context/AuthContext';
+import { AuthProvider, useAuthContext } from '@/context/AuthContext';
 import { handleFeatureClick } from './handleFeatureClick';
 import { fadeInUp, cardVariants, staggerContainer } from './animations';
 
 function App() {
     const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
     const [authModalInitialTab, setAuthModalInitialTab] = useState('login');
-    const [currentUser, setCurrentUser] = useState(null);
     const [selectedPlan, setSelectedPlan] = useState(null);
+    // Authcontext
+    const { user } = useAuthContext();
+
 
     const openAuthModal = (tab = 'login') => {
         setAuthModalInitialTab(tab);
@@ -32,7 +34,7 @@ function App() {
                 description: "Você foi desconectado com sucesso.",
                 className: "bg-blue-500 text-white border-blue-600"
             });
-            setCurrentUser(null);
+
         } catch (error) {
             toast({
                 title: "Erro ao Sair",
@@ -47,7 +49,7 @@ function App() {
             <Toaster />
             <Header
                 openAuthModal={openAuthModal}
-                currentUser={currentUser}
+                currentUser={user}
                 handleSignOut={handleSignOut}
                 handleFeatureClick={handleFeatureClick}
             />
@@ -61,14 +63,12 @@ function App() {
                 <CtaSection fadeInUp={fadeInUp} handleFeatureClick={handleFeatureClick} openAuthModal={openAuthModal} />
             </main>
             <Footer handleFeatureClick={handleFeatureClick} />
-            <AuthProvider>
-                <AuthModal
-                    isOpen={isAuthModalOpen}
-                    onOpenChange={setIsAuthModalOpen}
-                    initialTab={authModalInitialTab}
-                    selectedPlan={selectedPlan}
-                />
-            </AuthProvider>
+            <AuthModal
+                isOpen={isAuthModalOpen}
+                onOpenChange={setIsAuthModalOpen}
+                initialTab={authModalInitialTab}
+                selectedPlan={selectedPlan}
+            />
         </div>
     );
 }
