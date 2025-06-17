@@ -9,7 +9,6 @@ class Plan(models.Model):
         return self.name
 
 class UserProfile(models.Model):
-    # UID do Firebase para vincular ao usuário autenticado
     firebase_uid = models.CharField(max_length=128, unique=True)
     email_encrypted = models.BinaryField(null=True, blank=True)
     type_user = models.CharField(
@@ -19,9 +18,6 @@ class UserProfile(models.Model):
         null=False
         )
     phone_encrypted = models.BinaryField(null=True, blank=True)
-    # Campo para armazenar o número de telefone criptografado (mantido para descriptografia)
-    encrypted_phone_number = models.BinaryField(null=True, blank=True) # Permitir Null/Blank caso o hash seja a prioridade inicial
-    # Campo para armazenar o hash do número de telefone (para busca rápida)
     phone_number_hash = models.CharField(max_length=64, unique=True, db_index=True) # SHA-256 gera 64 caracteres hex
     plan =  models.ForeignKey(Plan, null=False, blank=False, on_delete=models.PROTECT)
     stripe_customer_id = models.CharField(null=True, blank=True)
