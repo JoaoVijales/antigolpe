@@ -1,15 +1,46 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import styles from './DashboardContent.module.css';
 import { useRouter } from 'next/navigation';
 // import Image from 'next/image';
 // import ChatPage from '../Chat/Chat';
 import IconSettings from '@/components/IconsSvg/IconSettings';
 import IconHelp from '@/components/IconsSvg/IconHelp';
+import { useAuthContext } from '@/context/AuthContext';
 
 export const DashboardContent: React.FC = () => {
+    const {user} = useAuthContext();
     const router = useRouter();
+    const [limit, setLimit] = useState(1);
+    const [usedLimit, setUsedLimit ] = useState(0);
+    const [plan, setPlan] = useState('Free');
+
+    const update = () => {
+        if (user) {
+            if (user.limit && user.usedLimit && user.plan) {
+                setLimit(user.limit)
+                setUsedLimit(user.usedLimit);
+                
+                if (user.plan === 'Free') {
+                    setPlan('Gratis');
+                } else if (user.plan === 'Basic') {
+                    setPlan('Basico');
+                } else if (user.plan === 'Pro') {
+                    setPlan('Pro');
+                }
+            } else {
+                setLimit(1);
+                setUsedLimit(0);
+                setPlan('Free');
+            }
+        }
+    }
+
+    useEffect(() => {
+        update()
+    }, [user, limit, usedLimit])
+
     return (
         <div className={styles.dashboardContent}>
             <div className={styles.containerInline}>

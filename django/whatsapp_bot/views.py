@@ -45,7 +45,7 @@ def user_register(request):
                             'plan': user_exists.plan.name,
                             'email': email,
                             'limit': searchs.limit,
-                            'limit_used': searchs.limit_used,
+                            'usedLimit': searchs.limit_used,
                             }
                         },
                         status=200
@@ -109,7 +109,7 @@ def user_login_google(request):
                         'email': email,
                         'plan': user.plan.name,
                         'limit': searchs.limit,
-                        'limit_used': searchs.searchs,
+                        'usedLimit': searchs.searchs,
                     }
                 },
                 status=200
@@ -157,7 +157,7 @@ def user_login(request):
                         'email': email,
                         'plan': user_exists.plan.name,
                         'limit': searchs.limit,
-                        'limit_used': searchs.searchs,
+                        'usedLimit': searchs.searchs,
                     }
                     },
                     status=200
@@ -213,7 +213,7 @@ def fast_login(request):
                             'email': email,
                             'plan': user_exists.plan.name,
                             'limit': searchs.limit,
-                            'limit_used': searchs.searchs,
+                            'usedLimit': searchs.searchs,
                         },
                     },
                     status=200

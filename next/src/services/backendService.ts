@@ -9,6 +9,9 @@ export interface AuthResponse {
     email: string | null;
     displayName: string | null;
     phoneNumber: string | null;
+    limit: number | null;
+    usedLimit: number | null;
+    plan: string | null;
   };
   error?: string;
 }

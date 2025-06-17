@@ -32,6 +32,9 @@ interface AuthState {
         email: string | null;
         displayName: string | null;
         phoneNumber: string | null;
+        limit: number | null;
+        usedLimit: number | null;
+        plan: string | null;
     } | null;
     loading: boolean;
     error: string | null;
@@ -84,9 +87,10 @@ export function AuthProvider({ children }: AuthProviderProps) {
         try {
             setState(prev => ({ ...prev, loading: true, error: null }));
             const response = await backendService.login(idToken);
+            const user = response.user;
             setState({
                 isAuthenticated: true,
-                user: response.user,
+                user: user,
                 loading: false,
                 error: null,
             });
