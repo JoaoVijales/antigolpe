@@ -227,7 +227,7 @@ class UserProfileService():
     def get_user_searchs_by_uid(self):
         user = self.get_user_profile_by_uid()
         if user:
-            searchs = Searchs.objects.filter(user=user).filter(month=datetime.now().month)
+            searchs = Searchs.objects.filter(user=user).filter(month=datetime.now().month).first()
             if searchs:
                 return searchs
             else:
