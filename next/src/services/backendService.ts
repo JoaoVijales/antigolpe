@@ -25,7 +25,6 @@ class BackendService {
 
   constructor() {
     this.backendUrl =  'https://app.eciladabot.com.br';
-    this.getCsrfToken();
   }
 
   async getCsrfToken(): Promise<string> {
