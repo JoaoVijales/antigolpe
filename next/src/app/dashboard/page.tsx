@@ -27,9 +27,6 @@ export default function DashboardPage() {
         }
     }, [user, loading, router]);
 
-    if (loading) { return <div>Carregando...</div>; }
-    if (!user) { return null; }
-
     return (
         <div>
             <DashboardHeader userName={userName} />
