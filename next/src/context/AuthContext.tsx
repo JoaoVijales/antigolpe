@@ -74,6 +74,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
                 loading: false,
                 error: null,
             });
+            console.log(`estado do fastLogin: ${response}`);
         } catch (error) {
             setState(prev => ({
                 ...prev,
@@ -113,6 +114,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
                 loading: false,
                 error: null,
             });
+            console.log(`estado do loginWithGoogle: ${response}`);
         } catch (error) {
             setState(prev => ({
                 ...prev,
