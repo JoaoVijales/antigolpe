@@ -10,6 +10,7 @@ from scam_detector.services.telegram_service import TelegramService
 import logging
 import stripe
 from .settings import STRIPE_WEBHOOK_SECRET, STRIPE_SIGNATURE
+from django.middleware import csrf
 
 logger = logging.getLogger(__name__)
 
@@ -41,7 +42,7 @@ def user_register(request):
                     response = JsonResponse(
                         {'message': f'Usuário {email} registrado com sucesso.',
                         'user': {
-                            'uid': user_exists.firebase_uid,
+                            'id': user_exists.firebase_uid,
                             'plan': user_exists.plan.name,
                             'email': email,
                             'limit': searchs.limit,
@@ -105,7 +106,7 @@ def user_login_google(request):
                 {
                     'message': f'Usuário {email} logado com sucesso.',
                     'user': {
-                        'uid': user.firebase_uid,
+                        'id': user.firebase_uid,
                         'email': email,
                         'plan': user.plan.name,
                         'limit': searchs.limit,
@@ -153,7 +154,7 @@ def user_login(request):
                     {
                     'message': f'Usuário {email} logado com sucesso.',
                     'user': {
-                        'uid': user_exists.firebase_uid,
+                        'id': user_exists.firebase_uid,
                         'email': email,
                         'plan': user_exists.plan.name,
                         'limit': searchs.limit,
@@ -169,7 +170,7 @@ def user_login(request):
                     session_cookie,
                     max_age=expires_in.total_seconds(),
                     httponly=True,
-                    secure=True,  # use HTTPS!
+                    secure=True,
                     samesite="Strict"
                 )
                 return response
@@ -209,7 +210,7 @@ def fast_login(request):
                 return JsonResponse({
                         'message': f'Usuário {email} logado com sucesso.',
                         'user': {
-                            'uid': user_exists.firebase_uid,
+                            'id': user_exists.firebase_uid,
                             'email': email,
                             'plan': user_exists.plan.name,
                             'limit': searchs.limit,
@@ -227,6 +228,27 @@ def fast_login(request):
     else:
         logger.error(f'fast_login - Método não permitido: {request.method}')
         return JsonResponse({"error": f"Método não permitido: {request.method}"}, status=405)
+
+@csrf_exempt
+def send_csrf_token(request):
+    if request.method == 'GET':
+        logger.info('send_csrf_token')
+        try:
+            token = csrf.get_token(request)
+            response = JsonResponse({'message': 'Token CSRF enviado com sucesso.'}, status=200)
+            response.set_cookie(
+                "csrftoken",  # ou "csrf_token" se preferir, mas alinhe com o front-end
+                token,
+                max_age=3600,
+                httponly=False,  # use True somente se não precisar acessar via JS
+                secure=True,     # cuidado com ambientes de desenvolvimento
+                samesite="Strict"
+            )
+            return response
+        except Exception as e:
+            logger.error(f'Erro na view send_csrf_token: {e}')
+            return JsonResponse({'error': str(e)}, status=500)
+    else:
         return JsonResponse({'error': 'Método não permitido.'}, status=405)
 
 

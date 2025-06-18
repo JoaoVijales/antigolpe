@@ -21,6 +21,7 @@ from . import views
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+    path('auth/csrf/', views.send_csrf_token, name='send_csrf_token'),
     #path('twilio/webhook/', views.twilio_webhook, name='twilio_webhook'),
     path('auth/login/', views.user_login, name='user_login'),
     path('auth/login/google/', views.user_login_google, name='user_login_google'),
