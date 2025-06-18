@@ -86,7 +86,8 @@ def user_login_google(request):
             userProfileService = UserProfileService(uid, email)
             user = userProfileService.get_user_profile_by_uid()
             logger.info(f'user_login_google - Usuário encontrado: {user is not None}')
-            
+            if not user:
+                user = userProfileService.get_user_by_email()
             if not user:
                 logger.info(f'user_login_google - Criando novo usuário para uid: {uid}, email: {email}')
                 user = userProfileService.create_user_checkout()

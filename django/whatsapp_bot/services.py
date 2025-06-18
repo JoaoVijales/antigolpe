@@ -289,6 +289,17 @@ class UserProfileService():
         except UserProfile.DoesNotExist:
             return False
     
+    def get_user_by_email(self):
+        try:
+            email_encrypted= encrypt_data(self.email)
+            user = UserProfile.objects.get(email_encrypted=email_encrypted)
+            if user:
+                return user
+            else:
+                return None
+        except UserProfile.DoesNotExist:
+            return None
+    
     def verify_user_phone_number(self, code) -> bool:
         code_assert = CodeAssert.objects.filter(created_at_day=datetime.now().day, created_at_month=datetime.now().month)
         if code_assert:

@@ -10,6 +10,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useAuthContext } from '@/context/AuthContext';
 
 interface DashboardHeaderProps {
   user: any;
@@ -24,8 +25,10 @@ function DashboardHeader(
 ) {
   const { user, userName, handleFeatureClick } = props;
   const navigate = useRouter().push;
+  const {logout} = useAuthContext();
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    logout();
     navigate('/');
   };
 

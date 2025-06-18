@@ -1,5 +1,6 @@
 // services/backendService.ts
 
+import { Auth } from 'firebase/auth';
 import { ApiService } from './apiService';
 
 export interface AuthResponse {
@@ -7,13 +8,14 @@ export interface AuthResponse {
     user: {
         id: string;
         email: string;
-        displayName: string | null;
-        phoneNumber: string | null;
+        displayName?: string | null;
+        phoneNumber?: string | null;
         limit: number | null;
         usedLimit: number | null;
         plan: string | null;
     };
     error?: string;
+    menssage?: string;
 }
 
 export interface ProfileResponse {
@@ -62,6 +64,13 @@ class BackendService {
         const response = await ApiService.apiFetch(`${this.backendUrl}/auth/register/`, {
             method: 'POST',
             body: JSON.stringify({ firebaseToken: idToken }),
+        });
+        return response as AuthResponse;
+    }
+
+    async logout(): Promise<AuthResponse> {
+        const response = await ApiService.apiFetch(`${this.backendUrl}/auth/logout/`, {
+            method: 'POST',
         });
         return response as AuthResponse;
     }

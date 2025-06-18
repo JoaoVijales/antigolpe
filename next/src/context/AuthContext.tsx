@@ -30,14 +30,19 @@ interface AuthState {
     user: {
         id: string;
         email: string;
-        displayName: string | null;
-        phoneNumber: string | null;
+        displayName?: string | null;
+        phoneNumber?: string | null;
         limit: number | null;
         usedLimit: number | null;
         plan: string | null;
     } | null;
     loading: boolean;
     error: string | null;
+}
+
+interface Logout {
+    mensage: boolean;
+    error?: string;
 }
 
 interface AuthContextType extends AuthState {
@@ -141,13 +146,21 @@ export function AuthProvider({ children }: AuthProviderProps) {
         }
     }, []);
 
-    const logout = useCallback(() => {
-        setState({
-            isAuthenticated: false,
-            user: null,
-            loading: false,
-            error: null,
-        });
+    const logout = useCallback(async() => {
+        setState(prev => ({ ...prev, loading: true, error: null }));
+        const response = await backendService.logout();;
+        if (!response.error) {
+            setState({
+                isAuthenticated: false,
+                user: null,
+                loading: false,
+                error: null,
+            });
+        } else if (response.error) {
+            logout();
+        } else if (response.menssage) {
+            return response;
+        }
     }, []);
 
     const updatePhone = useCallback(async (phoneNumber: string) => {

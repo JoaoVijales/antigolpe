@@ -29,9 +29,9 @@ class PromptTemplateAdmin(admin.ModelAdmin):
 # Registrar o modelo UserProfile com campos específicos para exibição
 @admin.register(UserProfile)
 class UserProfileAdmin(admin.ModelAdmin):
-    list_display = ('firebase_uid', 'type_user', 'plan') # Exibe UID, tipo de usuário e plano
-    list_filter = ('type_user', 'plan') # Permite filtrar por tipo de usuário e plano
-    search_fields = ('firebase_uid', 'phone_number_hash') # Permite buscar por UID ou hash do telefone
+    list_display = ('firebase_uid', 'type_user', 'plan','email')
+    list_filter = ('type_user', 'plan') 
+    search_fields = ('firebase_uid', 'phone_number_hash')
 
 @admin.register(Plan)
 class Plan(admin.ModelAdmin):
