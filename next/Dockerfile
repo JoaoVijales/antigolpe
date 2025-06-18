@@ -3,17 +3,15 @@ FROM node:20-alpine AS builder
 
 WORKDIR /app
 
-
 COPY package*.json ./
-RUN npm install
-
-
 COPY .env.local .env.local
-
 COPY . .
 
-
+RUN npm install
 RUN npm run build
+
+# Etapa 2: imagem final de execução
+FROM node:20-alpine AS runner
 
 WORKDIR /app
 
