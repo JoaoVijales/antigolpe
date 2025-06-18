@@ -26,7 +26,7 @@ const AuthModal = ({ isOpen, onOpenChange, initialTab = "login", selectedPlan })
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState('');
     // obter os metodos de autenticação da provider auth context
-    const { register, login } = useAuthContext();
+    const { register, login, loginWithGoogle } = useAuthContext();
     const url_telegram_bot = 'https://t.me/eciladabot';
     const url_stripe_basic = '';
     const url_stripe_pro = '';
