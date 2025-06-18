@@ -1,7 +1,7 @@
 from .models import UserProfile, Plan, Searchs, CodeAssert, User_Error
 from datetime import datetime
 from firebase_admin import auth
-from .utils import decrypt_data, encrypt_data
+from .utils import decrypt_data, encrypt_data, hash_phone_number
 import re
 
 
@@ -49,30 +49,30 @@ class UserProfileService():
         self.phone_hash = phone_hash
         self.telegram_chat_id = telegram_chat_id
 
-    def save_code_assert(self, code):
-        code_assert = CodeAssert.objects.create(
-            code=code,
-            user=self.get_user_profile_by_uid(),
-            created_at_day=datetime.now().day,
-            created_at_month=datetime.now().month
-        )
-        code_assert.save()
-        return code_assert
+    # def save_code_assert(self, code):
+    #     code_assert = CodeAssert.objects.create(
+    #         code=code,
+    #         user=self.get_user_profile_by_uid(),
+    #         created_at_day=datetime.now().day,
+    #         created_at_month=datetime.now().month
+    #     )
+    #     code_assert.save()
+    #     return code_assert
     
 
-    def create_user_anonymous(self):
-        Plans = PlanService()
-        user = self.get_user_profile_by_phone_hash()
-        if user:
-            return user
-        else:
-            user = UserProfile.objects.create(
-                type_user='guest',
-                plan=Plans.get_plan('Free'),
+    # def create_user_anonymous(self):
+    #     Plans = PlanService()
+    #     user = self.get_user_profile_by_phone_hash()
+    #     if user:
+    #         return user
+    #     else:
+    #         user = UserProfile.objects.create(
+    #             type_user='guest',
+    #             plan=Plans.get_plan('Free'),
                 
-            )
-            user.save()
-            return user
+    #         )
+    #         user.save()
+    #         return user
 
     def create_user_checkout(self):
         Plans = PlanService()
@@ -81,12 +81,13 @@ class UserProfileService():
             return user
         else:
             try:
+                
                 user = UserProfile.objects.create(
                     firebase_uid=self.uid,
                     type_user='user',
                     plan=Plans.get_plan(self.plan),
                     email_encrypted=encrypt_data(self.email),
-                    phone_number_hash=self.uid,
+                    email_hash=hash_phone_number(self.email),
                 )
                 user.save()
                 searchs = Searchs.objects.create(
@@ -112,7 +113,6 @@ class UserProfileService():
                 type_user='guest',
                 plan=Plans.get_plan(self.plan),
                 telegram_chat_id=self.telegram_chat_id,
-                phone_number_hash=self.telegram_chat_id,
             )
             user.save()
             searchs = Searchs.objects.create(
@@ -150,22 +150,22 @@ class UserProfileService():
         else:
             raise ValueError('Usuário não encontrado')
 
-    def update_user_profile_phone(self, code):
-        user = self.get_user_profile_by_uid()
-        code_assert = self.verify_user_phone_number(code)
-        if code_assert:
-            if user:
-                guest = self.get_user_profile_by_phone_hash()
-                if guest:
-                    UserProfile.objects.filter(phone_hash=self.phone_hash).delete()
-                user.phone_hash = self.phone_hash
-                user.phone_encrypted = encrypt_data(self.phone_hash)
-                user.save()
-                return user
-            else:
-                raise ValueError('Usuário não encontrado')
-        else:
-            raise ValueError('Código de verificação inválido')
+    # def update_user_profile_phone(self, code):
+    #     user = self.get_user_profile_by_uid()
+    #     code_assert = self.verify_user_phone_number(code)
+    #     if code_assert:
+    #         if user:
+    #             guest = self.get_user_profile_by_phone_hash()
+    #             if guest:
+    #                 UserProfile.objects.filter(phone_hash=self.phone_hash).delete()
+    #             user.phone_hash = self.phone_hash
+    #             user.phone_encrypted = encrypt_data(self.phone_hash)
+    #             user.save()
+    #             return user
+    #         else:
+    #             raise ValueError('Usuário não encontrado')
+    #     else:
+    #         raise ValueError('Código de verificação inválido')
     
     def update_user_profile_telegram(self):
         try:
@@ -191,14 +191,14 @@ class UserProfileService():
         else:
             return None
 
-    def get_user_phone_by_uid(self):
-        user = self.get_user_profile_by_uid()
-        if user:
-            phone_encrypted = user.phone_encrypted
-            phone_decrypted = decrypt_data(phone_encrypted)
-            return phone_decrypted
-        else:
-            return None
+    # def get_user_phone_by_uid(self):
+    #     user = self.get_user_profile_by_uid()
+    #     if user:
+    #         phone_encrypted = user.phone_encrypted
+    #         phone_decrypted = decrypt_data(phone_encrypted)
+    #         return phone_decrypted
+    #     else:
+    #         return None
         
     def get_user_email(self):
         user = self.get_user_profile_by_uid()
@@ -291,8 +291,8 @@ class UserProfileService():
     
     def get_user_by_email(self):
         try:
-            email_encrypted= encrypt_data(self.email)
-            user = UserProfile.objects.get(email_encrypted=email_encrypted)
+            email_hash= hash_phone_number(self.email)
+            user = UserProfile.objects.get(email_hash=email_hash)
             if user:
                 return user
             else:

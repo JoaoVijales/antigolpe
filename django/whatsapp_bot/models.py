@@ -10,15 +10,16 @@ class Plan(models.Model):
 
 class UserProfile(models.Model):
     firebase_uid = models.CharField(max_length=128, unique=True)
-    email_encrypted = models.BinaryField(null=True, blank=True)
+    email_encrypted = models.BinaryField(null=True, blank=True, unique=True,)
+    email_hash = models.CharField(max_length=64, unique=True, db_index=True, null=True, blank=True,)
     type_user = models.CharField(
         max_length=10, 
         choices=[('admin', 'Admin'), ('user', 'User'), ('guest', 'Guest')],
         blank=False,
         null=False
         )
-    phone_encrypted = models.BinaryField(null=True, blank=True)
-    phone_number_hash = models.CharField(max_length=64, unique=True, db_index=True) 
+    phone_encrypted = models.BinaryField(null=True, blank=True, unique=True,)
+    phone_number_hash = models.CharField(max_length=64, unique=True, db_index=True, null=True, blank=True,) 
     plan =  models.ForeignKey(Plan, null=False, blank=False, on_delete=models.PROTECT)
     stripe_customer_id = models.CharField(null=True, blank=True)
     telegram_chat_id = models.CharField(null=True, blank=True, max_length=100, unique=True)

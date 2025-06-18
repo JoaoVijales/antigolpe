@@ -1,6 +1,7 @@
 from django.contrib import admin
 from .models import AppSetting, PromptTemplate # Importe AppSetting e PromptTemplate
 from whatsapp_bot.models import UserProfile, Plan # Importe UserProfile e Plan
+from whatsapp_bot.utils import decrypt_data
 
 # Register your models here.
 admin.site.register(AppSetting) # Registre o modelo AppSetting
@@ -29,9 +30,14 @@ class PromptTemplateAdmin(admin.ModelAdmin):
 # Registrar o modelo UserProfile com campos específicos para exibição
 @admin.register(UserProfile)
 class UserProfileAdmin(admin.ModelAdmin):
-    list_display = ('firebase_uid', 'type_user', 'plan','email')
+    list_display = ('firebase_uid', 'type_user', 'plan','get_email')
     list_filter = ('type_user', 'plan') 
     search_fields = ('firebase_uid', 'phone_number_hash')
+
+    def get_email(self, obj):
+        return decrypt_data(obj.email_encrypted)
+    
+    get_email.short_description = 'Email'
 
 @admin.register(Plan)
 class Plan(admin.ModelAdmin):

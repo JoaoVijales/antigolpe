@@ -1,10 +1,9 @@
-from datetime import datetime, timedelta
+from datetime import timedelta
 import json
 from django.http import HttpResponse, JsonResponse
 from django.views.decorators.csrf import csrf_exempt
-from scam_detector.services.message_processor import MessageProcessor # Importe a classe MessageProcessor
+from scam_detector.services.message_processor import MessageProcessor
 from .models import UserProfile
-from .utils import hash_phone_number, generate_code_assert
 from .services import FirebaseService, UserProfileService, PlanService
 from scam_detector.services.telegram_service import TelegramService
 import logging
@@ -26,7 +25,8 @@ def user_register(request):
 
             userProfileService = UserProfileService(uid, email)
             user_exists = userProfileService.get_user_profile_by_uid()
-
+            if not user:
+                user = userProfileService.get_user_by_email()
             if user_exists:
                 return JsonResponse(
                     {'message': f'Usuário {email} já cadastrado. por favor faça login ou use outro email para se cadastrar.',},
@@ -144,6 +144,8 @@ def user_login(request):
             uid, email = firebaseService.verify_firebase_token()
             userProfileService = UserProfileService(uid, email)
             user_exists = userProfileService.get_user_profile_by_uid()
+            if not user:
+                user = userProfileService.get_user_by_email()
             logger.debug(f'user_exists: {user_exists}')
             if user_exists:
                 if user_exists.phone_encrypted is not None and user_exists.phone_encrypted != '':
@@ -204,6 +206,8 @@ def fast_login(request):
             logger.info(f'fast_login - uid: {uid}')
             userProfileService = UserProfileService(uid)
             user_exists = userProfileService.get_user_profile_by_uid()
+            if not user:
+                user = userProfileService.get_user_by_email()
             logger.info(f'fast_login - user_exists: {user_exists is not None}')
             if user_exists:
                 searchs = userProfileService.get_user_searchs_by_uid() 
@@ -306,73 +310,6 @@ def user_update_telegram(request):
         return JsonResponse({'error': 'Método não permitido.'}, status=405)
 
 
-@csrf_exempt
-def user_update_phone_number(request):
-    if request.method == 'POST':
-        try:
-            data = json.loads(request.body)
-            firebase_token = data.get('firebaseToken')
-            phone_number = data.get('phoneNumber')
-            phone_number_hash = hash_phone_number(phone_number)
-
-            firebaseService = FirebaseService(firebase_token)
-            uid, email = firebaseService.verify_firebase_token()
-
-            if uid and email:
-                userProfileService = UserProfileService(uid=uid, email=email, phone_hash=phone_number_hash)
-                user_exists = userProfileService.get_user_profile_by_uid()
-
-                if user_exists:
-                    verify = userProfileService.update_user_phone_number(phone_number_hash)
-                    if type(verify) == UserProfile:
-                        return JsonResponse({
-                            'message': 'Número de telefone atualizado com sucesso.'}, 
-                            status=200)
-                    else:
-                        return JsonResponse({
-                            'error': 'Erro ao atualizar número de telefone.', 
-                            'message': 'codigo de verificação inválido'}, 
-                            status=500)
-                else:
-                    return JsonResponse({
-                        'error': 'Usuário não encontrado.'}, status=404)
-            else:
-                logger.error(f'Token do Firebase inválido ou expirado.')
-                return JsonResponse({'error': 'Token do Firebase inválido ou expirado.'}, status=401)
-        except Exception as e:
-            logger.error(f'Erro na view user_upadete_phone_number: {e}')
-            return JsonResponse({'error': str(e)}, status=500)
-    else:
-        return JsonResponse({'error': 'Método não permitido.'}, status=405)
-
-@csrf_exempt
-def verify_user_phone_number(request):
-    if request.method == 'POST':
-        try:
-            data = json.loads(request.body)
-            firebase_token = data.get('firebaseToken')
-            phone_number = data.get('phoneNumber')
-            phone_number_hash = hash_phone_number(phone_number)
-            firebaseService = FirebaseService(firebase_token)
-            uid, email = firebaseService.verify_firebase_token()
-            if uid and email:
-                userProfileService = UserProfileService(uid=uid, email=email, phone_hash=phone_number_hash)
-                user_exists = userProfileService.get_user_profile_by_uid()
-                if user_exists:
-                    code = generate_code_assert()
-                    userProfileService.save_code_assert(code)
-                    processor = MessageProcessor()
-                    processor.process_send_code_assert(phone_number, code)
-                    return JsonResponse({'message': 'Código de verificação enviado com sucesso.'}, status=200)
-                else:
-                    logger.error(f'Usuário não encontrado.')
-                    return JsonResponse({'error': 'Usuário não encontrado.'}, status=404)
-            else:
-                logger.error(f'Token do Firebase inválido ou expirado.')
-                return JsonResponse({'error': 'Token do Firebase inválido ou expirado.'}, status=401)
-        except Exception as e:
-            logger.error(f'Erro na view verify_user_phone_number: {e}')
-            return JsonResponse({'error': str(e)}, status=500)
 
 
 
@@ -508,54 +445,122 @@ def telegram_webhook(request):
         return JsonResponse({'error': 'Método não permitido.'}, status=405)
 
 
-@csrf_exempt
-def twilio_webhook(request):
-    # O Twilio envia dados via POST
-    if request.method == 'POST':
-        try:
-            from_number = request.POST.get('WaId')
-            message_body = request.POST.get('Body')
+# @csrf_exempt
+# def twilio_webhook(request):
+#     # O Twilio envia dados via POST
+#     if request.method == 'POST':
+#         try:
+#             from_number = request.POST.get('WaId')
+#             message_body = request.POST.get('Body')
 
-            if from_number and message_body:
-                from_number_hash = hash_phone_number(from_number)
-                userProfileService = UserProfileService(phone_hash=from_number_hash)
-                user_exists = userProfileService.get_user_profile_by_phone_hash()
-                if user_exists:
-                    authed = user_exists.verify_user_searchs_limit()
-                    if authed:
-                        processor = MessageProcessor()
-                        processor.process_inbound_message(
-                            from_number=from_number,
-                            message_body=message_body,
-                            user_profile=user_exists
-                        )
-                        return HttpResponse('', status=200)
-                    else:
-                        # TODO: Enviar mensagem de limite de buscas atingido
-                        return HttpResponse('', status=200)
-                else:
-                    user_profile = userProfileService.create_user_anonymous()
-                    if type(user_profile) == UserProfile:
-                        processor = MessageProcessor()
-                        processor.process_inbound_message(
-                            from_number=from_number,
-                            message_body=message_body
-                        )
-                        return HttpResponse('', status=200)
-                    else:
-                        # TODO: Enviar mensagem de erro ao criar usuário
-                        logger.error(f'Erro ao criar usuário.')
-                        return HttpResponse('', status=200)
-            else:
-                logger.error(f'Não recebeu número ou mensagem.')
-                # TODO: Enviar mensagem de erro ao não receber número ou mensagem
-                return HttpResponse('', status=200)
-        except Exception as e:
-            logger.error(f'Erro na view twilio_webhook: {e}')
-            # Em caso de erro, ainda retornamos 200 para evitar que o Twilio reenvie a mensagem,
-            return HttpResponse('', status=200)
+#             if from_number and message_body:
+#                 from_number_hash = hash_phone_number(from_number)
+#                 userProfileService = UserProfileService(phone_hash=from_number_hash)
+#                 user_exists = userProfileService.get_user_profile_by_phone_hash()
+#                 if user_exists:
+#                     authed = user_exists.verify_user_searchs_limit()
+#                     if authed:
+#                         processor = MessageProcessor()
+#                         processor.process_inbound_message(
+#                             from_number=from_number,
+#                             message_body=message_body,
+#                             user_profile=user_exists
+#                         )
+#                         return HttpResponse('', status=200)
+#                     else:
+#                         # TODO: Enviar mensagem de limite de buscas atingido
+#                         return HttpResponse('', status=200)
+#                 else:
+#                     user_profile = userProfileService.create_user_anonymous()
+#                     if type(user_profile) == UserProfile:
+#                         processor = MessageProcessor()
+#                         processor.process_inbound_message(
+#                             from_number=from_number,
+#                             message_body=message_body
+#                         )
+#                         return HttpResponse('', status=200)
+#                     else:
+#                         # TODO: Enviar mensagem de erro ao criar usuário
+#                         logger.error(f'Erro ao criar usuário.')
+#                         return HttpResponse('', status=200)
+#             else:
+#                 logger.error(f'Não recebeu número ou mensagem.')
+#                 # TODO: Enviar mensagem de erro ao não receber número ou mensagem
+#                 return HttpResponse('', status=200)
+#         except Exception as e:
+#             logger.error(f'Erro na view twilio_webhook: {e}')
+#             # Em caso de erro, ainda retornamos 200 para evitar que o Twilio reenvie a mensagem,
+#             return HttpResponse('', status=200)
 
-    else:
-        return HttpResponse('', status=405)
+#     else:
+#         return HttpResponse('', status=405)
 
 
+
+# @csrf_exempt
+# def user_update_phone_number(request):
+#     if request.method == 'POST':
+#         try:
+#             data = json.loads(request.body)
+#             firebase_token = data.get('firebaseToken')
+#             phone_number = data.get('phoneNumber')
+#             phone_number_hash = hash_phone_number(phone_number)
+
+#             firebaseService = FirebaseService(firebase_token)
+#             uid, email = firebaseService.verify_firebase_token()
+
+#             if uid and email:
+#                 userProfileService = UserProfileService(uid=uid, email=email, phone_hash=phone_number_hash)
+#                 user_exists = userProfileService.get_user_profile_by_uid()
+
+#                 if user_exists:
+#                     verify = userProfileService.update_user_phone_number(phone_number_hash)
+#                     if type(verify) == UserProfile:
+#                         return JsonResponse({
+#                             'message': 'Número de telefone atualizado com sucesso.'}, 
+#                             status=200)
+#                     else:
+#                         return JsonResponse({
+#                             'error': 'Erro ao atualizar número de telefone.', 
+#                             'message': 'codigo de verificação inválido'}, 
+#                             status=500)
+#                 else:
+#                     return JsonResponse({
+#                         'error': 'Usuário não encontrado.'}, status=404)
+#             else:
+#                 logger.error(f'Token do Firebase inválido ou expirado.')
+#                 return JsonResponse({'error': 'Token do Firebase inválido ou expirado.'}, status=401)
+#         except Exception as e:
+#             logger.error(f'Erro na view user_upadete_phone_number: {e}')
+#             return JsonResponse({'error': str(e)}, status=500)
+#     else:
+#         return JsonResponse({'error': 'Método não permitido.'}, status=405)
+
+# @csrf_exempt
+# def verify_user_phone_number(request):
+#     if request.method == 'POST':
+#         try:
+#             data = json.loads(request.body)
+#             firebase_token = data.get('firebaseToken')
+#             phone_number = data.get('phoneNumber')
+#             phone_number_hash = hash_phone_number(phone_number)
+#             firebaseService = FirebaseService(firebase_token)
+#             uid, email = firebaseService.verify_firebase_token()
+#             if uid and email:
+#                 userProfileService = UserProfileService(uid=uid, email=email, phone_hash=phone_number_hash)
+#                 user_exists = userProfileService.get_user_profile_by_uid()
+#                 if user_exists:
+#                     code = generate_code_assert()
+#                     userProfileService.save_code_assert(code)
+#                     processor = MessageProcessor()
+#                     processor.process_send_code_assert(phone_number, code)
+#                     return JsonResponse({'message': 'Código de verificação enviado com sucesso.'}, status=200)
+#                 else:
+#                     logger.error(f'Usuário não encontrado.')
+#                     return JsonResponse({'error': 'Usuário não encontrado.'}, status=404)
+#             else:
+#                 logger.error(f'Token do Firebase inválido ou expirado.')
+#                 return JsonResponse({'error': 'Token do Firebase inválido ou expirado.'}, status=401)
+#         except Exception as e:
+#             logger.error(f'Erro na view verify_user_phone_number: {e}')
+#             return JsonResponse({'error': str(e)}, status=500)

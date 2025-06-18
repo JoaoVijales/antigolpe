@@ -21,15 +21,19 @@ from . import views
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+
     path('auth/csrf/', views.send_csrf_token, name='send_csrf_token'),
-    #path('twilio/webhook/', views.twilio_webhook, name='twilio_webhook'),
     path('auth/logout/', views.user_logout, name='user_logout'),
     path('auth/login/', views.user_login, name='user_login'),
     path('auth/login/google/', views.user_login_google, name='user_login_google'),
     path('auth/login/fast/', views.fast_login, name='fast_login'),
     path('auth/register/', views.user_register, name='user_register'),
-    path('auth/telegram/update', views.user_update_telegram, name='user_update_telegram'),
-    #path('auth/update-phone/', views.user_update_phone_number, name='user_update_phone'),
-    path('stripe/webhook/', views.stripe_webhook, name='stripe_webhook'),
+    
+    path('telegram/update', views.user_update_telegram, name='user_update_telegram'),
     path('telegram/webhook/', views.telegram_webhook, name='telegram_webhook'),
+    
+    path('stripe/webhook/', views.stripe_webhook, name='stripe_webhook'),
+    
+    #path('twilio/webhook/', views.twilio_webhook, name='twilio_webhook'),
+    #path('twilio/phone/update', views.user_update_phone_number, name='user_update_phone'),
 ]
