@@ -45,17 +45,17 @@ class BackendService {
         const response = await ApiService.apiFetch(`${this.backendUrl}/auth/login/google/`, {
             method: 'POST',
             body: JSON.stringify({ firebaseToken: idToken }),
-        });
-        console.log(`Resposta do loginWithGoogle: ${response}`);
-        return response as AuthResponse;
+        }) as AuthResponse;
+        console.log(`Resposta do loginWithGoogle: ${response.user || response.error}`);
+        return response;
     }
 
     async fastLogin(): Promise<AuthResponse> {
         const response = await ApiService.apiFetch(`${this.backendUrl}/auth/login/fast/`, {
             method: 'POST',
-        });
-        console.log(`Resposta do fastLogin: ${response}`);
-        return response as AuthResponse;
+        }) as AuthResponse;
+        console.log(`Resposta do fastLogin: ${response.user || response.error}`);
+        return response
     }
 
     async register(idToken: string): Promise<AuthResponse> {

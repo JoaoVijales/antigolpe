@@ -74,7 +74,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
                 loading: false,
                 error: null,
             });
-            console.log(`estado do fastLogin: ${state.user}`);
         } catch (error) {
             setState(prev => ({
                 ...prev,
@@ -114,7 +113,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
                 loading: false,
                 error: null,
             });
-            console.log(`estado do loginWithGoogle: ${state.user}`);
         } catch (error) {
             setState(prev => ({
                 ...prev,
@@ -215,6 +213,9 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
     useEffect(() => {
         fastLogin();
+        if (state.user) {
+            console.log(`estado do useEffect: ${state.user}`);
+        }
     }, [fastLogin]);
 
     const value = {
