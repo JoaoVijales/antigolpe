@@ -23,21 +23,57 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 STATIC_URL = '/static/'
 STATIC_ROOT = os.path.join(BASE_DIR.parent, 'staticfiles')
 
-
-# Quick-start development settings - unsuitable for production
-# See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
-
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = os.environ.get('SECRET_KEY', 'django-insecure-dy&@&+qhcjbs$a!xjl!@uayppcr+8byng14p-oyzvx6h-ik2=w')
-STRIPE_WEBHOOK_SECRET = os.environ.get('STRIPE_WEBHOOK_SECRET')
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = ['127.0.0.1', 'localhost', 'app.eciladabot.com.br']
+# Quick-start development settings - unsuitable for production
+# See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
+if DEBUG:
+    SECRET_KEY = os.environ.get('SECRET_KEY_DEV')
+if not DEBUG:
+    SECRET_KEY = os.environ.get('SECRET_KEY_PROD')
+
+# Environment variables
+STRIPE_WEBHOOK_SECRET = os.environ.get('STRIPE_WEBHOOK_SECRET')
+STRIPE_SIGNATURE = os.environ.get('STRIPE_SIGNATURE')
+
+OPENAI_API_KEY = os.environ.get('OPENAI_API_KEY')
+
+WHATSAPP_VERIFY_TOKEN = os.environ.get('WHATSAPP_VERIFY_TOKEN')
+WHATSAPP_ACCESS_TOKEN = os.environ.get('WHATSAPP_ACCESS_TOKEN')
+WHATSAPP_PHONE_NUMBER_ID = os.environ.get('WHATSAPP_PHONE_NUMBER_ID')
+
+TWILIO_PHONE_NUMBER = os.environ.get('TWILIO_PHONE_NUMBER')
+TWILIO_WHATSAPP_FROM_NUMBER = os.environ.get('TWILIO_WHATSAPP_FROM_NUMBER')
+TWILIO_ACCOUNT_SID = os.environ.get('TWILIO_ACCOUNT_SID')
+TWILIO_AUTH_TOKEN = os.environ.get('TWILIO_AUTH_TOKEN')
+
+FERNET_KEY = os.environ.get('FERNET_KEY')
+
+TELEGRAM_ACCESS_TOKEN = os.environ.get('TELEGRAM_ACCESS_TOKEN')
+TELEGRAM_WEBHOOK_URL = os.environ.get('TELEGRAM_WEBHOOK_URL')
+
+if DEBUG:
+    FIREBASE_SERVICE_ACCOUNT_PATH = os.getenv('DEV_FIREBASE_SERVICE_ACCOUNT_PATH')
+    ALLOWED_HOSTS = ['127.0.0.1', 'localhost', 'app.eciladabot.com.br']
+    SUPABASE_USER_= os.environ.get('SUPABASE_USER_DEV')
+    SUPABASE_PASSWORD = os.environ.get('SUPABASE_PASSWORD_DEV')
+    SUPABASE_HOST = os.environ.get('SUPABASE_HOST_DEV')
+    SUPABASE_PORT = os.environ.get('SUPABASE_PORT_DEV')
+    SUPABASE_DATABASE_NAME = os.environ.get('SUPABASE_DATABASE_NAME_DEV')
+    
+if not DEBUG:
+    FIREBASE_SERVICE_ACCOUNT_PATH = os.getenv('FIREBASE_SERVICE_ACCOUNT_PATH')
+    ALLOWED_HOSTS = ['app.eciladabot.com.br']
+    SUPABASE_USER= os.environ.get('SUPABASE_USER')
+    SUPABASE_PASSWORD = os.environ.get('SUPABASE_PASSWORD')
+    SUPABASE_HOST = os.environ.get('SUPABASE_HOST')
+    SUPABASE_PORT = os.environ.get('SUPABASE_PORT')
+    SUPABASE_DATABASE_NAME = os.environ.get('SUPABASE_DATABASE_NAME')
+    
 
 
 # Application definition
-
 INSTALLED_APPS = [
     'django.contrib.admin',
     'django.contrib.auth',
@@ -86,8 +122,12 @@ WSGI_APPLICATION = 'whatsapp_bot.wsgi.application'
 
 DATABASES = {
     'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+        'ENGINE': 'django.db.backends.postgresql',
+        'NAME': SUPABASE_DATABASE_NAME,
+        'USER': SUPABASE_USER,
+        'PASSWORD': SUPABASE_PASSWORD,
+        'HOST': SUPABASE_HOST,
+        'PORT': SUPABASE_PORT,
     }
 }
 
@@ -130,27 +170,6 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
-
-# Custom settings for WhatsApp bot
-OPENAI_API_KEY = os.environ.get('OPENAI_API_KEY')
-WHATSAPP_VERIFY_TOKEN = os.environ.get('WHATSAPP_VERIFY_TOKEN')
-WHATSAPP_ACCESS_TOKEN = os.environ.get('WHATSAPP_ACCESS_TOKEN')
-WHATSAPP_PHONE_NUMBER_ID = os.environ.get('WHATSAPP_PHONE_NUMBER_ID')
-TWILIO_PHONE_NUMBER = os.environ.get('TWILIO_PHONE_NUMBER')
-TWILIO_WHATSAPP_FROM_NUMBER = os.environ.get('TWILIO_WHATSAPP_FROM_NUMBER')
-TWILIO_ACCOUNT_SID = os.environ.get('TWILIO_ACCOUNT_SID')
-TWILIO_AUTH_TOKEN = os.environ.get('TWILIO_AUTH_TOKEN')
-FIREBASE_API_KEY = os.environ.get('FIREBASE_API_KEY')
-FIREBASE_AUTH_DOMAIN = os.environ.get('FIREBASE_AUTH_DOMAIN')
-FIREBASE_PROJECT_ID = os.environ.get('FIREBASE_PROJECT_ID')
-FIREBASE_STORAGE_BUCKET = os.environ.get('FIREBASE_STORAGE_BUCKET')
-FIREBASE_MESSAGING_SENDER_ID = os.environ.get('FIREBASE_MESSAGING_SENDER_ID')
-FIREBASE_APP_ID = os.environ.get('FIREBASE_APP_ID')
-FERNET_KEY = os.environ.get('FERNET_KEY')
-STRIPE_WEBHOOK_SECRET = os.environ.get('STRIPE_WEBHOOK_SECRET')
-STRIPE_SIGNATURE = os.environ.get('STRIPE_SIGNATURE')
-TELEGRAM_ACCESS_TOKEN = os.environ.get('TELEGRAM_ACCESS_TOKEN')
-TELEGRAM_WEBHOOK_URL = os.environ.get('TELEGRAM_WEBHOOK_URL')
 
 CSRF_TRUSTED_ORIGINS = [
     "https://app.eciladabot.com.br",
