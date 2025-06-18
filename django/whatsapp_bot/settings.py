@@ -56,7 +56,7 @@ TELEGRAM_WEBHOOK_URL = os.environ.get('TELEGRAM_WEBHOOK_URL')
 if DEBUG:
     FIREBASE_SERVICE_ACCOUNT_PATH = os.getenv('DEV_FIREBASE_SERVICE_ACCOUNT_PATH')
     ALLOWED_HOSTS = ['127.0.0.1', 'localhost', 'app.eciladabot.com.br']
-    SUPABASE_USER_= os.environ.get('SUPABASE_USER_DEV')
+    SUPABASE_USER= os.environ.get('SUPABASE_USER_DEV')
     SUPABASE_PASSWORD = os.environ.get('SUPABASE_PASSWORD_DEV')
     SUPABASE_HOST = os.environ.get('SUPABASE_HOST_DEV')
     SUPABASE_PORT = os.environ.get('SUPABASE_PORT_DEV')
