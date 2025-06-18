@@ -15,7 +15,6 @@ import {
     signOut as firebaseSignOut
 } from "firebase/auth";
 import { Chrome } from 'lucide-react';
-import { backendService } from '@/services/backendService';
 import { useAuthContext } from '@/context/AuthContext';
 import { useRouter } from 'next/navigation';
 
@@ -136,7 +135,7 @@ const AuthModal = ({ isOpen, onOpenChange, initialTab = "login", selectedPlan })
         try {
             const result = await signInWithPopup(auth, googleProvider);
             const token = await result.user.getIdToken();
-            const response = await backendService.loginWithGoogle(token);
+            const response = await loginWithGoogle(token);
             if (response.error) {
                 throw new Error(response.error || 'Falha ao comunicar com o backend para login com Google.');
             }
