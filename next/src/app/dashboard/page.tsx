@@ -9,7 +9,7 @@ import QuickActions from '@/components/dashboard/QuickActions';
 import StatsSection from '@/components/dashboard/StatsSection';
 import { useAuthContext } from '@/context/AuthContext';
 import { useRouter } from 'next/navigation';
-import { handleFeatureClick } from '../handleFeatureClick';
+import { handleFeatureClick } from '../utils/handleFeatureClick';
 import { Toaster } from '@/components/ui/toaster';
 import PageLoader from '../PageLoader/PageLoader';
 

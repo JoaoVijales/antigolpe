@@ -4,8 +4,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import styles from './page.module.css';
 import Header from '@/components/LandingPage/components/landing/Header';
-import { handleFeatureClick } from '../handleFeatureClick';
-import { handleSignOut } from '../handleSignOut';
+import { handleFeatureClick } from '../utils/handleFeatureClick';
+import { handleSignOut } from '../utils/handleSignOut';
 import { useAuthContext } from '@/context/AuthContext';
 
 

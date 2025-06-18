@@ -9,7 +9,7 @@ import CtaSection from '@/components/LandingPage/components/landing/CtaSection';
 import Footer from '@/components/LandingPage/components/landing/Footer';
 import AuthModal from '@/components/LandingPage/components/auth/AuthModal';
 import { AuthProvider, useAuthContext } from '@/context/AuthContext';
-import { handleFeatureClick } from '../handleFeatureClick';
+import { handleFeatureClick } from '../utils/handleFeatureClick';
 import { fadeInUp, cardVariants, staggerContainer } from '../animations';
 import { Toaster } from '@/components/ui/toaster';
 

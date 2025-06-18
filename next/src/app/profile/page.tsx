@@ -1,7 +1,7 @@
 "use client"
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { handleFeatureClick } from '../handleFeatureClick';
+import { handleFeatureClick } from '../utils/handleFeatureClick';
 import { useAuthContext } from '@/context/AuthContext';
 import React from 'react';
 import { motion } from 'framer-motion';
