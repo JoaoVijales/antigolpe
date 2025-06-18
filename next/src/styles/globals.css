@@ -127,3 +127,14 @@
   height: 0;
 }
 
+/* Page Loader Styles */
+.page-loader {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  border: 6px solid transparent;
+  border-top-color: hsl(var(--primary)); /* Tech Blue */
+  border-right-color: hsl(var(--secondary)); /* Alert Yellow */
+  animation: spin 1s linear infinite;
+}
+

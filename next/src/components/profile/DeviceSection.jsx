@@ -1,0 +1,47 @@
+import React from 'react';
+import { motion } from 'framer-motion';
+import { Button } from '@/components/ui/button';
+import { Smartphone, Settings2 } from 'lucide-react'; // Settings2 as generic "manage" icon
+
+const DeviceSection = ({ handleFeatureClick }) => {
+  return (
+    <motion.div 
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.5, delay: 0.4 }}
+      className="bg-neutral-850 p-8 rounded-xl shadow-xl mb-8"
+    >
+      <h3 className="text-xl font-semibold text-white mb-6 flex items-center">
+        <Smartphone className="w-6 h-6 mr-3 text-primary" />
+        Dispositivos Conectados
+      </h3>
+      <div className="space-y-4">
+        <div className="flex items-center justify-between p-4 bg-neutral-800 rounded-lg">
+          <div>
+            <p className="font-medium text-gray-200">Telegram</p>
+            <p className="text-sm text-green-400">Conectado</p>
+          </div>
+          <Button variant="outline" className="border-primary text-primary hover:bg-primary/10" onClick={() => handleFeatureClick("Gerenciar Telegram")}>
+            <Settings2 className="w-4 h-4 mr-2" />
+            Gerenciar
+          </Button>
+        </div>
+        <div className="flex items-center justify-between p-4 bg-neutral-800 rounded-lg">
+          <div>
+            <p className="font-medium text-gray-200">WhatsApp</p>
+            <p className="text-sm text-yellow-400">Em desenvolvimento</p>
+          </div>
+          <Button variant="outline" className="border-gray-600 text-gray-500 cursor-not-allowed" disabled>
+             Conectar
+          </Button>
+        </div>
+      </div>
+       <p className="text-sm text-gray-500 mt-4">
+        A integração com Telegram permite que o "É Cilada, Bot" envie alertas diretamente para sua conta.
+        A funcionalidade de conectar WhatsApp está em desenvolvimento e será disponibilizada em breve.
+      </p>
+    </motion.div>
+  );
+};
+
+export default DeviceSection;

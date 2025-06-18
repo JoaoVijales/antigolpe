@@ -2,40 +2,40 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { DashboardHeader } from '@/components/DashboardHeader/DashboardHeader';
-import { FeedbackContent } from '@/components/Feedback/FeedbackContent';
 import styles from './page.module.css';
 import Header from '@/components/LandingPage/components/landing/Header';
 import { handleFeatureClick } from '../handleFeatureClick';
 import { handleSignOut } from '../handleSignOut';
 import { useAuthContext } from '@/context/AuthContext';
 
+
+import React from 'react';
+import { motion } from 'framer-motion';
+import { LayoutDashboard, AlertTriangle, ShieldCheck, BarChart3, Settings, LogOut, UserCircle, MessageSquare, Send } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Textarea } from '@/components/ui/textarea';
+import  {Label}  from '@/components/ui/label';
+import DashboardHeader from '@/components/dashboard/DashboardHeader';
+import { Toaster } from '@/components/ui/toaster';
+
+
+
+
+Label.displayName = "Label";
+
 export default function FeedbackPage() {
     const router = useRouter();
     const { user, loading } = useAuthContext();
     const [userName, setUserName] = useState('');
-    const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
-    const [authModalInitialTab, setAuthModalInitialTab] = useState('login');
 
-    const openAuthModal = (tab = 'login') => {
-        setAuthModalInitialTab(tab);
-        setIsAuthModalOpen(true);
-    };
 
     useEffect(() => {
         if (!loading && !user) {
             router.push('/dashboard');
+        } else if (user) {
+            setUserName(user.displayName || user.email || 'Usuário');
         }
     }, [user, loading, router]);
-
-    const handleFeedbackSubmit = async (data: { type: string; message: string }): Promise<void> => {
-        try {
-            // TODO: Implementar integração com backend
-            console.log('Feedback enviado:', data);
-        } catch (error) {
-            console.error('Erro ao enviar feedback:', error);
-        }
-    };
 
     if (loading) {
         return <div>Carregando...</div>;
@@ -45,12 +45,115 @@ export default function FeedbackPage() {
         return null;
     }
 
+
+    const sidebarNavItems = [
+        { icon: <LayoutDashboard className="w-5 h-5" />, label: "Visão Geral", action: () => router.push('/dashboard') },
+        // { icon: <AlertTriangle className="w-5 h-5" />, label: "Alertas Recentes", action: () => handleFeatureClick("Alertas Recentes") },
+        // { icon: <ShieldCheck className="w-5 h-5" />, label: "Verificações", action: () => handleFeatureClick("Verificações") },
+        // { icon: <BarChart3 className="w-5 h-5" />, label: "Estatísticas", action: () => handleFeatureClick("Estatísticas") },
+        { icon: <Settings className="w-5 h-5" />, label: "Configurações", action: () => router.push("/profile") },
+        { icon: <MessageSquare className="w-5 h-5" />, label: "Feedback", action: () => router.push('/feedback') },
+    ];
+
+    const handleSubmitFeedback = (e: React.FormEvent<HTMLFormElement>) => {
+        e.preventDefault();
+        handleFeatureClick();
+    };
+
+    const MotionAside = motion<React.HTMLProps<HTMLElement>>('aside');
+    const MotionDiv = motion<React.HTMLProps<HTMLElement>>('div');
     return (
-        <div className={styles.container}>
-            <Header currentUser={user} handleFeatureClick={handleFeatureClick} handleSignOut={handleSignOut} openAuthModal={openAuthModal} />
-            <main className={styles.main}>
-                <FeedbackContent onSubmit={handleFeedbackSubmit} />
+        <div className="flex h-screen bg-background text-foreground">
+            <Toaster/>
+            <MotionAside
+                initial={{ x: -250 }}
+                animate={{ x: 0 }}
+                transition={{ duration: 0.5, ease: "circOut" }}
+                className="w-64 bg-neutral-900 p-6 flex flex-col justify-between border-r border-neutral-800 shadow-2xl"
+            >
+                <div>
+                    <div className="flex items-center mb-10">
+                        <img src="/logo-cilada-bot-icon.png" alt="É Cilada, Bot Logo" className="h-10 w-10 mr-3" />
+                        <h1 className="text-2xl font-bold gradient-text-cilada">É Cilada, Bot</h1>
+                    </div>
+                    <nav className="space-y-3">
+                        {sidebarNavItems.map((item, index) => (
+                            <Button
+                                key={index}
+                                variant="ghost"
+                                className="w-full justify-start text-gray-300 hover:bg-neutral-800 hover:text-white transition-colors duration-200"
+                                onClick={item.action}
+                            >
+                                {item.icon}
+                                <span className="ml-3">{item.label}</span>
+                            </Button>
+                        ))}
+                    </nav>
+                </div>
+                <Button
+                    variant="ghost"
+                    className="w-full justify-start text-gray-300 hover:bg-neutral-800 hover:text-red-500 transition-colors duration-200 mt-auto"
+                    onClick={() => router.push('/')}
+                >
+                    <LogOut className="w-5 h-5" />
+                    <span className="ml-3">Sair</span>
+                </Button>
+            </MotionAside>
+
+            <main className="flex-1 p-8 overflow-y-auto">
+                <DashboardHeader user={user} userName={userName} handleFeatureClick={handleFeatureClick} />
+
+                <MotionDiv
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.5, delay: 0.2 }}
+                    className="max-w-2xl mx-auto"
+                >
+                    <div className="mb-8">
+                        <h2 className="text-3xl font-semibold text-white">Envie seu Feedback</h2>
+                        <p className="text-gray-400 mt-1">Ajude-nos a melhorar o É Cilada, Bot! Sua opinião é muito importante.</p>
+                    </div>
+
+                    <form onSubmit={handleSubmitFeedback} className="space-y-6 bg-neutral-850 p-8 rounded-xl shadow-xl">
+                        <div>
+                            <Label htmlFor="name" className="text-gray-300">Seu Nome</Label>
+                            <input
+                                type="text"
+                                id="name"
+                                name="name"
+                                defaultValue={userName}
+                                readOnly
+                                className="mt-1 block w-full bg-neutral-700 border-neutral-600 rounded-md shadow-sm py-2 px-3 text-gray-200 focus:outline-none focus:ring-primary focus:border-primary sm:text-sm"
+                            />
+                        </div>
+                        <div>
+                            <Label htmlFor="email" className="text-gray-300">Seu Email</Label>
+                            <input
+                                type="email"
+                                id="email"
+                                name="email"
+                                defaultValue={user.email || ''}
+                                readOnly
+                                className="mt-1 block w-full bg-neutral-700 border-neutral-600 rounded-md shadow-sm py-2 px-3 text-gray-200 focus:outline-none focus:ring-primary focus:border-primary sm:text-sm"
+                            />
+                        </div>
+                        <div>
+                            <Label htmlFor="feedbackMessage" className="text-gray-300">Sua Mensagem</Label>
+                            <Textarea
+                                id="feedbackMessage"
+                                name="feedbackMessage"
+                                placeholder="Digite seu feedback aqui..."
+                                className="mt-1 block w-full bg-neutral-700 border-neutral-600 rounded-md shadow-sm text-gray-200 focus:ring-primary focus:border-primary min-h-[150px]"
+                                required
+                            />
+                        </div>
+                        <Button type="submit" className="w-full bg-primary hover:bg-blue-500 text-primary-foreground flex items-center justify-center">
+                            <Send className="w-4 h-4 mr-2" />
+                            Enviar Feedback
+                        </Button>
+                    </form>
+                </MotionDiv>
             </main>
         </div>
     );
-}
+};

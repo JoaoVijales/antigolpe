@@ -1,22 +1,37 @@
-'use client';
-
-import { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
+"use client"
+import React, { useEffect, useState } from 'react';
+import { motion } from 'framer-motion';
+import { LayoutDashboard, AlertTriangle, ShieldCheck, BarChart3, Settings, LogOut, UserCircle, MessageSquare, HelpCircle } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import DashboardHeader from '@/components/dashboard/DashboardHeader';
+import WelcomeSection from '@/components/dashboard/WelcomeSection';
+import QuickActions from '@/components/dashboard/QuickActions';
+import StatsSection from '@/components/dashboard/StatsSection';
 import { useAuthContext } from '@/context/AuthContext';
-import { DashboardHeader } from '@/components/DashboardHeader/DashboardHeader';
-import { DashboardContent } from '@/components/Dashboard/DashboardContent';
-import AuthModal from '@/components/LandingPage/components/auth/AuthModal';
-import Header from '@/components/LandingPage/components/landing/Header';
+import { useRouter } from 'next/navigation';
 import { handleFeatureClick } from '../handleFeatureClick';
-import { toast } from '@/components/LandingPage/components/ui/use-toast';
-export default function DashboardPage() {
+import { Toaster } from '@/components/ui/toaster';
+import PageLoader from '../PageLoader/PageLoader';
+
+const DashboardPage = () => {
     const router = useRouter();
     const { user, loading } = useAuthContext();
     const [userName, setUserName] = useState('');
     const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
     const [authModalInitialTab, setAuthModalInitialTab] = useState('login');
     const [selectedPlan] = useState(null);
+    const [limit, setLimit] = useState(1);
+    const [usedLimit, setUsedLimit] = useState(0);
+    const [plan, setPlan] = useState('Free');
 
+    const sidebarNavItems = [
+        { icon: <LayoutDashboard className="w-5 h-5" />, label: "Visão Geral", action: () => router.push('/dashboard') },
+        // { icon: <AlertTriangle className="w-5 h-5" />, label: "Alertas Recentes", action: () => handleFeatureClick("Alertas Recentes") },
+        // { icon: <ShieldCheck className="w-5 h-5" />, label: "Verificações", action: () => handleFeatureClick("Verificações") },
+        // { icon: <BarChart3 className="w-5 h-5" />, label: "Estatísticas", action: () => handleFeatureClick("Estatísticas") },
+        { icon: <Settings className="w-5 h-5" />, label: "Configurações", action: () => router.push('/profile') },
+        { icon: <MessageSquare className="w-5 h-5" />, label: "Feedback", action: () => router.push('/feedback') },
+    ];
 
     const openAuthModal = (tab = 'login') => {
         setAuthModalInitialTab(tab);
@@ -26,21 +41,91 @@ export default function DashboardPage() {
     useEffect(() => {
         if (!loading && !user) {
             openAuthModal();
+            router.push('/');
         } else if (user) {
             setUserName(user.displayName || user.email || 'Usuário');
+            setIsAuthModalOpen(false);
         }
+
     }, [user, loading, router]);
 
+    
+    const MotionAside = motion<React.HTMLProps<HTMLElement>>('aside');
+    
+    const MotionDiv = motion<React.HTMLProps<HTMLElement>>('div');
+
+    if (loading || !user) {
+        return <PageLoader/>
+    }
     return (
-        <div>
-            <Header currentUser={user} handleFeatureClick={handleFeatureClick} handleSignOut={handleFeatureClick} openAuthModal={openAuthModal} />
-            <DashboardContent />
-            <AuthModal
-                isOpen={isAuthModalOpen}
-                onOpenChange={setIsAuthModalOpen}
-                initialTab={authModalInitialTab}
-                selectedPlan={selectedPlan}
-            />
+        <div className="flex h-screen bg-background text-foreground">
+            <Toaster />
+            <MotionAside
+                initial={{ x: -250 }}
+                animate={{ x: 0 }}
+                transition={{ duration: 0.5, ease: "circOut" }}
+                className="w-64 bg-neutral-900 p-6 flex flex-col justify-between border-r border-neutral-800 shadow-2xl"
+            >
+                <div>
+                    <div className="flex items-center mb-10">
+                        <img src="/logo-cilada-bot-icon.png" alt="É Cilada, Bot Logo" className="h-10 w-10 mr-3" />
+                        <h1 className="text-2xl font-bold gradient-text-cilada">É Cilada, Bot</h1>
+                    </div>
+                    <nav className="space-y-3">
+                        {sidebarNavItems.map((item, index) => (
+                            <Button
+                                key={index}
+                                variant="ghost"
+                                className="w-full justify-start text-gray-300 hover:bg-neutral-800 hover:text-white transition-colors duration-200"
+                                onClick={item.action}
+                            >
+                                {item.icon}
+                                <span className="ml-3">{item.label}</span>
+                            </Button>
+                        ))}
+                    </nav>
+                </div>
+                <Button
+                    variant="ghost"
+                    className="w-full justify-start text-gray-300 hover:bg-neutral-800 hover:text-red-500 transition-colors duration-200 mt-auto"
+                    onClick={() => router.push('/')}
+                >
+                    <LogOut className="w-5 h-5" />
+                    <span className="ml-3">Sair</span>
+                </Button>
+            </MotionAside>
+
+            <main className="flex-1 p-8 overflow-y-auto">
+                <DashboardHeader user={user} handleFeatureClick={handleFeatureClick} />
+
+                <motion.div
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.5, delay: 0.2 }}
+                >
+                    <WelcomeSection userName={userName} />
+                    <QuickActions navigate={router.push} handleFeatureClick={handleFeatureClick} />
+                    <StatsSection user={user} handleFeatureClick={handleFeatureClick} />
+
+                    <MotionDiv
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.5, delay: 0.6 }}
+                        className="bg-neutral-850 p-8 rounded-xl shadow-xl mt-8"
+                    >
+                        <h3 className="text-xl font-semibold text-white mb-4">Atividade Recente</h3>
+                        <p className="text-gray-400">
+                            Aqui você verá um feed de atividades recentes, como links verificados, alertas gerados e outras informações importantes.
+                            Esta seção será implementada em breve! 🚧
+                        </p>
+                        <Button variant="link" className="text-primary mt-4 p-0 hover:text-yellow-400" onClick={() => handleFeatureClick()}>
+                            Ver todos os relatórios
+                        </Button>
+                    </MotionDiv>
+                </motion.div>
+            </main>
         </div>
     );
-}
+};
+
+export default DashboardPage

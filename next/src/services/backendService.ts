@@ -6,7 +6,7 @@ export interface AuthResponse {
   success: boolean;
   user: {
     id: string;
-    email: string | null;
+    email: string;
     displayName: string | null;
     phoneNumber: string | null;
     limit: number | null;
