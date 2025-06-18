@@ -3,11 +3,14 @@ import { motion } from 'framer-motion';
 import { ShieldCheck, AlertCircle, Smartphone, Tablet, CheckCircle, Info } from 'lucide-react';
 
 const StatsSection = ({ user, handleFeatureClick }) => {
+    const [plan, setPlan] = React.useState('Graatuito');;
+    const [limit, setLimit] = React.useState(1);
+    const [usedLimit, setUsedLimit] = React.useState(0);
     const stats = [
         {
             title: "Status da Assinatura",
             value: user.subscriptionStatus,
-            details: `Plano: ${user.plan||"Gratuito"}`,
+            details: `Plano: ${plan||"Gratuito"}`,
             icon: <CheckCircle className="w-8 h-8 text-green-500" />,
             color: "green"
         },
@@ -34,16 +37,12 @@ const StatsSection = ({ user, handleFeatureClick }) => {
                 setUsedLimit(user.usedLimit);
 
                 if (user.plan === 'Free') {
-                    setPlan('Gratis');
+                    setPlan('Gratuito');
                 } else if (user.plan === 'Basic') {
                     setPlan('Basico');
                 } else if (user.plan === 'Pro') {
                     setPlan('Pro');
                 }
-            } else {
-                setLimit(1);
-                setUsedLimit(0);
-                setPlan('Free');
             }
         }
     }

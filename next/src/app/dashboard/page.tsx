@@ -19,10 +19,6 @@ const DashboardPage = () => {
     const [userName, setUserName] = useState('');
     const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
     const [authModalInitialTab, setAuthModalInitialTab] = useState('login');
-    const [selectedPlan] = useState(null);
-    const [limit, setLimit] = useState(1);
-    const [usedLimit, setUsedLimit] = useState(0);
-    const [plan, setPlan] = useState('Free');
 
     const sidebarNavItems = [
         { icon: <LayoutDashboard className="w-5 h-5" />, label: "Visão Geral", action: () => router.push('/dashboard') },
@@ -41,7 +37,6 @@ const DashboardPage = () => {
     useEffect(() => {
         if (!loading && !user) {
             openAuthModal();
-            router.push('/');
         } else if (user) {
             setUserName(user.displayName || user.email || 'Usuário');
             setIsAuthModalOpen(false);
@@ -49,14 +44,13 @@ const DashboardPage = () => {
 
     }, [user, loading, router]);
 
-    
     const MotionAside = motion<React.HTMLProps<HTMLElement>>('aside');
-    
     const MotionDiv = motion<React.HTMLProps<HTMLElement>>('div');
 
     if (loading || !user) {
         return <PageLoader/>
     }
+
     return (
         <div className="flex h-screen bg-background text-foreground">
             <Toaster />
