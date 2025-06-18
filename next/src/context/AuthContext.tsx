@@ -74,7 +74,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
                 loading: false,
                 error: null,
             });
-            console.log(`estado do fastLogin: ${response}`);
+            console.log(`estado do fastLogin: ${state.user}`);
         } catch (error) {
             setState(prev => ({
                 ...prev,
@@ -107,14 +107,14 @@ export function AuthProvider({ children }: AuthProviderProps) {
     const loginWithGoogle = useCallback(async (idToken: string) => {
         try {
             setState(prev => ({ ...prev, loading: true, error: null }));
-            const response = await backendService.loginWithGoogle(idToken);
+            const response = await backendService.loginWithGoogle(idToken);       
             setState({
                 isAuthenticated: true,
                 user: response.user,
                 loading: false,
                 error: null,
             });
-            console.log(`estado do loginWithGoogle: ${response}`);
+            console.log(`estado do loginWithGoogle: ${state.user}`);
         } catch (error) {
             setState(prev => ({
                 ...prev,
