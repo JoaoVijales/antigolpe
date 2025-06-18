@@ -2,12 +2,12 @@ import { initializeApp, getApps, getApp } from 'firebase/app';
 import { getAuth, GoogleAuthProvider } from 'firebase/auth';
 
 const firebaseConfig = {
-  apiKey: process.env.NEXT_PUBLIC_API_KEY,
-  authDomain: process.env.NEXT_PUBLIC_AUTH_DOMAIN,
-  projectId: process.env.NEXT_PUBLIC_PROJECT_ID,
-  storageBucket: process.env.NEXT_PUBLIC_STORAGE_BUCKET,
-  messagingSenderId: process.env.NEXT_PUBLIC_MESSAGING_SENDER_ID,
-  appId: process.env.NEXT_PUBLIC_APP_ID,
+  apiKey: "AIzaSyBEhF2-Hnf8eC2NVHdTWnZISY0I8G3yfnc",
+  authDomain: "eciladabotdev.firebaseapp.com",
+  projectId: "eciladabotdev",
+  storageBucket: "eciladabotdev.firebasestorage.app",
+  messagingSenderId: "847687089971",
+  appId: "1:847687089971:web:9183c91edd3e783d510846"
 };
 
 if (!firebaseConfig.apiKey || !firebaseConfig.projectId) {
