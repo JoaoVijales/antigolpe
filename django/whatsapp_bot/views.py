@@ -25,7 +25,7 @@ def user_register(request):
 
             userProfileService = UserProfileService(uid, email)
             user_exists = userProfileService.get_user_profile_by_uid()
-            if not user:
+            if not user_exists:
                 user = userProfileService.get_user_by_email()
             if user_exists:
                 return JsonResponse(
@@ -144,8 +144,8 @@ def user_login(request):
             uid, email = firebaseService.verify_firebase_token()
             userProfileService = UserProfileService(uid, email)
             user_exists = userProfileService.get_user_profile_by_uid()
-            if not user:
-                user = userProfileService.get_user_by_email()
+            if not user_exists:
+                user_exists = userProfileService.get_user_by_email()
             logger.debug(f'user_exists: {user_exists}')
             if user_exists:
                 if user_exists.phone_encrypted is not None and user_exists.phone_encrypted != '':
@@ -206,8 +206,8 @@ def fast_login(request):
             logger.info(f'fast_login - uid: {uid}')
             userProfileService = UserProfileService(uid)
             user_exists = userProfileService.get_user_profile_by_uid()
-            if not user:
-                user = userProfileService.get_user_by_email()
+            if not user_exists:
+                user_exists = userProfileService.get_user_by_email()
             logger.info(f'fast_login - user_exists: {user_exists is not None}')
             if user_exists:
                 searchs = userProfileService.get_user_searchs_by_uid() 
