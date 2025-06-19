@@ -79,5 +79,13 @@ def encrypt_data(data):
 def decrypt_data(encrypted_data):
     key = FERNET_KEY
     f = Fernet(key)
-    decrypted_data = f.decrypt(encrypted_data).decode()
-    return decrypted_data
+    
+    if isinstance(encrypted_data, str):
+        encrypted_data = encrypted_data.encode()
+    elif not isinstance(encrypted_data, bytes):
+        raise TypeError("Encrypted data deve ser str ou bytes")
+
+    try:
+        return f.decrypt(encrypted_data).decode()
+    except Exception as e:
+        return f"[Erro ao descriptografar: {str(e)}]"

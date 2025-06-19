@@ -37,6 +37,7 @@ const DashboardPage = () => {
     useEffect(() => {
         if (!loading && !user) {
             openAuthModal();
+            router.push('/')
         } else if (user) {
             setUserName(user.displayName || user.email || 'Usuário');
             setIsAuthModalOpen(false);

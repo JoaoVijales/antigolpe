@@ -75,7 +75,6 @@ const AuthModal = ({ isOpen, onOpenChange, initialTab = "login", selectedPlan })
                     route.push("/dashboard");
                 }
             }
-            // Sucesso - backend deve setar o cookie
             toast({
                 title: activeTab === 'register' ? "Cadastro realizado!" : "Login efetuado!",
                 description: "Bem-vindo(a) ao É Cilada, Bot!",

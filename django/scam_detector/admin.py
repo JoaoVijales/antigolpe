@@ -35,7 +35,9 @@ class UserProfileAdmin(admin.ModelAdmin):
     search_fields = ('firebase_uid', 'phone_number_hash')
 
     def get_email(self, obj):
-        return decrypt_data(obj.email_encrypted)
+        if obj.email_encrypted:
+            return decrypt_data(obj.email_encrypted)
+        return '-'
     
     get_email.short_description = 'Email'
 
