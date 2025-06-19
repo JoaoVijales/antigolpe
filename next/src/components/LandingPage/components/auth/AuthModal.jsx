@@ -18,33 +18,33 @@ import { Chrome } from 'lucide-react';
 import { useAuthContext } from '@/context/AuthContext';
 import { useRouter } from 'next/navigation';
 
+// Refatorar menssagens de errro!!!!!!!
+
 const AuthModal = ({ isOpen, onOpenChange, initialTab = "login", selectedPlan }) => {
     const [activeTab, setActiveTab] = useState(initialTab);
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [confirmPassword, setConfirmPassword] = useState('');
-    const [isLoading, setIsLoading] = useState(false);
-    const [error, setError] = useState('');
-    // obter os metodos de autenticação da provider auth context
+    const [mensageError, setMensageError] = useState('');
     const { register, login, loginWithGoogle } = useAuthContext();
     const url_telegram_bot = 'https://t.me/eciladabot';
     const url_stripe_basic = '';
     const url_stripe_pro = '';
     const route = useRouter();
+    const {user, loading} = useAuthContext()
 
     useEffect(() => {
         setActiveTab(initialTab);
     }, [initialTab, isOpen]);
 
     const handleAuthSuccess = async (firebaseUser) => {
+
+        /// ERRO
         try {
             const token = await firebaseUser.getIdToken();
 
             if (activeTab == 'register') {
-                const response = await register(token);
-                if (response.error) {
-                    throw new Error(response.error || 'Falha ao comunicar com o backend para login com Google.');
-                }
+                await register(token);
                 if (selectedPlan.ref == "Gratuito") {
                     route.push(url_telegram_bot);
                 }
@@ -56,10 +56,7 @@ const AuthModal = ({ isOpen, onOpenChange, initialTab = "login", selectedPlan })
                 }
             }
             if (activeTab == 'login') {
-                const response = await login(token);
-                if (response.error) {
-                    throw new Error(response.error || 'Falha ao comunicar com o backend para login com Google.');
-                }
+                await login(token);
                 if (selectedPlan) {
                     if (selectedPlan.ref == "Gratuito") {
                         route.push(url_telegram_bot);
@@ -71,7 +68,7 @@ const AuthModal = ({ isOpen, onOpenChange, initialTab = "login", selectedPlan })
                         route.push(url_stripe_pro);
                     }
                 }
-                else if (response.plan == "Free") {
+                else if (user.plan == "Free") {
                     route.push(url_telegram_bot);
                 }
                 else {
@@ -87,7 +84,7 @@ const AuthModal = ({ isOpen, onOpenChange, initialTab = "login", selectedPlan })
             onOpenChange(false); // Fecha o modal
 
         } catch (backendError) {
-            setError(`Erro no backend: ${backendError.message}`);
+            setMensageError(`Erro no backend: ${backendError.message}`);
             toast({
                 title: "Erro no Backend",
                 description: backendError.message,
@@ -100,12 +97,10 @@ const AuthModal = ({ isOpen, onOpenChange, initialTab = "login", selectedPlan })
 
     const handleEmailPasswordAuth = async (e, type) => {
         e.preventDefault();
-        setIsLoading(true);
-        setError('');
+        setMensageError('');
 
         if (type === 'register' && password !== confirmPassword) {
-            setError("As senhas não coincidem.");
-            setIsLoading(false);
+            setMensageError("As senhas não coincidem.");
             return;
         }
 
@@ -118,28 +113,21 @@ const AuthModal = ({ isOpen, onOpenChange, initialTab = "login", selectedPlan })
             }
             await handleAuthSuccess(userCredential.user);
         } catch (firebaseError) {
-            setError(firebaseError.message);
+            setMensageError(firebaseError.message);
             toast({
                 title: "Erro de Autenticação",
                 description: firebaseError.message,
                 variant: "destructive",
             });
-        } finally {
-            setIsLoading(false);
         }
     };
 
     const handleGoogleSignIn = async () => {
-        setIsLoading(true);
-        setError('');
+        setMensageError('');
         try {
             const result = await signInWithPopup(auth, googleProvider);
             const token = await result.user.getIdToken();
-            const response = await loginWithGoogle(token);
-            if (response.error) {
-                throw new Error(response.error || 'Falha ao comunicar com o backend para login com Google.');
-            }
-
+            await loginWithGoogle(token);
             toast({
                 title: "Login com Google efetuado!",
                 description: "Bem-vindo(a) ao É Cilada, Bot!",
@@ -157,30 +145,26 @@ const AuthModal = ({ isOpen, onOpenChange, initialTab = "login", selectedPlan })
                     route.push(url_stripe_pro);
                 }
             }
-            if (response.plan == "Free") {
+            if (user.plan == "Free") {
                 route.push(url_telegram_bot);
             } else {
                 route.push("/dashboard");
             }
         } catch (error) {
-            setError(error.message);
+            setMensageError(error.message);
             toast({
                 title: "Erro no Login com Google",
                 description: error.message,
                 variant: "destructive",
             });
-        } finally {
-            setIsLoading(false);
         }
     };
 
     const handlePasswordReset = async (e) => {
         e.preventDefault();
-        setIsLoading(true);
-        setError('');
+        setMensageError('');
         if (!email) {
-            setError("Por favor, insira seu email para redefinir a senha.");
-            setIsLoading(false);
+            setMensageError("Por favor, insira seu email para redefinir a senha.");
             return;
         }
         try {
@@ -190,16 +174,14 @@ const AuthModal = ({ isOpen, onOpenChange, initialTab = "login", selectedPlan })
                 description: "Verifique sua caixa de entrada para redefinir sua senha.",
                 className: "bg-blue-500 text-white border-blue-600"
             });
-            setActiveTab("login"); // Volta para a aba de login
+            setActiveTab("login");
         } catch (error) {
-            setError(error.message);
+            setMensageError(error.message);
             toast({
                 title: "Erro ao Enviar Email",
                 description: error.message,
                 variant: "destructive",
             });
-        } finally {
-            setIsLoading(false);
         }
     };
 
@@ -207,7 +189,7 @@ const AuthModal = ({ isOpen, onOpenChange, initialTab = "login", selectedPlan })
         setEmail('');
         setPassword('');
         setConfirmPassword('');
-        setError('');
+        setMensageError('');
     }
 
     return (
@@ -230,7 +212,7 @@ const AuthModal = ({ isOpen, onOpenChange, initialTab = "login", selectedPlan })
                     </DialogDescription>
                 </DialogHeader>
 
-                {error && <p className="text-destructive text-sm mb-4 text-center">{error}</p>}
+                {mensageError && <p className="text-destructive text-sm mb-4 text-center">{mensageError}</p>}
 
                 <Tabs value={activeTab} onValueChange={(newTab) => { clearForm(); setActiveTab(newTab); }} className="w-full">
                     {activeTab !== 'forgotPassword' && (
@@ -245,7 +227,7 @@ const AuthModal = ({ isOpen, onOpenChange, initialTab = "login", selectedPlan })
                                     </span>
                                 </div>
                             </div>
-                            <Button variant="outline" className="w-full border-border hover:bg-accent" onClick={handleGoogleSignIn} disabled={isLoading}>
+                            <Button variant="outline" className="w-full border-border hover:bg-accent" onClick={handleGoogleSignIn} disabled={loading}>
                                 <Chrome className="mr-2 h-5 w-5 text-[#DB4437]" /> Google
                             </Button>
                             <div className="relative my-6">
@@ -275,8 +257,8 @@ const AuthModal = ({ isOpen, onOpenChange, initialTab = "login", selectedPlan })
                                 <Label htmlFor="login-password">Senha</Label>
                                 <Input id="login-password" type="password" placeholder="Sua senha" value={password} onChange={(e) => setPassword(e.target.value)} required className="bg-background border-border focus:ring-primary" />
                             </div>
-                            <Button type="submit" className="w-full bg-primary hover:bg-primary/90 text-primary-foreground" disabled={isLoading}>
-                                {isLoading ? 'Entrando...' : 'Entrar'}
+                            <Button type="submit" className="w-full bg-primary hover:bg-primary/90 text-primary-foreground" disabled={loading}>
+                                {loading ? 'Entrando...' : 'Entrar'}
                             </Button>
                             <Button variant="link" type="button" onClick={() => { clearForm(); setActiveTab('forgotPassword'); }} className="w-full text-sm text-primary hover:text-primary/80 p-0">
                                 Esqueceu a senha?
@@ -298,8 +280,8 @@ const AuthModal = ({ isOpen, onOpenChange, initialTab = "login", selectedPlan })
                                 <Label htmlFor="confirm-password">Confirmar Senha</Label>
                                 <Input id="confirm-password" type="password" placeholder="Repita a senha" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} required className="bg-background border-border focus:ring-primary" />
                             </div>
-                            <Button type="submit" className="w-full bg-primary hover:bg-primary/90 text-primary-foreground" disabled={isLoading}>
-                                {isLoading ? 'Criando conta...' : 'Criar Conta'}
+                            <Button type="submit" className="w-full bg-primary hover:bg-primary/90 text-primary-foreground" disabled={loading}>
+                                {loading ? 'Criando conta...' : 'Criar Conta'}
                             </Button>
                         </form>
                     </TabsContent>
@@ -310,8 +292,8 @@ const AuthModal = ({ isOpen, onOpenChange, initialTab = "login", selectedPlan })
                                 <Label htmlFor="reset-email">Email</Label>
                                 <Input id="reset-email" type="email" placeholder="seu@email.com" value={email} onChange={(e) => setEmail(e.target.value)} required className="bg-background border-border focus:ring-primary" />
                             </div>
-                            <Button type="submit" className="w-full bg-primary hover:bg-primary/90 text-primary-foreground" disabled={isLoading}>
-                                {isLoading ? 'Enviando...' : 'Enviar Link de Redefinição'}
+                            <Button type="submit" className="w-full bg-primary hover:bg-primary/90 text-primary-foreground" disabled={loading}>
+                                {loading ? 'Enviando...' : 'Enviar Link de Redefinição'}
                             </Button>
                             <Button variant="link" type="button" onClick={() => { clearForm(); setActiveTab('login'); }} className="w-full text-sm text-primary hover:text-primary/80 p-0">
                                 Voltar para Login

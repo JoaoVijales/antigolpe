@@ -1,29 +1,6 @@
 'use client';
-
 import React, { createContext, useContext, useState, ReactNode, useCallback, useEffect } from 'react';
-// Importar e inicializar o Firebase SDK v9+ de forma adequada para Next.js
-import { initializeApp, getApps, getApp } from 'firebase/app';
-import { getAuth } from 'firebase/auth'; // Importar funções de auth
-
-// TODO: Importar backendService
-// import { backendService } from '@/services/api'; // Ajustar o caminho conforme necessário
 import { backendService } from '@/services/backendService';
-
-// TODO: Obter a configuração do Firebase de forma segura (variáveis de ambiente)
-// Usando a config encontrada no código antigo temporariamente
-const firebaseConfig = {
-    apiKey: "AIzaSyCirroxmPsvwMx83Qow8BMIxZm-RYj5OXw", // TODO: Substituir por var de ambiente
-    authDomain: "antigolpe-9d5e3.firebaseapp.com", // TODO: Substituir por var de ambiente
-    projectId: "antigolpe-9d5e3", // TODO: Substituir por var de ambiente
-    storageBucket: "antigolpe-9d5e3.firebasestorage.app", // TODO: Substituir por var de ambiente
-    messagingSenderId: "997074583987", // TODO: Substituir por var de ambiente
-    appId: "1:997074583987:web:0cc3cdc764cebce7c98bc6", // TODO: Substituir por var de ambiente
-    measurementId: "G-9CZ3CGJWQR" // TODO: Substituir por var de ambiente
-};
-
-// Inicializar Firebase de forma segura no Next.js (evitar reinicialização no SSR)
-const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
-const auth = getAuth(app);
 
 interface AuthState {
     isAuthenticated: boolean;
