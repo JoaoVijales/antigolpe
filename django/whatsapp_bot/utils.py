@@ -70,6 +70,9 @@ def encrypt_data(data):
 def decrypt_data(encrypted_data):
     key = get_fernet_key()
     f = Fernet(key)
+
+    if isinstance(encrypted_data, memoryview):
+        encrypted_data = encrypted_data.tobytes()
     
     if isinstance(encrypted_data, str):
         try:
