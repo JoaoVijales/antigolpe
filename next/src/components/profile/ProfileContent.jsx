@@ -7,19 +7,17 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { User, Edit3, Save, XCircle } from 'lucide-react';
 import { toast } from '@/components/ui/use-toast';
 
-const ProfileContent = ({ user, updateUser, handleFeatureClick }) => {
+const ProfileContent = ({ user, userName, updateUser, handleFeatureClick }) => {
   const [isEditing, setIsEditing] = useState(false);
-  const [name, setName] = useState(user.name);
-  const [tempName, setTempName] = useState(user.name);
+  const [tempName, setTempName] = useState(userName);
 
   useEffect(() => {
-    setName(user.name);
-    setTempName(user.name);
-  }, [user.name]);
+    setTempName(userName);
+  }, [userName]);
 
   const handleEditToggle = () => {
     if (isEditing) {
-      setTempName(name); 
+      setTempName(userName); 
     }
     setIsEditing(!isEditing);
   };
@@ -38,7 +36,6 @@ const ProfileContent = ({ user, updateUser, handleFeatureClick }) => {
       return;
     }
     updateUser(tempName);
-    setName(tempName);
     setIsEditing(false);
     toast({
       title: "Sucesso!",
@@ -67,8 +64,8 @@ const ProfileContent = ({ user, updateUser, handleFeatureClick }) => {
 
       <div className="flex items-center space-x-6 mb-6">
         <Avatar className="h-24 w-24">
-          <AvatarImage src={`https://api.dicebear.com/7.x/initials/svg?seed=${name}`} alt={name} />
-          <AvatarFallback>{name.substring(0, 2).toUpperCase()}</AvatarFallback>
+          <AvatarImage src={`https://api.dicebear.com/7.x/initials/svg?seed=${userName}`} alt={userName} />
+          <AvatarFallback>{userName.substring(0, 2).toUpperCase()}</AvatarFallback>
         </Avatar>
         <div className="flex-1 space-y-3">
           <div>
@@ -82,7 +79,7 @@ const ProfileContent = ({ user, updateUser, handleFeatureClick }) => {
                 className="bg-neutral-700 border-neutral-600 text-gray-100 mt-1"
               />
             ) : (
-              <p className="text-lg text-white mt-1">{name}</p>
+              <p className="text-lg text-white mt-1">{userName}</p>
             )}
           </div>
         </div>

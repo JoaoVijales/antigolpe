@@ -5,7 +5,7 @@ import { Settings, HelpCircle } from 'lucide-react';
 
 const QuickActions = ({ navigate, handleFeatureClick }) => {
   const actions = [
-    { label: "Configurações", icon: <Settings className="w-5 h-5 mr-2" />, action: () => handleFeatureClick("Página de Configurações (Perfil)") },
+    { label: "Configurações", icon: <Settings className="w-5 h-5 mr-2" />, action: () => navigate('/profile') },
     { label: "Suporte", icon: <HelpCircle className="w-5 h-5 mr-2" />, action: () => navigate('/feedback') },
   ];
 

@@ -114,7 +114,7 @@ export default function ProfilePage() {
                         <p className="text-gray-400 mt-1">Gerencie suas informações pessoais, dispositivos conectados e segurança da conta.</p>
                     </div>
 
-                    <ProfileContent user={user} updateUser={updateProfile} handleFeatureClick={handleFeatureClick} />
+                    <ProfileContent user={user} userName={userName} updateUser={updateProfile} handleFeatureClick={handleFeatureClick} />
                     <DeviceSection handleFeatureClick={handleFeatureClick} />
                     <SecuritySection handleFeatureClick={handleFeatureClick} />
                 </MotionDiv>
