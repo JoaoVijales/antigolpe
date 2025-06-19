@@ -1,3 +1,4 @@
+from datetime import datetime
 from django.db.models.signals import pre_save
 from django.dispatch import receiver
 from whatsapp_bot.models import UserProfile
@@ -17,6 +18,7 @@ def create_search_on_plan_change(sender, instance, **kwargs):
     if old_user.plan != instance.plan:
         Searchs.objects.create(
             user=instance,
-            query='New search due to plan change',
-            limit=instance.plan.search_limit
+            month= datetime.now().month,
+            limit=instance.plan.search_limit,
+            searchs=0
         )
