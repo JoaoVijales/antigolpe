@@ -32,7 +32,7 @@ const AuthModal = ({ isOpen, onOpenChange, initialTab = "login", selectedPlan })
     const url_stripe_pro = '';
     const route = useRouter();
     const {user, loading} = useAuthContext()
-
+error
     useEffect(() => {
         setActiveTab(initialTab);
     }, [initialTab, isOpen]);
@@ -300,8 +300,6 @@ const AuthModal = ({ isOpen, onOpenChange, initialTab = "login", selectedPlan })
                         </form>
                     </TabsContent>
                 </Tabs>
-
-
             </DialogContent>
         </Dialog>
     );

@@ -5,31 +5,13 @@ import hashlib
 import re # Para normalizar o número
 import random
 from .settings import FERNET_KEY
+import base64
 
 # TODO: Gerar uma chave Fernet segura e armazenar em settings.py
 # Exemplo: Fernet.generate_key().decode()
 # A chave deve ser mantida em segredo e não versionada.
 
-def get_fernet_key():
-    key = getattr(settings, 'FERNET_KEY', None)
-    if key is None:
-        raise ValueError("FERNET_KEY não configurado nas configurações do Django.")
-    # A chave Fernet deve ser bytes
-    if isinstance(key, str):
-        return key.encode()
-    return key
 
-def encrypt_phone_number(phone_number):
-    key = get_fernet_key()
-    f = Fernet(key)
-    encrypted_data = f.encrypt(phone_number.encode())
-    return encrypted_data
-
-def decrypt_phone_number(encrypted_data):
-    key = get_fernet_key()
-    f = Fernet(key)
-    decrypted_data = f.decrypt(encrypted_data).decode()
-    return decrypted_data
 
 def normalize_phone_number(phone_number):
     """Remove caracteres não numéricos do número de telefone."""
@@ -68,24 +50,33 @@ def format_phone_number(from_number):
 def generate_code_assert() -> str:
     return str(random.randint(100000, 999999))
 
-# funçao para encirptar usando a chave fernet
+
+
+def get_fernet_key():
+    key = getattr(settings, 'FERNET_KEY', None)
+    if key is None:
+        raise ValueError("FERNET_KEY não configurado nas configurações do Django.")
+    if isinstance(key, str):
+        return key.encode()
+    return key
+    
 def encrypt_data(data):
-    key = FERNET_KEY
+    key = get_fernet_key()
     f = Fernet(key)
     encrypted_data = f.encrypt(data.encode())
     return encrypted_data
 
-# funçao para desencriptar usando a chave fernet
+
 def decrypt_data(encrypted_data):
-    key = FERNET_KEY
+    key = get_fernet_key()
     f = Fernet(key)
     
     if isinstance(encrypted_data, str):
-        encrypted_data = encrypted_data.encode()
+        try:
+            encrypted_data = base64.b64decode(encrypted_data)
+        except Exception:
+            encrypted_data = encrypted_data.encode()
     elif not isinstance(encrypted_data, bytes):
-        raise TypeError("Encrypted data deve ser str ou bytes")
-
-    try:
-        return f.decrypt(encrypted_data).decode()
-    except Exception as e:
-        return f"[Erro ao descriptografar: {str(e)}]"
+        raise TypeError(f"Encrypted data deve ser str ou bytes, mas recebeu {type(encrypted_data)}")
+    
+    return f.decrypt(encrypted_data).decode()

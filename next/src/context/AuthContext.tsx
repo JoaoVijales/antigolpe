@@ -125,7 +125,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
     const logout = useCallback(async() => {
         setState(prev => ({ ...prev, loading: true, error: null }));
-        const response = await backendService.logout();;
+        const response = await backendService.logout();
         if (!response.error) {
             setState({
                 isAuthenticated: false,
