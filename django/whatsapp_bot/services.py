@@ -226,7 +226,7 @@ class UserProfileService():
     def get_user_searchs_by_uid(self):
         user = self.get_user_profile_by_uid()
         if user:
-            searchs = Searchs.objects.filter(user=user).filter(month=datetime.now().month).first()
+            searchs = user.searches.order_by('-created_at').first()
             if searchs:
                 return searchs
             else:
@@ -249,9 +249,8 @@ class UserProfileService():
         if not user:
             raise ValueError('Usuário não encontrado')
         
-        searchs = Searchs.objects.filter(user=user)
-        searchs = searchs.filter(month=datetime.now().month)
-        if searchs:
+        searchs = user.searches.first()
+        if searchs.month == datetime.now().month:
             if searchs.searchs < searchs.limit:
                 return True
             else:
@@ -270,8 +269,7 @@ class UserProfileService():
     @staticmethod
     def update_user_searchs(user_profile: UserProfile):
         try:
-            searchs = Searchs.objects.filter(user=user_profile)
-            searchs = searchs.filter(month=datetime.now().month)
+            searchs = user_profile.searches.first()
             searchs.searchs += 1
             searchs.save()
         except Exception as e:

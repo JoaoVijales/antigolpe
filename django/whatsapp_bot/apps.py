@@ -1,4 +1,3 @@
-# whatsapp_bot/apps.py
 import os
 from django.apps import AppConfig
 import firebase_admin
@@ -26,4 +25,6 @@ class WhatsappBotConfig(AppConfig):
             else:
                 print(f"Arquivo de credenciais do Firebase não encontrado em: {firebase_service_account_path}. Firebase Admin SDK NÃO inicializado.")
         else:
-             print("Firebase Admin SDK já inicializado.") 
+             print("Firebase Admin SDK já inicializado.")
+        
+        import whatsapp_bot.signals

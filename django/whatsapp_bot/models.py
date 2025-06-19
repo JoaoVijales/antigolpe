@@ -23,6 +23,7 @@ class UserProfile(models.Model):
     plan =  models.ForeignKey(Plan, null=False, blank=False, on_delete=models.PROTECT)
     stripe_customer_id = models.CharField(null=True, blank=True)
     telegram_chat_id = models.CharField(null=True, blank=True, max_length=100, unique=True)
+    created_at = models.DateTimeField(auto_now_add=True)
     
     def __str__(self):
         return self.firebase_uid
@@ -32,9 +33,13 @@ class Searchs(models.Model):
     limit = models.IntegerField( null=False, blank=False)
     month = models.IntegerField( null=False, blank=False)
     searchs = models.IntegerField( null=False, blank=False)
+    created_at = models.DateTimeField(auto_now_add=True)
     
     def __str__(self):
         return f"Search ID: {self.pk}"
+    
+    class Meta:
+        ordering = ['-created_at']
     
 class CodeAssert(models.Model):
     code = models.CharField(max_length=6)
@@ -42,9 +47,13 @@ class CodeAssert(models.Model):
     created_at_day = models.IntegerField()
     created_at_month = models.IntegerField()
     status = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
     
     def __str__(self):
         return f"Code ID: {self.pk}"
+    
+    class Meta:
+        ordering = ['-created_at']
     
 class User_Error(models.Model):
     user = models.ForeignKey(UserProfile, on_delete=models.CASCADE)
