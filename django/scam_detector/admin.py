@@ -1,6 +1,6 @@
 from django.contrib import admin
 from .models import AppSetting, PromptTemplate # Importe AppSetting e PromptTemplate
-from whatsapp_bot.models import UserProfile, Plan # Importe UserProfile e Plan
+from whatsapp_bot.models import UserProfile, Plan, Searchs # Importe UserProfile e Plan
 from whatsapp_bot.utils import decrypt_data
 
 # Register your models here.
@@ -27,12 +27,18 @@ class PromptTemplateAdmin(admin.ModelAdmin):
 
     mark_as_active.short_description = "Marcar template(s) selecionado(s) como ativo(s)"
 
+class SeachInline(admin.TabularInline):
+    model = Searchs
+    extra = 0
+    readonly_fields = ('limit', 'searchs')
+
 # Registrar o modelo UserProfile com campos específicos para exibição
 @admin.register(UserProfile)
 class UserProfileAdmin(admin.ModelAdmin):
     list_display = ('firebase_uid', 'type_user', 'plan','get_email')
     list_filter = ('type_user', 'plan') 
     search_fields = ('firebase_uid', 'phone_number_hash')
+    inlines = [SeachInline]
 
     def get_email(self, obj):
         if obj.email_encrypted:
