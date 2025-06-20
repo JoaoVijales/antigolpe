@@ -11,7 +11,7 @@ import stripe
 from .settings import STRIPE_WEBHOOK_SECRET, STRIPE_SIGNATURE
 from django.middleware import csrf
 
-logger = logging.getLogger(__name__)
+logger = logging.getLogger('myapp')
 
 @csrf_exempt
 def user_register(request):
@@ -451,11 +451,16 @@ def telegram_webhook(request):
         chat_id = str(message.get('chat', {}).get('id'))
         text = message.get('text', '')
         userProfileService = UserProfileService(telegram_chat_id=chat_id)
-        if text.startswith('/start'):
-            # Enviar mensagem de boas-vindas
-            telegram_service.send_hello(chat_id)
-            return JsonResponse({'message': 'Mensagem de boas-vindas enviada.'}, status=200)
         user_exists = userProfileService.get_user_profile_by_telegram_chat_id()
+        if text.startswith('/start'):
+            try:
+                if not user_exists:
+                    userProfileService.create_user_telegram()
+                telegram_service.send_hello(chat_id)
+                return JsonResponse({'message': 'Mensagem de boas-vindas enviada.'}, status=200)
+            except Exception as e:
+                logger.error(f"Erro ao criar/validar usuario")
+                return JsonResponse({'message': 'Erro ao criar o usuario anonimo.'}, status=200)
         if user_exists:
             authed = user_exists.verify_user_searchs_limit()
             if authed:
@@ -469,6 +474,7 @@ def telegram_webhook(request):
                 telegram_service.send_message_limit(chat_id)
                 return JsonResponse({'error': 'Limite de pesquisas excedido.'}, status=200)
         else:
+            telegram_service.send_login(chat_id)
             return JsonResponse({'error': 'Usuário não encontrado.'}, status=200)
 
     else:

@@ -1,3 +1,4 @@
+import logging
 import re
 from django.conf import settings
 from .openai_service import OpenAIService
@@ -6,6 +7,8 @@ from .telegram_service import TelegramService
 from whatsapp_bot.models import UserProfile
 from whatsapp_bot.utils import format_phone_number
 from whatsapp_bot.services import UserProfileService
+
+logger = logging.getLogger('myapp')
 
 class MessageProcessor:
     def __init__(self):
@@ -29,7 +32,7 @@ class MessageProcessor:
         print(f'[MessageProcessor] Processando mensagem inbound (Twilio) de {from_number}: {message_body}')
         link = self._extract_link(message_body)
         if link:
-            print(f'Link encontrado: {link}')
+            logger.info(f'Link encontrado: {link}')
             try:
                 openai_analysis = self.openai_service.analyze_link(link)
                 reply_text = f'Análise do link ({link}): {openai_analysis}'
@@ -39,10 +42,11 @@ class MessageProcessor:
                    
             except Exception as e:
                 reply_text = f'Erro ao analisar o link: {e}, por favor tente novamente mais tarde.'
-                print(f'Erro ao analisar o link: {e}')
+                logger.error(f'Erro ao analisar o link: {e}')
+                
         else:
             reply_text = 'Por favor, envie um link para que eu possa verificar se é um golpe.'
-            print('Nenhum link encontrado. Enviando mensagem padrão.')
+            logger.info('Nenhum link encontrado. Enviando mensagem padrão.')
 
         if telegram_chat_id:
             self.telegram_service.send_message(telegram_chat_id, reply_text)

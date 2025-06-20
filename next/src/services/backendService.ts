@@ -77,7 +77,7 @@ class BackendService {
     }
 
     async updateUserName(userName:string): Promise<ProfileResponse> {
-        const response = await ApiService.apiFetch(`${this.backendUrl}/user/name/update`, {
+        const response = await ApiService.apiFetch(`${this.backendUrl}/user/name/update/`, {
             method: 'POST',
             body:JSON.stringify({displayName: userName})
         })

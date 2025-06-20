@@ -38,7 +38,6 @@ const AuthModal = ({ isOpen, onOpenChange, initialTab = "login", selectedPlan })
 
     const handleAuthSuccess = async (firebaseUser) => {
 
-        /// ERRO
         try {
             const token = await firebaseUser.getIdToken();
 

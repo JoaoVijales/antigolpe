@@ -14,19 +14,19 @@ class TelegramService:
                 'text': text
             })
         except Exception as e:
-            print(f'Erro ao enviar mensagem para o Telegram: {e}')
+            raise Exception(f'Erro ao enviar mensagem para o Telegram: {e}')
 
     def send_message_limit(self, chat_id):
         menssage = 'Você atingiu seu limite mensal de pesquisas, considere fazer um upgrade para continuar usando o bot.'
-        upgrade_link = ''
-        text = f'{menssage}\n\nPara fazer o upgrade, acesse: {upgrade_link}'
+        upgrade_link = 'https://eciladabot.com.br/'
+        text = f'{menssage}\n\nPara fazer saber mais, acesse: {upgrade_link}'
         try:
             requests.post(self.send_message_url, json={
                 'chat_id': chat_id,
                 'text': text
             })
         except Exception as e:
-            print(f'Erro ao enviar mensagem para o Telegram: {e}')
+            raise Exception(f'Erro ao enviar mensagem para o Telegram: {e}')
     
 
     def send_hello(self, chat_id):
@@ -37,4 +37,14 @@ class TelegramService:
                 'text': menssage
             })
         except Exception as e:
-            print(f'Erro ao enviar mensagem para o Telegram: {e}')
+            raise Exception(f'Erro ao enviar mensagem para o Telegram: {e}')
+        
+    def send_login(self, chat_id):
+        menssage = 'Por favor para começar a usar envie: /start'
+        try:
+            requests.post(self.send_message_url, json={
+                'chat_id': chat_id,
+                'text': menssage
+            })
+        except Exception as e:
+            raise Exception(f"Erro ao enviar menssagem de explicação de como iniciar")
