@@ -14,6 +14,7 @@ export interface AuthResponse {
         limit: number | null;
         usedLimit: number | null;
         plan: string | null;
+        TelegramConect?: boolean | null
     };
     error?: string;
     menssage?: string;
@@ -24,6 +25,7 @@ export interface ProfileResponse {
     displayName: string;
     phoneNumber: string;
     error?: string;
+    TelegramConect?: boolean;
 }
 
 class BackendService {
@@ -80,6 +82,15 @@ class BackendService {
         const response = await ApiService.apiFetch(`${this.backendUrl}/user/name/update/`, {
             method: 'POST',
             body:JSON.stringify({displayName: userName})
+        })
+
+        return response as ProfileResponse
+    }
+
+    async updateTelegramChatId(TelegramChatId:string): Promise<ProfileResponse> {
+        const response = await ApiService.apiFetch(`${this.backendUrl}/telegram/update/`, {
+            method: 'POST',
+            body:JSON.stringify({TelegramChatId: TelegramChatId})
         })
 
         return response as ProfileResponse

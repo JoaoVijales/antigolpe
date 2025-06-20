@@ -219,6 +219,14 @@ class UserProfileService():
             return email_decrypted
         else:
             return None
+        
+    def get_user_telegram_chat_id(self):
+        user = self.get_user_profile_by_uid()
+        if user:
+            telegram_chat_id = user.telegram_chat_id
+            return telegram_chat_id
+        else:
+            raise Exception('usuario não encontrado')
     
     def get_user_by_stripe_id(self):
         user = UserProfile.objects.get(stripe_customer_id=self.stripe_customer_id)

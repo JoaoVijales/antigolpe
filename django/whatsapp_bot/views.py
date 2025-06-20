@@ -39,6 +39,11 @@ def user_register(request):
                     expires_in = expires_in = timedelta(days=5)
                     session_cookie = firebaseService.create_cookie(expires_in)
                     searchs = userProfileService.get_user_searchs_by_uid()
+                    telegram_chat_id = userProfileService.get_user_telegram_chat_id()
+                    if telegram_chat_id:
+                        telegram_conect = True
+                    else:
+                        telegram_conect = False
                     response = JsonResponse(
                         {'message': f'Usuário {email} registrado com sucesso.',
                         'user': {
@@ -47,6 +52,7 @@ def user_register(request):
                             'email': email,
                             'limit': searchs.limit,
                             'usedLimit': searchs.limit_used,
+                            'TelegramConect': telegram_conect
                             }
                         },
                         status=200
@@ -102,7 +108,11 @@ def user_login_google(request):
             expires_in = timedelta(days=5)
             session_cookie = firebaseService.create_cookie(expires_in)
             searchs = userProfileService.get_user_searchs_by_uid()
-            
+            telegram_chat_id = userProfileService.get_user_telegram_chat_id()
+            if telegram_chat_id:
+                telegram_conect = True
+            else:
+                telegram_conect = False
             response = JsonResponse(
                 {
                     'message': f'Usuário {email} logado com sucesso.',
@@ -112,6 +122,7 @@ def user_login_google(request):
                         'plan': user.plan.name,
                         'limit': searchs.limit,
                         'usedLimit': searchs.searchs,
+                        'TelegramConect': telegram_conect
                     }
                 },
                 status=200
@@ -152,7 +163,12 @@ def user_login(request):
                     phone = userProfileService.get_user_phone_by_uid()
                 else: 
                     phone = None
-                searchs = userProfileService.get_user_searchs_by_uid() 
+                searchs = userProfileService.get_user_searchs_by_uid()
+                telegram_chat_id = userProfileService.get_user_telegram_chat_id()
+                if telegram_chat_id:
+                    telegram_conect = True
+                else:
+                    telegram_conect = False 
                 response = JsonResponse(
                     {
                     'message': f'Usuário {email} logado com sucesso.',
@@ -162,6 +178,7 @@ def user_login(request):
                         'plan': user_exists.plan.name,
                         'limit': searchs.limit,
                         'usedLimit': searchs.searchs,
+                        'TelegramConect': telegram_conect
                     }
                     },
                     status=200
@@ -212,6 +229,12 @@ def fast_login(request):
             if user_exists:
                 searchs = userProfileService.get_user_searchs_by_uid() 
                 email = userProfileService.get_user_email()
+                telegram_chat_id = userProfileService.get_user_telegram_chat_id()
+                if telegram_chat_id:
+                    telegram_conect = True
+                else:
+                    telegram_conect = False
+
                 return JsonResponse({
                         'message': f'Usuário {email} logado com sucesso.',
                         'user': {
@@ -220,6 +243,7 @@ def fast_login(request):
                             'plan': user_exists.plan.name,
                             'limit': searchs.limit,
                             'usedLimit': searchs.searchs,
+                            'TelegramConect': telegram_conect
                         },
                     },
                     status=200
@@ -295,17 +319,24 @@ def user_update_telegram(request):
                 if user_exists:
                     userProfileService.update_user_profile_telegram()
                     return JsonResponse({
-                        'message': 'Telegram chat ID atualizado com sucesso.'}, 
+                            'message': 'Telegram chat ID atualizado com sucesso.',
+                            'TelegramConect': True
+                        }, 
                         status=200)
                 else:
                     return JsonResponse({
-                        'error': 'Usuário não encontrado.'}, status=404)
+                            'error': 'Usuário não encontrado.',
+                            'TelegramConect': False
+                        }, status=404)
             else:
                 logger.error(f'Token do Firebase inválido ou expirado.')
-                return JsonResponse({'error': 'Token do Firebase inválido ou expirado.'}, status=401)
+                return JsonResponse({
+                    'error': 'Token do Firebase inválido ou expirado.',
+                    'TelegramConect': True
+                }, status=401)
         except Exception as e:
             logger.error(f'Erro na view user_update_telegram: {e}')
-            return JsonResponse({'error': str(e)}, status=500)
+            return JsonResponse({'error': str(e), 'TelegramConect': [False]}, status=500)
     else:
         return JsonResponse({'error': 'Método não permitido.'}, status=405)
 

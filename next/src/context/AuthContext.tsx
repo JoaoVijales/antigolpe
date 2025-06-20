@@ -12,6 +12,7 @@ interface AuthState {
         limit: number | null;
         usedLimit: number | null;
         plan: string | null;
+        TelegramConect?: boolean | null;
     } | null;
     loading: boolean;
     error: string | null;
@@ -197,6 +198,28 @@ export function AuthProvider({ children }: AuthProviderProps) {
                 ...prev,
                 loading: false,
                 error: error instanceof Error ? error.message : 'Erro ao atualizar perfil',
+            }));
+        }
+    }, [])
+
+    const updateTelegramChatId = useCallback(async(TelegramChatId:string) => {
+        try {
+            setState(prev => ({ ...prev, loading: true, error: null }));
+            const response = await backendService.updateTelegramChatId(TelegramChatId);
+            setState(prev => ({
+                ...prev,
+                user: prev.user ? {
+                    ...prev.user,
+                    TelegramConect: response.TelegramConect,
+                } : null,
+                loading: false,
+                error: null,
+            }));
+        } catch (error) {
+            setState(prev => ({
+                ...prev,
+                loading: false,
+                error: error instanceof Error ? error.message : 'Erro ao atualizar Chat Id',
             }));
         }
     }, [])
