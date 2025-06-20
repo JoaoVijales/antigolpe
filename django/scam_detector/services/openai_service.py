@@ -14,7 +14,7 @@ class OpenAIService:
         self.client = OpenAI(api_key=api_key)
 
         # Armazena os valores fornecidos ou busca das configurações/defaults
-        self.model_name = model_name if model_name is not None else self.get_setting('openai_model_name', 'gpt-4o-mini')
+        self.model_name = model_name if model_name is not None else self.get_setting('openai_model_name', 'gpt-4o-mini-search-preview')
         self.prompt_template = prompt_template
         self.system_message = system_message if system_message is not None else self.get_setting('openai_system_prompt', default=self._get_default_system_message())
 
