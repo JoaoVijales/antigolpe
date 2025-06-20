@@ -256,7 +256,7 @@ class UserProfileService():
         if self.phone_hash:
             user = self.get_user_profile_by_phone_hash()
         if self.telegram_chat_id:
-            user = self.get_user_profile_by_telegram_chat_id
+            user = self.get_user_profile_by_telegram_chat_id()
         if not user:
             raise ValueError('Usuário não encontrado')
         
