@@ -28,7 +28,7 @@ class MessageProcessor:
         self.twilio_service.send_message(to_number=to_number, body=body, from_number=twilio_from_number)
 
 
-    def process_inbound_message(self, from_number: str, message_body: str, user_profile: UserProfile, telegram_chat_id: str = None):
+    def process_inbound_message(self, message_body: str, user_profile: UserProfile, telegram_chat_id: str = None, from_number: str = None):
         print(f'[MessageProcessor] Processando mensagem inbound (Twilio) de {from_number}: {message_body}')
         link = self._extract_link(message_body)
         if link:
