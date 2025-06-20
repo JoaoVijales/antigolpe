@@ -462,7 +462,7 @@ def telegram_webhook(request):
                 logger.error(f"Erro ao criar/validar usuario")
                 return JsonResponse({'message': 'Erro ao criar o usuario anonimo.'}, status=200)
         if user_exists:
-            authed = user_exists.verify_user_searchs_limit()
+            authed = userProfileService.verify_user_searchs_limit()
             if authed:
                 processor.process_inbound_message(
                     message_body=text,
