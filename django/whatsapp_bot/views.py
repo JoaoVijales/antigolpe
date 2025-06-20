@@ -310,7 +310,37 @@ def user_update_telegram(request):
         return JsonResponse({'error': 'Método não permitido.'}, status=405)
 
 
-
+@csrf_exempt
+def user_update_user_name(request):
+    if request.method == 'POST':
+        session_cookie = request.COOKIES.get("session")
+        if not session_cookie:
+            return JsonResponse({"error": "Não autenticado"}, status=401)
+        try:
+            decoded = FirebaseService.verify_session_cookie(session_cookie)
+            uid = decoded['uid']
+            email = decoded['email']               
+            data = json.loads(request.body)
+            user_name = str(data.get('userName'))
+            if uid and email:
+                userProfileService = UserProfileService(uid=uid, email=email)
+                user_exists = userProfileService.get_user_profile_by_uid()
+                if user_exists:
+                    userProfileService.update_user_name(user_name)
+                    return JsonResponse({
+                        'message': 'Nome de usuario atualizado com sucesso.'}, 
+                        status=200)
+                else:
+                    return JsonResponse({
+                        'error': 'Usuário não encontrado.'}, status=404)
+            else:
+                logger.error(f'Token do Firebase inválido ou expirado.')
+                return JsonResponse({'error': 'Token do Firebase inválido ou expirado.'}, status=401)
+        except Exception as e:
+            logger.error(f'Erro na view update_user_name: {e}')
+            return JsonResponse({'error': str(e)}, status=500)
+    else:
+        return JsonResponse({'error': 'Método não permitido.'}, status=405)
 
 
 @csrf_exempt

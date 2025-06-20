@@ -15,7 +15,7 @@ import { Toaster } from '@/components/ui/toaster';
 
 export default function ProfilePage() {
     const router = useRouter();
-    const { user, loading } = useAuthContext();
+    const { user, loading, updateUserName } = useAuthContext();
     const [userName, setUserName] = useState('');
 
     const sidebarNavItems = [
@@ -27,11 +27,9 @@ export default function ProfilePage() {
         { icon: <MessageSquare className="w-5 h-5" />, label: "Feedback", action: () => router.push('/feedback') },
     ];
 
-         const updateProfile = async (userName: string) => {
-         // Implemente a lógica de atualização do perfil aqui
-         // Por exemplo, você pode chamar uma API para atualizar os dados do usuário
-         // e atualizar o estado local do componente
-         return;
+    const updateProfile = async (userName: string) => {
+         await updateUserName(userName)
+        return;
      };
 
     // const openAuthModal = (tab = 'login') => {

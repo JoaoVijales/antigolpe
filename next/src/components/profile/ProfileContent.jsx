@@ -34,6 +34,13 @@ const ProfileContent = ({ user, userName, updateUser, handleFeatureClick }) => {
         variant: "destructive",
       });
       return;
+    } else if (tempName.length() > 12){
+        toast({
+            title: "Erro ao salvar",
+            description: "O nome não pode ter mais que 12 caracteres",
+            variant: "destructive",
+        });
+        return;
     }
     updateUser(tempName);
     setIsEditing(false);

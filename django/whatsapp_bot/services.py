@@ -190,6 +190,17 @@ class UserProfileService():
                 raise Exception(f"Erro ao atualizar o email do usuário: {e}")
         else:
             return None
+        
+    def update_user_name(self, name):
+        user =  self.get_user_profile_by_uid()
+        if user:
+            try:
+                user.user_name = name
+                user.save()
+            except Exception as e:
+                raise Exception(f"Erro ao atualizar o user_name do usuário: {e}")
+        else:
+            return None
 
     # def get_user_phone_by_uid(self):
     #     user = self.get_user_profile_by_uid()
@@ -226,7 +237,7 @@ class UserProfileService():
     def get_user_searchs_by_uid(self):
         user = self.get_user_profile_by_uid()
         if user:
-            searchs = user.searches.order_by('-created_at').first()
+            searchs = user.searchs.order_by('-created_at').first()
             if searchs:
                 return searchs
             else:
@@ -249,7 +260,7 @@ class UserProfileService():
         if not user:
             raise ValueError('Usuário não encontrado')
         
-        searchs = user.searches.first()
+        searchs = user.searchs.first()
         if searchs.month == datetime.now().month:
             if searchs.searchs < searchs.limit:
                 return True
@@ -269,7 +280,7 @@ class UserProfileService():
     @staticmethod
     def update_user_searchs(user_profile: UserProfile):
         try:
-            searchs = user_profile.searches.first()
+            searchs = user_profile.searchs.first()
             searchs.searchs += 1
             searchs.save()
         except Exception as e:

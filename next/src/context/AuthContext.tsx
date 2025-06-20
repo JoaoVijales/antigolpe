@@ -30,6 +30,7 @@ interface AuthContextType extends AuthState {
     updatePhone: (phoneNumber: string) => Promise<void>;
     verifyPhone: (code: string) => Promise<void>;
     updateProfile: (data: { displayName: string; phoneNumber: string }) => Promise<void>;
+    updateUserName: (userName: string) => Promise<void>
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -178,6 +179,28 @@ export function AuthProvider({ children }: AuthProviderProps) {
         }
     }, []);
 
+    const updateUserName = useCallback(async(userName:string) => {
+        try {
+            setState(prev => ({ ...prev, loading: true, error: null }));
+            const response = await backendService.updateUserName(userName);
+            setState(prev => ({
+                ...prev,
+                user: prev.user ? {
+                    ...prev.user,
+                    displayName: response.displayName,
+                } : null,
+                loading: false,
+                error: null,
+            }));
+        } catch (error) {
+            setState(prev => ({
+                ...prev,
+                loading: false,
+                error: error instanceof Error ? error.message : 'Erro ao atualizar perfil',
+            }));
+        }
+    }, [])
+
     const updateProfile = useCallback(async (data: { displayName: string; phoneNumber: string }) => {
         try {
             setState(prev => ({ ...prev, loading: true, error: null }));
@@ -219,6 +242,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
         updatePhone,
         verifyPhone,
         updateProfile,
+        updateUserName,
 
     };
 

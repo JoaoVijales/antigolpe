@@ -2,6 +2,7 @@
 
 import { Auth } from 'firebase/auth';
 import { ApiService } from './apiService';
+import { promises } from 'dns';
 
 export interface AuthResponse {
     success: boolean;
@@ -73,6 +74,15 @@ class BackendService {
             method: 'POST',
         });
         return response as AuthResponse;
+    }
+
+    async updateUserName(userName:string): Promise<ProfileResponse> {
+        const response = await ApiService.apiFetch(`${this.backendUrl}/user/name/update`, {
+            method: 'POST',
+            body:JSON.stringify({displayName: userName})
+        })
+
+        return response as ProfileResponse
     }
 
     async updatePhone(phoneNumber: string): Promise<ProfileResponse> {

@@ -28,6 +28,8 @@ urlpatterns = [
     path('auth/login/google/', views.user_login_google, name='user_login_google'),
     path('auth/login/fast/', views.fast_login, name='fast_login'),
     path('auth/register/', views.user_register, name='user_register'),
+
+    path('user/name/update', views.user_update_user_name, name="user_update_user_name"), 
     
     path('telegram/update', views.user_update_telegram, name='user_update_telegram'),
     path('telegram/webhook/', views.telegram_webhook, name='telegram_webhook'),

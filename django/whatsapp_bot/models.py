@@ -24,12 +24,13 @@ class UserProfile(models.Model):
     stripe_customer_id = models.CharField(null=True, blank=True)
     telegram_chat_id = models.CharField(null=True, blank=True, max_length=100, unique=True)
     created_at = models.DateTimeField(auto_now_add=True)
+    user_name = models.CharField(max_length=12, null=True, blank=True,)
     
     def __str__(self):
         return self.firebase_uid
 
 class Searchs(models.Model):
-    user = models.ForeignKey(UserProfile, on_delete=models.CASCADE)
+    user = models.ForeignKey(UserProfile, on_delete=models.CASCADE, related_name='searchs')
     limit = models.IntegerField( null=False, blank=False)
     month = models.IntegerField( null=False, blank=False)
     searchs = models.IntegerField( null=False, blank=False)
