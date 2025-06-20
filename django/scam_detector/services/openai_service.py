@@ -83,9 +83,6 @@ class OpenAIService:
         try:
             response = self.client.chat.completions.create(
                 model=self.model_name, # Use o modelo da instância
-                tools= [
-                    {"type": "web_search_preview"}
-                ],
                 messages=[
                     {"role": "system", "content": system_message}, # Usa a mensagem do sistema da instância
                     {"role": "user", "content": prompt}
