@@ -94,7 +94,7 @@ class OpenAIService:
             return response.choices[0].message.content.strip()
         except Exception as e:
             logger.error(f'Erro ao chamar a API da OpenAI: {e}')
-            return 'Não foi possível analisar o link no momento.' 
+            raise Exception('Não foi possível analisar o link no momento.' )
     
     # def analyze_message(self, message: str) -> str:
     #     """ Analisa uma mensagem de texto usando o modelo especificado. """
