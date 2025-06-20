@@ -41,7 +41,7 @@ class MessageProcessor:
                    UserProfileService.update_user_searchs(user_profile)
                    
             except Exception as e:
-                reply_text = f'Erro ao analisar o link: {e}, por favor tente novamente mais tarde.'
+                reply_text = f'Erro ao analisar o link:, por favor tente novamente mais tarde.'
                 logger.error(f'Erro ao analisar o link: {e}')
                 
         else:
