@@ -27,7 +27,7 @@ const AuthModal = ({ isOpen, onOpenChange, initialTab = "login", selectedPlan })
     const [confirmPassword, setConfirmPassword] = useState('');
     const [mensageError, setMensageError] = useState('');
     const { register, login, loginWithGoogle } = useAuthContext();
-    const url_telegram_bot = 'https://t.me/eciladabot';
+    const url_telegram_bot = 'https://t.me/ECiladaBot';
     const url_stripe_basic = '';
     const url_stripe_pro = '';
     const route = useRouter();

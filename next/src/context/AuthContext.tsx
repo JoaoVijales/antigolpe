@@ -32,6 +32,17 @@ interface AuthContextType extends AuthState {
     verifyPhone: (code: string) => Promise<void>;
     updateProfile: (data: { displayName: string; phoneNumber: string }) => Promise<void>;
     updateUserName: (userName: string) => Promise<void>
+    updateTelegramChatId: (telegramUser: TelegramUser) => Promise<void>
+}
+
+export interface TelegramUser {
+  id: number;               // chat_id do usuário
+  first_name: string;       // nome
+  last_name?: string;       // sobrenome (opcional)
+  username?: string;        // @username (opcional)
+  photo_url?: string;       // URL da foto de perfil (opcional)
+  auth_date: number;        // timestamp unix da autenticação
+  hash: string;             // hash para validar autenticidade
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -202,10 +213,10 @@ export function AuthProvider({ children }: AuthProviderProps) {
         }
     }, [])
 
-    const updateTelegramChatId = useCallback(async(TelegramChatId:string) => {
+    const updateTelegramChatId = useCallback(async(telegramUser: TelegramUser) => {
         try {
             setState(prev => ({ ...prev, loading: true, error: null }));
-            const response = await backendService.updateTelegramChatId(TelegramChatId);
+            const response = await backendService.updateTelegramChatId(telegramUser);
             setState(prev => ({
                 ...prev,
                 user: prev.user ? {
@@ -266,6 +277,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
         verifyPhone,
         updateProfile,
         updateUserName,
+        updateTelegramChatId,
 
     };
 

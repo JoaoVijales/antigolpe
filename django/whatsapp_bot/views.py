@@ -2,6 +2,7 @@ from datetime import timedelta
 import json
 from django.http import HttpResponse, JsonResponse
 from django.views.decorators.csrf import csrf_exempt
+from django.whatsapp_bot.utils import is_valid_telegram_data
 from scam_detector.services.message_processor import MessageProcessor
 from .models import UserProfile
 from .services import FirebaseService, UserProfileService, PlanService
@@ -312,7 +313,10 @@ def user_update_telegram(request):
             uid = decoded['uid']
             email = decoded['email']               
             data = json.loads(request.body)
-            telegram_chat_id = str(data.get('telegramChatId'))
+            user_telegram = str(data.get('userTelegram'))
+            if not is_valid_telegram_data(user_telegram):
+                return JsonResponse({'error': 'Dados do Telegram inválidos.'}, status=403)
+            telegram_chat_id = user_telegram["id"]
             if uid and email:
                 userProfileService = UserProfileService(uid=uid, email=email, telegram_chat_id=telegram_chat_id)
                 user_exists = userProfileService.get_user_profile_by_uid()

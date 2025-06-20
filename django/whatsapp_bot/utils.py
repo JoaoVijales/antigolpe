@@ -83,3 +83,46 @@ def decrypt_data(encrypted_data):
         raise TypeError(f"Encrypted data deve ser str ou bytes, mas recebeu {type(encrypted_data)}")
     
     return f.decrypt(encrypted_data).decode()
+
+
+
+import hashlib, hmac
+
+def is_valid_telegram_data(data: dict) -> bool:
+    """
+    Verifica se os dados recebidos do Telegram são autênticos.
+
+    Args:
+        data (dict): Dados recebidos do Telegram, incluindo o campo 'hash'.
+        bot_token (str): Token do bot do Telegram.
+
+    Returns:
+        bool: True se os dados forem válidos, False caso contrário.
+    """
+
+    bot_token = settings.TELEGRAM_ACCESS_TOKEN
+    # Extraia e remova o hash dos dados
+    received_hash = data.get('hash')
+    if not received_hash:
+        return False
+
+    # Crie a string canônica dos dados
+    data_check_array = [
+        f"{k}={data[k]}"
+        for k in sorted(data)
+        if k != 'hash'
+    ]
+    data_check_string = '\n'.join(data_check_array)
+
+    # Gere o segredo com SHA256(bot_token)
+    secret_key = hashlib.sha256(bot_token.encode()).digest()
+
+    # Calcule o HMAC SHA256
+    calculated_hash = hmac.new(
+        secret_key,
+        data_check_string.encode(),
+        hashlib.sha256
+    ).hexdigest()
+
+    # Compare com o hash recebido
+    return calculated_hash == received_hash

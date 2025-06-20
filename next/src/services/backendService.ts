@@ -28,6 +28,16 @@ export interface ProfileResponse {
     TelegramConect?: boolean;
 }
 
+export interface TelegramUser {
+  id: number;               // chat_id do usuário
+  first_name: string;       // nome
+  last_name?: string;       // sobrenome (opcional)
+  username?: string;        // @username (opcional)
+  photo_url?: string;       // URL da foto de perfil (opcional)
+  auth_date: number;        // timestamp unix da autenticação
+  hash: string;             // hash para validar autenticidade
+}
+
 class BackendService {
     private backendUrl: string; constructor() {
         this.backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL || 'https://app.eciladabot.com.br';
@@ -87,10 +97,10 @@ class BackendService {
         return response as ProfileResponse
     }
 
-    async updateTelegramChatId(TelegramChatId:string): Promise<ProfileResponse> {
+    async updateTelegramChatId(telegramUser: TelegramUser): Promise<ProfileResponse> {
         const response = await ApiService.apiFetch(`${this.backendUrl}/telegram/update/`, {
             method: 'POST',
-            body:JSON.stringify({TelegramChatId: TelegramChatId})
+            body:JSON.stringify({userTelegram: telegramUser})
         })
 
         return response as ProfileResponse
@@ -120,13 +130,6 @@ class BackendService {
         return response as ProfileResponse;
     }
 
-    async update_telegram_id(telegram_id: string): Promise<ProfileResponse> {
-        const response = await ApiService.apiFetch(`${this.backendUrl}/auth/telegram/update/`, {
-            method: 'POST',
-            body: JSON.stringify({ telegramChatId: telegram_id }),
-        });
-        return response as ProfileResponse;
-    }
 }
 
 export const backendService = new BackendService();
