@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { UserCircle, LogOut, Menu, Settings as SettingsIcon } from 'lucide-react'; 
 import { useRouter } from 'next/navigation';
@@ -26,11 +26,17 @@ function DashboardHeader(
   const { user, userName, handleFeatureClick } = props;
   const navigate = useRouter().push;
   const {logout} = useAuthContext();
+  const [email, setEmail] = useState("")
 
   const handleLogout = async () => {
     logout();
     navigate('/');
   };
+
+  useEffect(()=> {
+    setEmail(user.emal)
+  }, [user])
+  
 
   return (
     <div className="flex justify-between items-center mb-8 pb-4 border-b border-neutral-800">
@@ -52,7 +58,7 @@ function DashboardHeader(
             <DropdownMenuLabel className="font-normal">
               <div className="flex flex-col space-y-1">
                 <p className="text-sm font-medium leading-none">{userName}</p>
-                <p className="text-xs leading-none text-gray-400">{user.email || ''}</p>
+                <p className="text-xs leading-none text-gray-400">{email}</p>
               </div>
             </DropdownMenuLabel>
             <DropdownMenuSeparator className="bg-neutral-700" />
