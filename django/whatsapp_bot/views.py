@@ -437,81 +437,110 @@ def stripe_webhook(request):
         return HttpResponse(status=400)
 
     # Processar o evento
+    
+    # --- CHECKOUT FINALIZADO ---
     if event['type'] == 'checkout.session.completed':
         session = event['data']['object']
         uid = session.get('client_reference_id')
         email = session.get('customer_details', {}).get('email')
         stripe_customer_id = session.get('customer')
-        payment_intent = session.get('payment_intent')
+
         userProfileService = UserProfileService(uid=uid, email=email, stripe_customer_id=stripe_customer_id)
-        user_exists = userProfileService.get_user_profile_by_uid()
-        if user_exists:
+        user = userProfileService.get_user_profile_by_uid()
+
+        if user:
             userProfileService.update_user_stripe_customer_id()
-            if not user_exists.email_encrypted:
-                user_exists.update_user_email()
-            return JsonResponse({'message': 'stripe_customer_id atualizado com sucesso.'}, status=200)
+            if not user.email_encrypted:
+                user.update_user_email()
+            return JsonResponse({'message': 'Stripe customer ID associado com sucesso'})
         else:
-            try:
-                if payment_intent:
-                    # Reembolsar o pagamento se o usuário não for encontrado
+            payment_intent = session.get('payment_intent')
+            if payment_intent:
+                try:
                     stripe.Refund.create(payment_intent=payment_intent)
-                    logger.error(f'Pagamento reembolsado: usuário {uid} não encontrado.')
-            except Exception as e:
-                logger.error(f'Erro ao reembolsar pagamento: {e}')
+                except Exception as e:
+                    logger.error(f'Erro ao reembolsar pagamento: {e}')
             return JsonResponse({'error': 'Usuário não encontrado. Pagamento reembolsado.'}, status=400)
-    
+
+    # --- NOVA ASSINATURA CRIADA ---
+    elif event['type'] == 'customer.subscription.created':
+        subscription = event['data']['object']
+        stripe_customer_id = subscription['customer']
+        price_id = subscription['items']['data'][0]['price']['id']
+
+        #cirar get plan
+        plan = PlanService.get_plan_by_price_id(price_id)
+        userProfileService = UserProfileService(plan=plan, stripe_customer_id=stripe_customer_id)
+        user = userProfileService.get_user_by_stripe_id()
+
+        if user:
+            #verificar update plan
+            userProfileService.update_user_plan()
+            return JsonResponse({'message': 'Assinatura criada com sucesso'})
+        else:
+            stripe.Subscription.delete(subscription['id'])
+            return JsonResponse({'error': 'Usuário não encontrado. Assinatura cancelada.'}, status=400)
+
+    # --- UPGRADE / DOWNGRADE ---
+    elif event['type'] == 'customer.subscription.updated':
+        subscription = event['data']['object']
+        stripe_customer_id = subscription['customer']
+        price_id = subscription['items']['data'][0]['price']['id']
+
+        plan = PlanService.get_plan_by_price_id(price_id)
+        userProfileService = UserProfileService(plan=plan, stripe_customer_id=stripe_customer_id)
+        user = userProfileService.get_user_by_stripe_id()
+
+        if user:
+            userProfileService.update_user_plan()
+            return JsonResponse({'message': 'Assinatura atualizada'})
+        else:
+            return JsonResponse({'error': 'Usuário não encontrado.'}, status=200)
+
+    # --- CANCELAMENTO ---
+    elif event['type'] == 'customer.subscription.deleted':
+        subscription = event['data']['object']
+        stripe_customer_id = subscription['customer']
+
+        plan = PlanService.get_plan_by_name('Free')
+        userProfileService = UserProfileService(plan=plan, stripe_customer_id=stripe_customer_id)
+        user = userProfileService.get_user_by_stripe_id()
+
+        if user:
+            userProfileService.update_user_plan()
+            return JsonResponse({'message': 'Plano revertido para gratuito'})
+        else:
+            return JsonResponse({'error': 'Usuário não encontrado.'}, status=200)
+
+    # --- RENOVAÇÃO AUTOMÁTICA (invoice.paid) ---
+    elif event['type'] == 'invoice.paid':
+        invoice = event['data']['object']
+        stripe_customer_id = invoice.get('customer')
+        price_id = invoice.get('lines', {}).get('data', [{}])[0].get('price', {}).get('id')
+
+        plan = PlanService.get_plan_by_price_id(price_id)
+        userProfileService = UserProfileService(plan=plan, stripe_customer_id=stripe_customer_id)
+        user = userProfileService.get_user_by_stripe_id()
+
+        if user:
+            userProfileService.update_user_plan()
+            return JsonResponse({'message': 'Plano renovado com sucesso'})
+        else:
+            return JsonResponse({'error': 'Usuário não encontrado.'}, status=200)
+
+    # --- FALHA DE PAGAMENTO ---
     elif event['type'] == 'invoice.payment_failed':
         invoice = event['data']['object']
         stripe_customer_id = invoice.get('customer')
+
         plan = PlanService.get_plan_by_name('Free')
         userProfileService = UserProfileService(plan=plan, stripe_customer_id=stripe_customer_id)
-        user_exists = userProfileService.get_user_by_stripe_id()
-        if user_exists:
-            userProfileService.update_user_plan()
-            return JsonResponse({'message': 'o acesso foi restringido com sucesso.'}, status=200)
+        user = userProfileService.get_user_by_stripe_id()
+
+        if user:
+            userProfileService.update_user_plan(subscription_id=None)
+            return JsonResponse({'message': 'Plano rebaixado por falha de pagamento'})
         else:
-            logger.error(f'Usuário não encontrado.')
-            return JsonResponse({'error': 'Usuário não encontrado.'}, status=200)
-    
-    elif event['type'] == 'customer.subscription.created':
-        invoice = event['data']['object']
-        payment_intent = invoice.get('payment_intent')
-        invoice.get('payment_intent')
-        price_id = invoice.get('lines', {}).get('data', [{}])[0].get('price', {}).get('id')
-        plan = PlanService.get_plan_by_price_id(price_id)
-        stripe_customer_id = invoice.get('customer')
-        userProfileService = UserProfileService(plan=plan, stripe_customer_id=stripe_customer_id)
-        user_exists = userProfileService.get_user_by_stripe_id()
-        if user_exists:
-            userProfileService.update_user_plan()
-            return JsonResponse({'message': 'o acesso foi restringido com sucesso.'}, status=200)
-        else:
-            try:
-                if payment_intent:
-                    stripe.Refund.create(
-                        payment_intent=invoice.get('payment_intent')
-                    )
-                # Opcional: cancelar a assinatura
-                subscription_id = invoice.get('subscription')
-                if subscription_id:
-                    stripe.Subscription.delete(subscription_id)
-                    logger.error(f'Pagamento de assinatura reembolsado/cancelado: cliente {stripe_customer_id} não encontrado.')
-            except Exception as e:
-                logger.error(f'Erro ao reembolsar/cancelar assinatura: {e}')
-            return JsonResponse({'error': 'Usuário não encontrado. Pagamento reembolsado.'}, status=400)
-    
-    elif event['type'] == 'invoice.paid':
-        renovate = event['data']['object']
-        price_id = renovate.get('lines', {}).get('data', [{}])[0].get('price', {}).get('id') #$ ver se esta correto
-        plan = PlanService.get_plan_by_price_id(price_id)
-        stripe_customer_id = renovate.get('customer')
-        userProfileService = UserProfileService(plan=plan, stripe_customer_id=stripe_customer_id)
-        user_exists = userProfileService.get_user_by_stripe_id()
-        if user_exists:
-            userProfileService.update_user_plan()
-            return JsonResponse({'message': 'Plano renovado com sucesso.'}, status=200)
-        else:
-            logger.error(f'Usuário não encontrado.')
             return JsonResponse({'error': 'Usuário não encontrado.'}, status=200)
 
     return HttpResponse(status=200)

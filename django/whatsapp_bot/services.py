@@ -42,12 +42,21 @@ class FirebaseService():
         
         
 class UserProfileService():
-    def __init__(self, uid=None, email=None, plan="Free", phone_hash=None, telegram_chat_id=None):
+    def __init__(self, 
+            uid=None, 
+            email=None, 
+            plan="Free", 
+            phone_hash=None, 
+            telegram_chat_id=None, 
+            stripe_customer_id=None
+        ):
+
         self.uid = uid
         self.email = email
         self.plan = plan
         self.phone_hash = phone_hash
         self.telegram_chat_id = telegram_chat_id
+        self.stripe_customer_id = stripe_customer_id
 
     # def save_code_assert(self, code):
     #     code_assert = CodeAssert.objects.create(
