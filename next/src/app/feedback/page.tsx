@@ -10,7 +10,7 @@ import { useAuthContext } from '@/context/AuthContext';
 
 
 import React from 'react';
-import { motion } from 'framer-motion';
+import { motion, MotionProps } from 'framer-motion';
 import { LayoutDashboard, AlertTriangle, ShieldCheck, BarChart3, Settings, LogOut, UserCircle, MessageSquare, Send } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
@@ -18,7 +18,9 @@ import  {Label}  from '@/components/ui/label';
 import DashboardHeader from '@/components/dashboard/DashboardHeader';
 import { Toaster } from '@/components/ui/toaster';
 
-
+interface CustomMotionProps extends MotionProps {
+  className: string;
+}
 
 
 Label.displayName = "Label";
@@ -59,9 +61,8 @@ export default function FeedbackPage() {
         e.preventDefault();
         handleFeatureClick();
     };
-
-    const MotionAside = motion<React.HTMLProps<HTMLElement>>('aside');
-    const MotionDiv = motion<React.HTMLProps<HTMLElement>>('div');
+    const MotionAside = motion<CustomMotionProps>(`aside`);
+    const MotionDiv = motion<CustomMotionProps>('div');
     return (
         <div className="flex h-screen bg-background text-foreground">
             <Toaster/>

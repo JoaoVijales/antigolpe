@@ -18,8 +18,8 @@ function App() {
     const [authModalInitialTab, setAuthModalInitialTab] = useState('login');
     const [selectedPlan, setSelectedPlan] = useState(null);
     // Authcontext
-    const { user } = useAuthContext();
-
+    //const { user } = useAuthContext();
+    const user = false
 
     const openAuthModal = (tab = 'login') => {
         setAuthModalInitialTab(tab);
@@ -36,13 +36,13 @@ function App() {
                 handleFeatureClick={handleFeatureClick}
             />
             <main>
-                <HeroSection fadeInUp={fadeInUp} staggerContainer={staggerContainer} handleFeatureClick={handleFeatureClick} openAuthModal={openAuthModal} />
+                <HeroSection fadeInUp={fadeInUp} staggerContainer={staggerContainer}  />
                 <FeaturesSection cardVariants={cardVariants} staggerContainer={staggerContainer} handleFeatureClick={handleFeatureClick} />
                 <AuthProvider>
                     <PricingSection setSelectedPlan={setSelectedPlan} cardVariants={cardVariants} staggerContainer={staggerContainer} handleFeatureClick={handleFeatureClick} openAuthModal={openAuthModal} />
                 </AuthProvider>
                 <TestimonialsSection cardVariants={cardVariants} staggerContainer={staggerContainer} />
-                <CtaSection fadeInUp={fadeInUp} handleFeatureClick={handleFeatureClick} openAuthModal={openAuthModal} />
+                <CtaSection fadeInUp={fadeInUp} />
             </main>
             <Footer handleFeatureClick={handleFeatureClick} />
             <AuthModal

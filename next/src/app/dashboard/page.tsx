@@ -1,7 +1,7 @@
 "use client"
 import React, { useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
-import { LayoutDashboard, AlertTriangle, ShieldCheck, BarChart3, Settings, LogOut, UserCircle, MessageSquare, HelpCircle } from 'lucide-react';
+import { motion, MotionProps } from 'framer-motion';
+import { LayoutDashboard, AlertTriangle, ShieldCheck, BarChart3, Settings, LogOut, UserCircle, MessageSquare, HelpCircle, ShieldAlert } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import DashboardHeader from '@/components/dashboard/DashboardHeader';
 import WelcomeSection from '@/components/dashboard/WelcomeSection';
@@ -12,10 +12,15 @@ import { useRouter } from 'next/navigation';
 import { handleFeatureClick } from '../utils/handleFeatureClick';
 import { Toaster } from '@/components/ui/toaster';
 import PageLoader from '../PageLoader/PageLoader';
+import type { HTMLAttributes } from "react";
+
+interface CustomMotionProps extends MotionProps {
+  className: string;
+}
 
 const DashboardPage = () => {
     const router = useRouter();
-    const { user, loading } = useAuthContext();
+    const { loading } = useAuthContext();
     const [userName, setUserName] = useState('');
     const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
     const [authModalInitialTab, setAuthModalInitialTab] = useState('login');
@@ -33,11 +38,16 @@ const DashboardPage = () => {
         setAuthModalInitialTab(tab);
         setIsAuthModalOpen(true);
     };
+    const user = {
+        displayName: "",
+        email: ""
+
+    }
 
     useEffect(() => {
         if (!loading && !user) {
-            openAuthModal();
-            router.push('/')
+            //openAuthModal();
+            //router.push('/')
         } else if (user) {
             setUserName(user.displayName || user.email || 'Usuário');
             setIsAuthModalOpen(false);
@@ -45,11 +55,11 @@ const DashboardPage = () => {
 
     }, [user, loading, router]);
 
-    const MotionAside = motion<React.HTMLProps<HTMLElement>>('aside');
-    const MotionDiv = motion<React.HTMLProps<HTMLElement>>('div');
+    const MotionAside = motion<CustomMotionProps>(`aside`);
+    const MotionDiv = motion<CustomMotionProps>('div');
 
     if (loading || !user) {
-        return <PageLoader/>
+        //return <PageLoader />
     }
 
     return (
@@ -63,8 +73,10 @@ const DashboardPage = () => {
             >
                 <div>
                     <div className="flex items-center mb-10">
-                        <img src="/logo-cilada-bot-icon.png" alt="É Cilada, Bot Logo" className="h-10 w-10 mr-3" />
-                        <h1 className="text-2xl font-bold gradient-text-cilada">É Cilada, Bot</h1>
+                        <div className="w-10 h-10 bg-secondary rounded-lg flex items-center justify-center">
+                            <ShieldAlert className="w-6 h-6 text-background" />
+                        </div>
+                        <span className="text-2xl font-bold gradient-text-cilada">É Cilada, Bot</span>
                     </div>
                     <nav className="space-y-3">
                         {sidebarNavItems.map((item, index) => (

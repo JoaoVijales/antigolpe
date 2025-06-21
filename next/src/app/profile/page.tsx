@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation';
 import { handleFeatureClick } from '../utils/handleFeatureClick';
 import { useAuthContext } from '@/context/AuthContext';
 import React from 'react';
-import { motion } from 'framer-motion';
+import { motion, MotionProps } from 'framer-motion';
 import { LayoutDashboard, AlertTriangle, ShieldCheck, BarChart3, Settings, LogOut, MessageSquare, User, Smartphone, Lock, CreditCard } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import DashboardHeader from '@/components/dashboard/DashboardHeader';
@@ -12,6 +12,10 @@ import ProfileContent from '@/components/profile/ProfileContent';
 import DeviceSection from '@/components/profile/DeviceSection';
 import SecuritySection from '@/components/profile/SecuritySection';
 import { Toaster } from '@/components/ui/toaster';
+
+interface CustomMotionProps extends MotionProps {
+  className: string;
+}
 
 export default function ProfilePage() {
     const router = useRouter();
@@ -57,8 +61,8 @@ export default function ProfilePage() {
     if (!user) {
         return null;
     }
-    const MotionAside = motion<React.HTMLProps<HTMLElement>>('aside');
-    const MotionDiv = motion<React.HTMLProps<HTMLElement>>('div');
+    const MotionAside = motion<CustomMotionProps>(`aside`);
+    const MotionDiv = motion<CustomMotionProps>('div');;
 
     return (
         <div className="flex h-screen bg-background text-foreground">

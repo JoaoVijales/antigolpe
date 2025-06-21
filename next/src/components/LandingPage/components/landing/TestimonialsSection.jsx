@@ -7,18 +7,21 @@ const TestimonialsSection = ({ cardVariants, staggerContainer }) => {
     {
       name: "Juliana P.",
       role: "Usuária Atenta",
+      url: "/images/user2.png",
       avatar: "Happy user Juliana P. using her phone",
       content: "O É Cilada, Bot já me salvou de várias! Antes de clicar em qualquer link 'bom demais pra ser verdade', eu mando pra ele. Indispensável!"
     },
     {
       name: "Ricardo F.",
-      role: "Comprador Online",
+      role: "Usuária Atenta",
+      url: "/images/user3.png",
       avatar: "Satisfied customer Ricardo F. on his laptop",
       content: "Uso sempre pra checar a reputação de lojas desconhecidas. A integração com o Reclame Aqui é genial. Muito mais segurança nas compras!"
     },
     {
       name: "Fernanda M.",
-      role: "Mãe Protetora",
+      url: "/images/user1.png",
+      role: "Influencer",
       avatar: "Concerned mother Fernanda M. looking at a tablet",
       content: "Ensinei meus filhos a usarem o É Cilada, Bot. Agora fico mais tranquila sabendo que eles têm uma ferramenta pra evitar golpes."
     }
@@ -68,7 +71,7 @@ const TestimonialsSection = ({ cardVariants, staggerContainer }) => {
                 <img 
                   className="w-12 h-12 rounded-full mr-4 object-cover"
                   alt={`Foto de ${testimonial.name}`}
-                 src="https://images.unsplash.com/photo-1649399045831-40bfde3ef21d" />
+                 src={testimonial.url} />
                 <div>
                   <div className="font-semibold text-white">{testimonial.name}</div>
                   <div className="text-gray-400 text-sm">{testimonial.role}</div>
