@@ -2,8 +2,10 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Lock, CreditCard } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 
 const SecuritySection = ({ handleFeatureClick }) => {
+    const router = useRouter()
   return (
     <motion.div 
       initial={{ opacity: 0, y: 20 }}
@@ -27,7 +29,7 @@ const SecuritySection = ({ handleFeatureClick }) => {
         <Button 
           variant="outline" 
           className="w-full justify-start p-4 text-md bg-neutral-800 border-neutral-700 hover:bg-neutral-750 hover:border-primary text-gray-200"
-          onClick={() => handleFeatureClick("Gerenciar Assinatura")}
+          onClick={() => router.push("https://billing.stripe.com/p/login/8x2aEWgQZ4qj8sQfzuaZi00")}
         >
           <CreditCard className="w-5 h-5 mr-3" />
           Gerenciar Assinatura

@@ -379,6 +379,47 @@ def user_update_user_name(request):
 
 
 @csrf_exempt
+def create_checkout_session(request):
+    if request.method == 'POST':
+            session_cookie = request.COOKIES.get("session")
+            if not session_cookie:
+                return JsonResponse({"error": "Não autenticado"}, status=401)
+            try:
+                decoded = FirebaseService.verify_session_cookie(session_cookie)
+                uid = decoded['uid']
+                email = decoded['email']
+
+                data = json.loads(request.body)
+                plan = data.get('plan')
+                plan_exists = PlanService.get_plan(plan)
+                if not plan_exists:
+                    return JsonResponse({'error': 'Plano inválido'}, status=400)
+                userProfileService = UserProfileService(uid=uid, email=email)
+                user_exists = userProfileService.get_user_profile_by_uid()
+                if not user_exists:
+                    user_exists = userProfileService.get_user_by_email()
+                logger.info(f'fast_login - user_exists: {user_exists is not None}')
+                if user_exists:
+                    session = stripe.checkout.Session.create(
+                        mode='subscription',
+                        line_items=[{'price': plan.price_id, 'quantity': 1}],
+                        client_reference_id=uid,
+                        customer_email=user_exists.email,
+                        success_url='https://eciladabot.com.br/sucess',
+                        cancel_url='https://eciladabot.com.br/error'
+                    )
+                    return JsonResponse({'url': session.url})
+                else:
+                    logger.error(f'create_checkout_session - Usuario não encontrado: {str(e)}')
+                    return JsonResponse({"error": f"Usuario não encontrado"}, status=401)
+            except Exception as e:
+                logger.error(f'create_checkout_session - Erro ao validar usuario: {str(e)}')
+                return JsonResponse({"error": f"Não autenticado"}, status=401)
+                
+                
+
+
+@csrf_exempt
 def stripe_webhook(request):
     payload = request.body
     sig_header = request.META.get('HTTP_STRIPE_SIGNATURE')

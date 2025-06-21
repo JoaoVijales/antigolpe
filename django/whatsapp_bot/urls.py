@@ -29,6 +29,8 @@ urlpatterns = [
     path('auth/login/fast/', views.fast_login, name='fast_login'),
     path('auth/register/', views.user_register, name='user_register'),
 
+    path('checkout/', views.create_checkout_session, name='create_checkout_session'),
+
     path('user/name/update/', views.user_update_user_name, name="user_update_user_name"), 
     
     path('telegram/update/', views.user_update_telegram, name='user_update_telegram'),
