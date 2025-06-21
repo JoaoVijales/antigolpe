@@ -56,7 +56,7 @@ const AuthModal = ({ isOpen, onOpenChange, initialTab = "login", selectedPlan })
             }
             if (activeTab == 'login') {
                 await login(token);
-                if (user.plan == "Free") {
+                if (user && user.plan == "Free") {
                     if (selectedPlan) {
                         await checkoutRedirect(selectedPlan)
                     } else { 
@@ -124,12 +124,12 @@ const AuthModal = ({ isOpen, onOpenChange, initialTab = "login", selectedPlan })
                 className: "bg-green-500 text-white border-green-600"
             });
             onOpenChange(false)
-            if (user.plan == "Free") {
+            if (user && user.plan == "Free") {
                 if (selectedPlan) {
                     await checkoutRedirect(selectedPlan)
                 }
             }
-            else if (user.plan != "Free"){
+            else if ( user && user.plan != "Free"){
                 route.push("/dashboard");
             }
         } catch (error) {
