@@ -136,7 +136,7 @@ class BackendService {
 
     async createCheckoutSession(plan:string): Promise<createCheckoutResponse> {
         const response = await ApiService.apiFetch(`${this.backendUrl}/checkout/`, {
-            method: 'PUT',
+            method: 'POST',
             body: JSON.stringify({plan: plan}),
         });
         return response as createCheckoutResponse;
