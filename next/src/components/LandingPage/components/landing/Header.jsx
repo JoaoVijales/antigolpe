@@ -46,12 +46,12 @@ const Header = ({ openAuthModal, currentUser, handleSignOut, handleFeatureClick 
                                 <DropdownMenuTrigger asChild>
                                     <Button variant="ghost" className="text-primary hover:bg-primary/10 focus-visible:ring-0">
                                         <UserCircle2 className="mr-2 h-5 w-5" />
-                                        {currentUser.displayName || currentUser.email.split('@')[0]}
+                                        {currentUser?.displayName || currentUser?.email.split('@')[0]}
                                     </Button>
                                 </DropdownMenuTrigger>
                                 <DropdownMenuContent className="w-56 bg-card border-border text-foreground">
                                     <DropdownMenuLabel>Minha Conta</DropdownMenuLabel>
-                                    {currentUser.plan != "Free" ? (
+                                    {currentUser?.plan != "Free" ? (
                                         <>
                                             <DropdownMenuSeparator className="bg-border" />
                                             <DropdownMenuItem onClick={() => route.push('./feedback')} className="cursor-pointer hover:bg-input">
@@ -83,7 +83,7 @@ const Header = ({ openAuthModal, currentUser, handleSignOut, handleFeatureClick 
                                 Entrar
                             </Button>
                         )}
-                        {currentUser.plan != "Free" ? (
+                        {currentUser?.plan != "Free" ? (
                             <Button onClick={() => route.push('./dashboard')} className="bg-secondary hover:bg-yellow-500 text-background">
                                 Dashboard
                             </Button>
@@ -102,7 +102,7 @@ const Header = ({ openAuthModal, currentUser, handleSignOut, handleFeatureClick 
                                     </Button>
                                 </DropdownMenuTrigger>
                                 <DropdownMenuContent align="end" className="bg-card border-border text-foreground">
-                                    <DropdownMenuLabel>{currentUser.displayName || currentUser.email.split('@')[0]}</DropdownMenuLabel>
+                                    <DropdownMenuLabel>{currentUser?.displayName || currentUser?.email.split('@')[0]}</DropdownMenuLabel>
                                     <DropdownMenuSeparator className="bg-border" />
                                     <DropdownMenuItem onClick={() => window.location.hash = "#features"} className="cursor-pointer hover:bg-input">Como Funciona</DropdownMenuItem>
                                     <DropdownMenuItem onClick={() => window.location.hash = "#pricing"} className="cursor-pointer hover:bg-input">Planos</DropdownMenuItem>
