@@ -12,6 +12,7 @@ import ProfileContent from '@/components/profile/ProfileContent';
 import DeviceSection from '@/components/profile/DeviceSection';
 import SecuritySection from '@/components/profile/SecuritySection';
 import { Toaster } from '@/components/ui/toaster';
+import AuthModal from '@/components/LandingPage/components/auth/AuthModal';
 
 interface CustomMotionProps extends MotionProps {
   className: string;
@@ -21,6 +22,8 @@ export default function ProfilePage() {
     const router = useRouter();
     const { user, loading, updateUserName } = useAuthContext();
     const [userName, setUserName] = useState('');
+    const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+    const [authModalInitialTab, setAuthModalInitialTab] = useState('forgotPassword');
 
     const sidebarNavItems = [
         { icon: <LayoutDashboard className="w-5 h-5" />, label: "Visão Geral", action: () => router.push('/dashboard') },
@@ -66,6 +69,12 @@ export default function ProfilePage() {
 
     return (
         <div className="flex h-screen bg-background text-foreground">
+            <AuthModal
+                isOpen={isAuthModalOpen}
+                onOpenChange={setIsAuthModalOpen}
+                initialTab={authModalInitialTab}
+                selectedPlan={false}
+            />
             <Toaster/>
             <MotionAside
                 initial={{ x: -250 }}
@@ -118,7 +127,11 @@ export default function ProfilePage() {
 
                     <ProfileContent user={user} userName={userName} updateUser={updateProfile} handleFeatureClick={handleFeatureClick} />
                     <DeviceSection handleFeatureClick={handleFeatureClick} />
-                    <SecuritySection handleFeatureClick={handleFeatureClick} />
+                    <SecuritySection 
+                        handleFeatureClick={handleFeatureClick} 
+                        setAuthModalInitialTab={setAuthModalInitialTab}
+                        setIsAuthModalOpen={setIsAuthModalOpen}
+                    />
                 </MotionDiv>
             </main>
         </div>

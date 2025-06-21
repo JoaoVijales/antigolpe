@@ -18,8 +18,7 @@ function App() {
     const [authModalInitialTab, setAuthModalInitialTab] = useState('login');
     const [selectedPlan, setSelectedPlan] = useState(null);
     // Authcontext
-    //const { user } = useAuthContext();
-    const user = false
+    const { user } = useAuthContext();
 
     const openAuthModal = (tab = 'login') => {
         setAuthModalInitialTab(tab);

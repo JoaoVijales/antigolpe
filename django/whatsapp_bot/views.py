@@ -9,7 +9,7 @@ from .services import FirebaseService, UserProfileService, PlanService
 from scam_detector.services.telegram_service import TelegramService
 import logging
 import stripe
-from .settings import STRIPE_WEBHOOK_SECRET, STRIPE_SIGNATURE
+from .settings import STRIPE_SIGNATURE, STRIPE_SECRET_KEY
 from django.middleware import csrf
 
 logger = logging.getLogger('myapp')
@@ -400,6 +400,7 @@ def create_checkout_session(request):
                     user_exists = userProfileService.get_user_by_email()
                 logger.info(f'fast_login - user_exists: {user_exists is not None}')
                 if user_exists:
+                    stripe.api_key = STRIPE_SECRET_KEY
                     session = stripe.checkout.Session.create(
                         mode='subscription',
                         line_items=[{'price': plan.price_id, 'quantity': 1}],
@@ -410,7 +411,7 @@ def create_checkout_session(request):
                     )
                     return JsonResponse({'url': session.url})
                 else:
-                    logger.error(f'create_checkout_session - Usuario não encontrado: {str(e)}')
+                    logger.error(f'create_checkout_session - Usuario não encontrado:')
                     return JsonResponse({"error": f"Usuario não encontrado"}, status=401)
             except Exception as e:
                 logger.error(f'create_checkout_session - Erro ao validar usuario: {str(e)}')

@@ -28,6 +28,10 @@ export interface ProfileResponse {
     TelegramConect?: boolean;
 }
 
+export interface createCheckoutResponse {
+    url: string
+}
+
 export interface TelegramUser {
   id: number;               // chat_id do usuário
   first_name: string;       // nome
@@ -128,6 +132,14 @@ class BackendService {
             body: JSON.stringify(data),
         });
         return response as ProfileResponse;
+    }
+
+    async createCheckoutSession(plan:string): Promise<createCheckoutResponse> {
+        const response = await ApiService.apiFetch(`${this.backendUrl}/checkout/`, {
+            method: 'PUT',
+            body: JSON.stringify({plan: plan}),
+        });
+        return response as createCheckoutResponse;
     }
 
 }

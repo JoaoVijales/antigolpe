@@ -5,20 +5,23 @@ import { Button } from '@/components/LandingPage/components/ui/button';
 import { Check } from 'lucide-react';
 import { useAuthContext } from '@/context/AuthContext';
 import { useRouter } from 'next/navigation';
+import { backendService } from '@/services/backendService';
 
 const PricingSection = ({ cardVariants, staggerContainer, handleFeatureClick, setSelectedPlan, openAuthModal }) => {
-    const route = useRouter();
-    const { fastLogin } = useAuthContext();
-    const setPlan = async (plan) => {
-        const response = await fastLogin();
-        if (response.ok) {
-            route.push(plan.link);
-        } else {
-            console.error("Erro ao obter o token:", response.error);
-        }
-        setSelectedPlan(plan);
-        openAuthModal();
-    };
+  const route = useRouter();
+  const { user } = useAuthContext();
+
+  const setPlan = async (plan) => {
+    if (user) {
+      const response = await backendService.createCheckoutSession(plan.ref)
+      route.push(response.url);
+    } else {
+      setSelectedPlan(plan);
+      openAuthModal();
+    }
+    
+  };
+
   const plans = [
     {
       name: "Gratuito",
@@ -84,7 +87,7 @@ const PricingSection = ({ cardVariants, staggerContainer, handleFeatureClick, se
             Escolha o plano ideal e navegue sem preocupações.
           </p>
         </motion.div>
-        
+
         <motion.div
           className="grid md:grid-cols-3 gap-8 max-w-6xl mx-auto"
           variants={staggerContainer}
@@ -96,9 +99,8 @@ const PricingSection = ({ cardVariants, staggerContainer, handleFeatureClick, se
             <motion.div
               key={index}
               variants={cardVariants}
-              className={`glass-effect-cilada p-8 rounded-2xl relative ${
-                plan.popular ? 'ring-2 ring-secondary glow-effect-cilada' : 'border border-primary/30'
-              }`}
+              className={`glass-effect-cilada p-8 rounded-2xl relative ${plan.popular ? 'ring-2 ring-secondary glow-effect-cilada' : 'border border-primary/30'
+                }`}
               whileHover={{ scale: 1.04, y: -7, transition: { duration: 0.25, ease: "circOut" } }}
             >
               {plan.popular && (
@@ -108,7 +110,7 @@ const PricingSection = ({ cardVariants, staggerContainer, handleFeatureClick, se
                   </span>
                 </div>
               )}
-              
+
               <div className="text-center mb-8">
                 <h3 className="text-2xl font-bold mb-2 text-white">{plan.name}</h3>
                 <p className="text-gray-400 mb-4">{plan.description}</p>
@@ -117,7 +119,7 @@ const PricingSection = ({ cardVariants, staggerContainer, handleFeatureClick, se
                   <span className="text-gray-400 ml-1">{plan.period}</span>
                 </div>
               </div>
-              
+
               <ul className="space-y-3 mb-8">
                 {plan.features.map((feature, featureIndex) => (
                   <li key={featureIndex} className="flex items-center">
@@ -126,13 +128,12 @@ const PricingSection = ({ cardVariants, staggerContainer, handleFeatureClick, se
                   </li>
                 ))}
               </ul>
-              
+
               <Button
-                className={`w-full ${
-                  plan.popular
+                className={`w-full ${plan.popular
                     ? 'bg-secondary hover:bg-yellow-500 text-background'
                     : 'bg-primary hover:bg-blue-500 text-primary-foreground'
-                }`}
+                  }`}
                 onClick={() => setPlan(plan)}
               >
                 {plan.buttonText}

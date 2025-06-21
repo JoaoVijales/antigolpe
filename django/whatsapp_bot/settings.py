@@ -34,8 +34,8 @@ if not DEBUG:
     SECRET_KEY = os.environ.get('SECRET_KEY_PROD')
 
 # Environment variables
-STRIPE_WEBHOOK_SECRET = os.environ.get('STRIPE_WEBHOOK_SECRET')
 STRIPE_SIGNATURE = os.environ.get('STRIPE_SIGNATURE')
+STRIPE_SECRET_KEY = os.environ.get('STRIPE_SECRET_KEY')
 
 OPENAI_API_KEY = os.environ.get('OPENAI_API_KEY')
 

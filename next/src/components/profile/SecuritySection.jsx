@@ -4,8 +4,13 @@ import { Button } from '@/components/ui/button';
 import { Lock, CreditCard } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
-const SecuritySection = ({ handleFeatureClick }) => {
+const SecuritySection = ({ handleFeatureClick, setIsAuthModalOpen, setAuthModalInitialTab }) => {
     const router = useRouter()
+
+    const openAuthModal = (tab = 'login') => {
+      setAuthModalInitialTab(tab);
+      setIsAuthModalOpen(true);
+  };
   return (
     <motion.div 
       initial={{ opacity: 0, y: 20 }}

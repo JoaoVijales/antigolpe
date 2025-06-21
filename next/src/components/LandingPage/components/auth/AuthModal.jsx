@@ -17,6 +17,7 @@ import {
 import { Chrome } from 'lucide-react';
 import { useAuthContext } from '@/context/AuthContext';
 import { useRouter } from 'next/navigation';
+import { backendService } from '@/services/backendService';
 
 // Refatorar menssagens de errro!!!!!!!
 
@@ -27,11 +28,15 @@ const AuthModal = ({ isOpen, onOpenChange, initialTab = "login", selectedPlan })
     const [confirmPassword, setConfirmPassword] = useState('');
     const [mensageError, setMensageError] = useState('');
     const { register, login, loginWithGoogle } = useAuthContext();
-    const url_telegram_bot = 'https://t.me/ECiladaBot';
-    const url_stripe_basic = '';
-    const url_stripe_pro = '';
     const route = useRouter();
     const {user, loading} = useAuthContext()
+
+    async function checkoutRedirect(plan) {
+        const response = await backendService.createCheckoutSession(plan.ref)
+        route.push(response.url)
+    }
+
+
     useEffect(() => {
         setActiveTab(initialTab);
     }, [initialTab, isOpen]);
@@ -43,33 +48,21 @@ const AuthModal = ({ isOpen, onOpenChange, initialTab = "login", selectedPlan })
 
             if (activeTab == 'register') {
                 await register(token);
-                if (selectedPlan.ref == "Gratuito") {
-                    route.push(url_telegram_bot);
-                }
-                else if (selectedPlan.ref == "Free") {
-                    route.push(url_stripe_basic);
-                }
-                else if (selectedPlan.ref == "Pro") {
-                    route.push(url_stripe_pro);
+                if (selectedPlan) {
+                    await checkoutRedirect(selectedPlan)
+                } else {
+                    route.push('/')
                 }
             }
             if (activeTab == 'login') {
                 await login(token);
-                if (selectedPlan) {
-                    if (selectedPlan.ref == "Gratuito") {
-                        route.push(url_telegram_bot);
+                if (user.plan == "Free") {
+                    if (selectedPlan) {
+                        await checkoutRedirect(selectedPlan)
+                    } else { 
+                        route.push('/') 
                     }
-                    else if (selectedPlan.ref == "Basic") {
-                        route.push(url_stripe_basic);
-                    }
-                    else if (selectedPlan.ref == "Pro") {
-                        route.push(url_stripe_pro);
-                    }
-                }
-                else if (user.plan == "Free") {
-                    route.push(url_telegram_bot);
-                }
-                else {
+                } else {
                     route.push("/dashboard");
                 }
             }
@@ -130,21 +123,13 @@ const AuthModal = ({ isOpen, onOpenChange, initialTab = "login", selectedPlan })
                 description: "Bem-vindo(a) ao É Cilada, Bot!",
                 className: "bg-green-500 text-white border-green-600"
             });
-            onOpenChange(false);
-            if (selectedPlan) {
-                if (selectedPlan.ref == "Free") {
-                    route.push(url_stripe_basic);
-                }
-                else if (selectedPlan.ref == "Basic") {
-                    route.push(url_stripe_basic);
-                }
-                else if (selectedPlan.ref == "Pro") {
-                    route.push(url_stripe_pro);
+            onOpenChange(false)
+            if (user.plan == "Free") {
+                if (selectedPlan) {
+                    await checkoutRedirect(selectedPlan)
                 }
             }
-            if (user.plan == "Free") {
-                route.push(url_telegram_bot);
-            } else {
+            else if (user.plan != "Free"){
                 route.push("/dashboard");
             }
         } catch (error) {
