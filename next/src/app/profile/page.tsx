@@ -61,9 +61,7 @@ export default function ProfilePage() {
         return <div>Carregando...</div>;
     }
 
-    if (!user) {
-        return null;
-    }
+
     const MotionAside = motion<CustomMotionProps>(`aside`);
     const MotionDiv = motion<CustomMotionProps>('div');;
 
