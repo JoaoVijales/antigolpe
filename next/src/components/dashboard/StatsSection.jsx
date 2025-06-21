@@ -7,7 +7,7 @@ const StatsSection = ({ user, handleFeatureClick }) => {
     const stats = [
         {
             title: "Status da Assinatura",
-            value: user.plan,
+            value: user.plan || "Free" ,
             details: `Plano: ${plan||"Gratuito"}`,
             icon: <CheckCircle className="w-8 h-8 text-green-500" />,
             color: "green"
