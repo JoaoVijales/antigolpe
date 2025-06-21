@@ -24,49 +24,49 @@ const PricingSection = ({ cardVariants, staggerContainer, handleFeatureClick, se
 
   const plans = [
     {
-      name: "Gratuito",
-      price: "R$ 0",
-      period: "/sempre",
-      description: "Para proteção essencial",
+      name: "Basico",
+      price: "R$ 17,90",
+      period: "/mês",
+      description: "Para proteção Basica",
       features: [
-        "Verificação de links (limitado)",
-        "Consulta básica Reclame Aqui",
-        "Alertas de golpes conhecidos"
+        "Verificação de links: 10/mês",
+        "Um Dispositivo por conta",
+        "Consulta avançada Reclame Aqui",
+        "Checagem em sites oficiais",
       ],
       popular: false,
       buttonText: "Começar Grátis",
-      ref: "Free"
-    },
-    {
-      name: "Basico",
-      price: "R$ 9,90",
-      period: "/mês",
-      description: "Proteção completa e ilimitada",
-      features: [
-        "Verificação de links ilimitada",
-        "Consulta avançada Reclame Aqui",
-        "Checagem em sites oficiais",
-        "IA para detecção de novos golpes",
-        "Suporte prioritário"
-      ],
-      popular: true,
-      buttonText: "Assinar Protetor",
       ref: "Basic"
     },
     {
       name: "Pro",
-      price: "R$ 19,90",
+      price: "R$ 97,90",
       period: "/mês",
-      description: "Proteja toda a sua família",
+      description: "Proteção completa extendida",
       features: [
-        "Todos os recursos do Protetor",
-        "Até 5 contas do Telegram",
-        "Relatórios de segurança familiar",
-        "Configurações personalizadas por usuário"
+        "Todos os recursos do Basic",
+        "Verificação de links: 100/mês",
+        "Consulta avançada Reclame Aqui",
+        "Suporte prioritário"
+      ],
+      popular: true,
+      buttonText: "Assinar Protetor",
+      ref: "Pro"
+    },
+    {
+      name: "Ilimit",
+      price: "R$ 897,90",
+      period: "/mês",
+      description: "Proteção ilimitada",
+      features: [
+        "Todos os recursos do Pro",
+        "Acesso a Gratuito a novas funcionalidas",
+        "Pesquisa ilimitadas",
+        "Suporte dedicado"
       ],
       popular: false,
       buttonText: "Assinar Guardião",
-      ref: "Pro"
+      ref: "Ilimit"
     }
   ];
 

@@ -28,7 +28,7 @@ const TelegramModal = ({ isOpen, setIsOpen, handleFeatureClick }) => {
 
     useEffect(() => {
         handleConnect()
-    }, [telegramUid])
+    }, [telegramUser])
 
     return (
         <Dialog open={isOpen} onOpenChange={setIsOpen}>
