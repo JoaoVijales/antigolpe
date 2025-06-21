@@ -373,7 +373,7 @@ class UserProfileService():
 # garante que os planos padrões estão criados (refatorar para usar o factory)
 class PlanService():
     def __init__(self):
-        self.names = ['Free', 'Basic', 'Pro']
+        self.names = ['Free', 'Basic', 'Pro', 'Ilimit']
         self.search_limit = [1, 10, 100]
         for name, search_limit in zip(self.names, self.search_limit):
             try :
