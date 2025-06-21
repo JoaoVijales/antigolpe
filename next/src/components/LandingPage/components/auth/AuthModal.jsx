@@ -56,15 +56,20 @@ const AuthModal = ({ isOpen, onOpenChange, initialTab = "login", selectedPlan })
             }
             if (activeTab == 'login') {
                 await login(token);
-                if (user && user.plan == "Free") {
-                    if (selectedPlan) {
-                        await checkoutRedirect(selectedPlan)
-                    } else { 
-                        route.push('/') 
+                if (user) {
+                    if (user?.plan == "Free") {
+                        if (selectedPlan) {
+                            await checkoutRedirect(selectedPlan)
+                        } else { 
+                            route.push('/') 
+                        }
+                    } else {
+                        route.push("/dashboard");
                     }
                 } else {
-                    route.push("/dashboard");
+                    route.push('/')
                 }
+                
             }
             toast({
                 title: activeTab === 'register' ? "Cadastro realizado!" : "Login efetuado!",
@@ -124,14 +129,19 @@ const AuthModal = ({ isOpen, onOpenChange, initialTab = "login", selectedPlan })
                 className: "bg-green-500 text-white border-green-600"
             });
             onOpenChange(false)
-            if (user && user.plan == "Free") {
-                if (selectedPlan) {
-                    await checkoutRedirect(selectedPlan)
+            if (user) {
+                if (user?.plan == "Free") {
+                    if (selectedPlan) {
+                        await checkoutRedirect(selectedPlan)
+                    }
                 }
+                else if (user?.plan != "Free"){
+                    route.push("/dashboard");
+                }
+            } else {
+                route.push('/')
             }
-            else if ( user && user.plan != "Free"){
-                route.push("/dashboard");
-            }
+            
         } catch (error) {
             setMensageError(error.message);
             toast({
