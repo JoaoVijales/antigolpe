@@ -2,7 +2,7 @@ from datetime import timedelta
 import json
 from django.http import HttpResponse, JsonResponse
 from django.views.decorators.csrf import csrf_exempt
-from django.whatsapp_bot.utils import is_valid_telegram_data
+from .utils import is_valid_telegram_data
 from scam_detector.services.message_processor import MessageProcessor
 from .models import UserProfile
 from .services import FirebaseService, UserProfileService, PlanService
@@ -467,6 +467,7 @@ def stripe_webhook(request):
         subscription = event['data']['object']
         stripe_customer_id = subscription['customer']
         price_id = subscription['items']['data'][0]['price']['id']
+        subscription_id = subscription['id']
 
         #cirar get plan
         plan = PlanService.get_plan_by_price_id(price_id)
@@ -475,7 +476,7 @@ def stripe_webhook(request):
 
         if user:
             #verificar update plan
-            userProfileService.update_user_plan()
+            userProfileService.update_user_plan(subscription_id)
             return JsonResponse({'message': 'Assinatura criada com sucesso'})
         else:
             stripe.Subscription.delete(subscription['id'])
@@ -486,13 +487,14 @@ def stripe_webhook(request):
         subscription = event['data']['object']
         stripe_customer_id = subscription['customer']
         price_id = subscription['items']['data'][0]['price']['id']
+        subscription_id = subscription['id']
 
         plan = PlanService.get_plan_by_price_id(price_id)
         userProfileService = UserProfileService(plan=plan, stripe_customer_id=stripe_customer_id)
         user = userProfileService.get_user_by_stripe_id()
 
         if user:
-            userProfileService.update_user_plan()
+            userProfileService.update_user_plan(subscription_id)
             return JsonResponse({'message': 'Assinatura atualizada'})
         else:
             return JsonResponse({'error': 'Usuário não encontrado.'}, status=200)
@@ -501,13 +503,14 @@ def stripe_webhook(request):
     elif event['type'] == 'customer.subscription.deleted':
         subscription = event['data']['object']
         stripe_customer_id = subscription['customer']
+        subscription_id = None
 
         plan = PlanService.get_plan_by_name('Free')
         userProfileService = UserProfileService(plan=plan, stripe_customer_id=stripe_customer_id)
         user = userProfileService.get_user_by_stripe_id()
 
         if user:
-            userProfileService.update_user_plan()
+            userProfileService.update_user_plan(subscription_id)
             return JsonResponse({'message': 'Plano revertido para gratuito'})
         else:
             return JsonResponse({'error': 'Usuário não encontrado.'}, status=200)
@@ -517,13 +520,14 @@ def stripe_webhook(request):
         invoice = event['data']['object']
         stripe_customer_id = invoice.get('customer')
         price_id = invoice.get('lines', {}).get('data', [{}])[0].get('price', {}).get('id')
-
+        subscription_id = invoice.get('subscription')
+        
         plan = PlanService.get_plan_by_price_id(price_id)
         userProfileService = UserProfileService(plan=plan, stripe_customer_id=stripe_customer_id)
         user = userProfileService.get_user_by_stripe_id()
 
         if user:
-            userProfileService.update_user_plan()
+            userProfileService.update_user_plan(subscription_id)
             return JsonResponse({'message': 'Plano renovado com sucesso'})
         else:
             return JsonResponse({'error': 'Usuário não encontrado.'}, status=200)
@@ -532,13 +536,14 @@ def stripe_webhook(request):
     elif event['type'] == 'invoice.payment_failed':
         invoice = event['data']['object']
         stripe_customer_id = invoice.get('customer')
+        subscription_id = None
 
         plan = PlanService.get_plan_by_name('Free')
         userProfileService = UserProfileService(plan=plan, stripe_customer_id=stripe_customer_id)
         user = userProfileService.get_user_by_stripe_id()
 
         if user:
-            userProfileService.update_user_plan(subscription_id=None)
+            userProfileService.update_user_plan(subscription_id)
             return JsonResponse({'message': 'Plano rebaixado por falha de pagamento'})
         else:
             return JsonResponse({'error': 'Usuário não encontrado.'}, status=200)

@@ -135,7 +135,7 @@ class UserProfileService():
         except Exception as e:
             raise Exception(f"Erro ao salvar no banco de dados o usuário: {e}")
 
-    def update_user_plan(self):
+    def update_user_plan(self, stripe_subscription_id):
         if self.uid:
             user = self.get_user_profile_by_uid()
         elif self.telegram_chat_id:
@@ -145,6 +145,7 @@ class UserProfileService():
         
         try:
             user.plan = self.plan
+            user.stripe_subscription_id = stripe_subscription_id
             user.save()
             return user
         except Exception as e:
@@ -152,12 +153,24 @@ class UserProfileService():
         
     def update_user_stripe_customer_id(self):
         user = self.get_user_profile_by_uid()
-        if user:
-            user.stripe_customer_id = self.stripe_customer_id
-            user.save()
-            return user
-        else:
+        if not user:
             raise ValueError('Usuário não encontrado')
+
+        existing = UserProfile.objects.filter(
+            stripe_customer_id=self.stripe_customer_id
+        ).exclude(pk=user.pk).first()
+
+        if existing:
+            # Já existe outro usuário com esse stripe_customer_id
+            # Aqui você pode:
+            # - Logar a tentativa
+            # - Lançar uma exceção ou retornar um erro
+            raise ValueError('stripe_customer_id já está associado a outro usuário')
+
+        # Se passou na verificação, atualiza o campo
+        user.stripe_customer_id = self.stripe_customer_id
+        user.save()
+        return user
 
     # def update_user_profile_phone(self, code):
     #     user = self.get_user_profile_by_uid()

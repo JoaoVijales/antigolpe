@@ -22,6 +22,7 @@ class UserProfile(models.Model):
     phone_number_hash = models.CharField(max_length=64, unique=True, db_index=True, null=True, blank=True,) 
     plan =  models.ForeignKey(Plan, null=False, blank=False, on_delete=models.PROTECT)
     stripe_customer_id = models.CharField(null=True, blank=True)
+    stripe_subscription_id = models.CharField(null=True, blank=True)
     telegram_chat_id = models.CharField(null=True, blank=True, max_length=100, unique=True)
     created_at = models.DateTimeField(auto_now_add=True)
     user_name = models.CharField(max_length=12, null=True, blank=True,)
