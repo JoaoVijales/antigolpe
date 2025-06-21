@@ -1,9 +1,10 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Smartphone, Settings2 } from 'lucide-react'; // Settings2 as generic "manage" icon
 import TelegramModal from './TelegramModal';
 import { useAuthContext } from '@/context/AuthContext';
+
 
 const DeviceSection = ({ handleFeatureClick }) => {
     const [isTelegramModalOpen, setIsTelegramModalOpen] = useState(false);
