@@ -422,7 +422,7 @@ def create_checkout_session(request):
 
 @csrf_exempt
 def stripe_webhook(request):
-    payload = request.body
+    payload = request.body.decode('utf-8')
     sig_header = request.META.get('HTTP_STRIPE_SIGNATURE')
     endpoint_secret = STRIPE_SIGNATURE
 
