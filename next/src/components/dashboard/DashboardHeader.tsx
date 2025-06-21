@@ -34,7 +34,9 @@ function DashboardHeader(
   };
 
   useEffect(()=> {
-    setEmail(user.emal)
+    if (user) {
+      setEmail(user.emal)
+    }
   }, [user])
   
 
