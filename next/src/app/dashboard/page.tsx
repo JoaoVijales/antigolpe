@@ -20,7 +20,7 @@ interface CustomMotionProps extends MotionProps {
 
 const DashboardPage = () => {
     const router = useRouter();
-    const { loading } = useAuthContext();
+    const {user, loading } = useAuthContext();
     const [userName, setUserName] = useState('');
     const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
     const [authModalInitialTab, setAuthModalInitialTab] = useState('login');
@@ -38,11 +38,6 @@ const DashboardPage = () => {
         setAuthModalInitialTab(tab);
         setIsAuthModalOpen(true);
     };
-    const user = {
-        displayName: "",
-        email: ""
-
-    }
 
     useEffect(() => {
         if (!loading && !user) {
