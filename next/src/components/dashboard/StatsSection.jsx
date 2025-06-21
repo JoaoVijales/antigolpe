@@ -2,50 +2,34 @@ import React, { useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { ShieldCheck, AlertCircle, Smartphone, Tablet, CheckCircle, Info } from 'lucide-react';
 
-const StatsSection = ({ user, handleFeatureClick }) => {
-    const [plan, setPlan] = React.useState('Gratuito');;
+const StatsSection = ({ user, handleFeatureClick, plan }) => {
+
+    
     const stats = [
         {
             title: "Status da Assinatura",
-            value: user.plan || "Free" ,
-            details: `Plano: ${plan||"Gratuito"}`,
+            value: user?.plan ?? "Free",
+            details: `Plano: ${plan ?? "Gratuito"}`,
             icon: <CheckCircle className="w-8 h-8 text-green-500" />,
             color: "green"
         },
         {
             title: "Alertas Recebidos",
-            value: `${user.usedLimit || "0"}/${user.limit || "1"}`,
+            value: `${user?.usedLimit ?? "0"}/${user?.limit ?? "1"}`,
             details: "neste mês",
             icon: <AlertCircle className="w-8 h-8 text-yellow-500" />,
             color: "yellow"
         },
         {
             title: "Dispositivos Conectados",
-            value: user.connectedDevices || "0",
-            details: user.deviceTypes || "Nenhum dispositivo conectado.",
+            value: user?.connectedDevices ?? "0",
+            details: user?.deviceTypes ?? "Nenhum dispositivo conectado.",
             icon: <Smartphone className="w-8 h-8 text-primary" />,
             color: "blue"
         },
     ];
 
-    const update = () => {
-        if (user) {
-            if (user.plan) {
-                if (user.plan === 'Free') {
-                    setPlan('Gratuito');
-                } else if (user.plan === 'Basic') {
-                    setPlan('Basico');
-                } else if (user.plan === 'Pro') {
-                    setPlan('Pro');
-                }
-            }
-        }
-    }
-
-    useEffect(() => {
-        update();
-    }, [user, plan]);
-
+    
     return (
         <motion.div
             initial={{ opacity: 0 }}

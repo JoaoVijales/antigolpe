@@ -22,6 +22,7 @@ const DashboardPage = () => {
     const router = useRouter();
     const {user, loading } = useAuthContext();
     const [userName, setUserName] = useState('');
+    const [plan, setPlan] = React.useState('Gratuito');;
     const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
     const [authModalInitialTab, setAuthModalInitialTab] = useState('login');
 
@@ -39,12 +40,27 @@ const DashboardPage = () => {
         setIsAuthModalOpen(true);
     };
 
+    const updatePlan = () => {
+        if (user) {
+            if (user.plan) {
+                if (user.plan === 'Free') {
+                    setPlan('Gratuito');
+                } else if (user.plan === 'Basic') {
+                    setPlan('Basico');
+                } else if (user.plan === 'Pro') {
+                    setPlan('Pro');
+                }
+            }
+        }
+    }
+
     useEffect(() => {
         if (!loading && !user) {
             //openAuthModal();
             //router.push('/')
         } else if (user) {
             setUserName(user.displayName || user.email || 'Usuário');
+            updatePlan()
             setIsAuthModalOpen(false);
         }
 
@@ -107,7 +123,7 @@ const DashboardPage = () => {
                 >
                     <WelcomeSection userName={userName} />
                     <QuickActions navigate={router.push} handleFeatureClick={handleFeatureClick} />
-                    <StatsSection user={user} handleFeatureClick={handleFeatureClick} />
+                    <StatsSection user={user} handleFeatureClick={handleFeatureClick} plan={plan}/>
 
                     <MotionDiv
                         initial={{ opacity: 0, y: 20 }}
