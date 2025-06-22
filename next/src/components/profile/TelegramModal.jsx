@@ -33,13 +33,13 @@ export default function TelegramModal({ isOpen, setIsOpen, handleFeatureClick })
         }
 
         try {
-            console.log('[TelegramModal] Iniciando conexão com Telegram:', telegramUser);
+            //console.log('[TelegramModal] Iniciando conexão com Telegram:', telegramUser);
             setIsConnecting(true);
             
             await updateTelegramChatId(telegramUser);
             
             if (mountedRef.current) {
-                console.log('[TelegramModal] Conexão realizada com sucesso');
+                //console.log('[TelegramModal] Conexão realizada com sucesso');
                 setIsOpen(false);
                 setTelegramUser(null); // Reset do estado
             }
@@ -58,7 +58,7 @@ export default function TelegramModal({ isOpen, setIsOpen, handleFeatureClick })
 
     // Função para capturar o usuário do Telegram
     const handleTelegramUser = (user) => {
-        console.log('[TelegramModal] Usuário do Telegram recebido:', user);
+        //console.log('[TelegramModal] Usuário do Telegram recebido:', user);
         if (mountedRef.current) {
             setTelegramUser(user);
         }
@@ -66,7 +66,7 @@ export default function TelegramModal({ isOpen, setIsOpen, handleFeatureClick })
 
     useEffect(() => {
         if (telegramUser?.id) {
-            console.log('[TelegramModal] Usuário detectado, iniciando conexão automática');
+            //console.log('[TelegramModal] Usuário detectado, iniciando conexão automática');
             handleConnect();
         }
     }, [telegramUser]);
