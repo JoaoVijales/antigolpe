@@ -102,11 +102,12 @@ class BackendService {
     }
 
     async updateTelegramChatId(telegramUser: TelegramUser): Promise<ProfileResponse> {
+        console.log('[updateTelegramChatId] Enviando para backend:', telegramUser);
         const response = await ApiService.apiFetch(`${this.backendUrl}/telegram/update/`, {
             method: 'POST',
             body:JSON.stringify({userTelegram: telegramUser})
         })
-
+        console.log('[updateTelegramChatId] Resposta recebida:', json);
         return response as ProfileResponse
     }
 

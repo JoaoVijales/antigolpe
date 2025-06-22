@@ -21,13 +21,16 @@ const TelegramModal = ({ isOpen, setIsOpen, handleFeatureClick }) => {
 
 
     const handleConnect = async () => {
+        console.log('[TelegramModal] Chamando handleConnect com:', telegramUser);
         await updateTelegramChatId(telegramUser)
+        console.log('[TelegramModal] Requisição enviada');
         //handleFeatureClick(`Conexão com UID: ${telegramUid}`);
         setIsOpen(false);
     };
 
     useEffect(() => {
         if (telegramUser?.id) {
+            console.log('[TelegramModal] Detecção do TelegramUser:', telegramUser);
             handleConnect()
         }
     }, [telegramUser])
