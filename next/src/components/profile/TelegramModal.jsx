@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 
-const TelegramModal = ({ isOpen, setIsOpen, handleFeatureClick }) => {
+export default function TelegramModal({ isOpen, setIsOpen, handleFeatureClick }) {
     const [telegramUser, setTelegramUser] = useState('');
     const { updateTelegramChatId } = useAuthContext()
     const mountedRef = useRef(true);
