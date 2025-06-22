@@ -5,18 +5,28 @@ export default function TelegramLogin({ setTelegramUser }) {
   const wrapper = useRef(null);
 
   useEffect(() => {
+    // Define o callback global ANTES de adicionar o script
+    window.onTelegramAuth = (user) => {
+      setTelegramUser(user);
+    };
+
     const script = document.createElement('script');
     script.src = 'https://telegram.org/js/telegram-widget.js?22';
     script.async = true;
     script.setAttribute('data-telegram-login', 'ECiladaBot');
     script.setAttribute('data-size', 'large');
     script.setAttribute('data-onauth', 'onTelegramAuth');
+
     wrapper.current.appendChild(script);
 
-    window.onTelegramAuth = user => {
-      setTelegramUser(user);
+    return () => {
+      // Remove o callback global e limpa o wrapper ao desmontar
+      delete window.onTelegramAuth;
+      if (wrapper.current) {
+        wrapper.current.innerHTML = '';
+      }
     };
-  }, []);
+  }, [setTelegramUser]);
 
   return <div ref={wrapper}></div>;
 }
