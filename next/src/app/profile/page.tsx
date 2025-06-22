@@ -76,7 +76,7 @@ export default function ProfilePage() {
                 initial={{ x: -250 }}
                 animate={{ x: 0 }}
                 transition={{ duration: 0.5, ease: "circOut" }}
-                className="w-64 bg-neutral-900 p-6 flex flex-col justify-between border-r border-neutral-800 shadow-2xl"
+                className="sm:hidden w-64 bg-neutral-900 p-6 flex flex-col justify-between border-r border-neutral-800 shadow-2xl"
             >
                 <div>
                     <div className="flex items-center mb-10">
