@@ -9,6 +9,8 @@ import {
     DialogFooter,
     DialogClose,
   } from '@/components/ui/dialog';
+import TelegramLogin from './TelegramLogin';
+import { Button } from '@/components/ui/button'; 
 
 export default function TelegramModal({ isOpen, setIsOpen, handleFeatureClick }) {
     const [telegramUser, setTelegramUser] = useState('');
