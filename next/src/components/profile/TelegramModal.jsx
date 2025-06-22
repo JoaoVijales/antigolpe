@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { useAuthContext } from '@/context/AuthContext';
 
 export default function TelegramModal({ isOpen, setIsOpen, handleFeatureClick }) {
     const [telegramUser, setTelegramUser] = useState('');
