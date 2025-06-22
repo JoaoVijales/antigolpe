@@ -7,3 +7,20 @@ declare module 'framer-motion' {
     children?: React.ReactNode;
   }
 }
+
+// Declarações para o Telegram Login Widget
+declare global {
+  interface Window {
+    onTelegramAuth?: (user: TelegramUser) => void;
+  }
+}
+
+interface TelegramUser {
+  id: number;
+  first_name: string;
+  last_name?: string;
+  username?: string;
+  photo_url?: string;
+  auth_date: number;
+  hash: string;
+}
