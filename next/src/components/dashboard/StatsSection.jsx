@@ -1,16 +1,36 @@
-import React, { useEffect } from 'react';
+'use client'
+import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { ShieldCheck, AlertCircle, Smartphone, Tablet, CheckCircle, Info } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
 const StatsSection = ({ user, handleFeatureClick, plan }) => {
     const router = useRouter()
+    const [connectedDevices, setConnectedDevices] = useState("0")
+    const [deviceTypes, setDeviceTypes] = useState("Nenhum dispositivo conectado.")
+
     function redirect(stat) {
         if (stat?.url) {
             router.push(stat.url)
         }
         handleFeatureClick()
     }
+
+    function devices() {
+        if (user) {
+            if (user?.TelegramConect) {
+                setConnectedDevices("1")
+                setDeviceTypes("Telegram conectado")
+            } else {
+                setConnectedDevices("0")
+                setDeviceTypes("Nenhum dispositivo conectado.")
+            }
+        }
+    }
+
+    useEffect(()=>{
+        devices()
+    }, [user])
     
     const stats = [
         {
@@ -29,8 +49,8 @@ const StatsSection = ({ user, handleFeatureClick, plan }) => {
         },
         {
             title: "Dispositivos Conectados",
-            value: user?.connectedDevices ?? "0",
-            details: user?.deviceTypes ?? "Nenhum dispositivo conectado.",
+            value: connectedDevices,
+            details: deviceTypes,
             icon: <Smartphone className="w-8 h-8 text-primary" />,
             color: "blue",
             url: "/profile"
