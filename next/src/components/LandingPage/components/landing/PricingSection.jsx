@@ -18,7 +18,7 @@ const PricingSection = ({ cardVariants, staggerContainer, handleFeatureClick, se
           const response = await backendService.createCheckoutSession(plan.ref)
           route.push(response.url);
         } else {
-          route.push('/perfil')
+          route.push('/profile')
         }
       }
     } else {
