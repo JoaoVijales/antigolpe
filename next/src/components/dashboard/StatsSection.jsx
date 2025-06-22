@@ -1,9 +1,16 @@
 import React, { useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { ShieldCheck, AlertCircle, Smartphone, Tablet, CheckCircle, Info } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 
 const StatsSection = ({ user, handleFeatureClick, plan }) => {
-
+    const router = useRouter()
+    function redirect(stat) {
+        if (stat?.url) {
+            router.push(stat.url)
+        }
+        handleFeatureClick()
+    }
     
     const stats = [
         {
@@ -14,7 +21,7 @@ const StatsSection = ({ user, handleFeatureClick, plan }) => {
             color: "green"
         },
         {
-            title: "Alertas Recebidos",
+            title: "Analizes Recebidas",
             value: `${user?.usedLimit ?? "0"}/${user?.limit ?? "1"}`,
             details: "neste mês",
             icon: <AlertCircle className="w-8 h-8 text-yellow-500" />,
@@ -25,7 +32,8 @@ const StatsSection = ({ user, handleFeatureClick, plan }) => {
             value: user?.connectedDevices ?? "0",
             details: user?.deviceTypes ?? "Nenhum dispositivo conectado.",
             icon: <Smartphone className="w-8 h-8 text-primary" />,
-            color: "blue"
+            color: "blue",
+            url: "/profile"
         },
     ];
 
@@ -45,7 +53,7 @@ const StatsSection = ({ user, handleFeatureClick, plan }) => {
                         animate={{ opacity: 1, scale: 1 }}
                         transition={{ duration: 0.4, delay: 0.6 + index * 0.1, ease: "easeOut" }}
                         className="glass-effect-cilada p-6 rounded-xl shadow-lg hover:shadow-primary/30 transition-shadow duration-300 flex flex-col justify-between"
-                        onClick={() => handleFeatureClick(`Detalhes de ${stat.title}`)}
+                        onClick={() => redirect(stat)}
                     >
                         <div>
                             <div className="flex items-center justify-between mb-3">
