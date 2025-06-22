@@ -54,7 +54,7 @@ export default function ProfilePage() {
         if (!loading && !user) {
             router.push('/dashboard');
         } else if (user) {
-            setUserName(user?.displayName || user.email || 'Usuário');
+            setUserName(user?.displayName || user.email?.split('@')[0] || 'Usuário');
         }
     }, [user, loading, router]);
 

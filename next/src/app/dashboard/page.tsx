@@ -59,7 +59,7 @@ const DashboardPage = () => {
             //openAuthModal();
             //router.push('/')
         } else if (user) {
-            setUserName(user?.displayName || user.email || 'Usuário');
+            setUserName(user?.displayName || user.email?.split('@')[0] || 'Usuário');
             updatePlan()
             setIsAuthModalOpen(false);
         }

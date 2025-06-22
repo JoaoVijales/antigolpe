@@ -64,9 +64,9 @@ function DashboardHeader(
               </div>
             </DropdownMenuLabel>
             <DropdownMenuSeparator className="bg-neutral-700" />
-            <DropdownMenuItem onClick={() => navigate('/profile')} className="hover:bg-neutral-700 focus:bg-neutral-700 cursor-pointer">
+            <DropdownMenuItem onClick={() => navigate('/dashboard')} className="hover:bg-neutral-700 focus:bg-neutral-700 cursor-pointer">
               <UserCircle className="mr-2 h-4 w-4" />
-              Perfil
+              Dashboard
             </DropdownMenuItem>
             <DropdownMenuItem onClick={() => navigate('/profile')} className="hover:bg-neutral-700 focus:bg-neutral-700 cursor-pointer">
               <SettingsIcon className="mr-2 h-4 w-4" />
