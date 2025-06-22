@@ -1,39 +1,33 @@
-import React, { useEffect, useState } from 'react';
-import {
-    Dialog,
-    DialogContent,
-    DialogHeader,
-    DialogTitle,
-    DialogDescription,
-    DialogFooter,
-    DialogClose,
-} from '@/components/ui/dialog';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { toast } from '@/components/ui/use-toast';
-import TelegramLogin from './TelegramLogin';
-import { useAuthContext } from '@/context/AuthContext';
+import React, { useEffect, useRef, useState } from 'react';
 
 const TelegramModal = ({ isOpen, setIsOpen, handleFeatureClick }) => {
     const [telegramUser, setTelegramUser] = useState('');
     const { updateTelegramChatId } = useAuthContext()
+    const mountedRef = useRef(true);
 
+    useEffect(() => {
+        mountedRef.current = true;
+        return () => {
+            mountedRef.current = false;
+        };
+    }, []);
 
     const handleConnect = async () => {
-        console.log('[TelegramModal] Chamando handleConnect com:', telegramUser);
-        await updateTelegramChatId(telegramUser)
-        console.log('[TelegramModal] Requisição enviada');
-        //handleFeatureClick(`Conexão com UID: ${telegramUid}`);
-        setIsOpen(false);
+        try {
+            await updateTelegramChatId(telegramUser);
+            if (mountedRef.current) {
+                setIsOpen(false);
+            }
+        } catch (err) {
+            console.error('[TelegramModal] Erro ao conectar Telegram:', err);
+        }
     };
 
     useEffect(() => {
         if (telegramUser?.id) {
-            console.log('[TelegramModal] Detecção do TelegramUser:', telegramUser);
-            handleConnect()
+            handleConnect();
         }
-    }, [telegramUser])
+    }, [telegramUser]);
 
     return (
         <Dialog open={isOpen} onOpenChange={setIsOpen}>
@@ -58,5 +52,3 @@ const TelegramModal = ({ isOpen, setIsOpen, handleFeatureClick }) => {
         </Dialog>
     );
 };
-
-export default TelegramModal;
