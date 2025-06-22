@@ -11,7 +11,7 @@ import { useAuthContext } from '@/context/AuthContext';
 
 import React from 'react';
 import { motion, MotionProps } from 'framer-motion';
-import { LayoutDashboard, AlertTriangle, ShieldCheck, BarChart3, Settings, LogOut, UserCircle, MessageSquare, Send } from 'lucide-react';
+import { LayoutDashboard, AlertTriangle, ShieldCheck, BarChart3, Settings, LogOut, UserCircle, MessageSquare, Send, ShieldAlert } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import  {Label}  from '@/components/ui/label';
@@ -74,7 +74,9 @@ export default function FeedbackPage() {
             >
                 <div>
                     <div className="flex items-center mb-10">
-                        <img src="/logo-cilada-bot-icon.png" alt="É Cilada, Bot Logo" className="h-10 w-10 mr-3" />
+                        <div className="w-10 h-10 bg-secondary rounded-lg flex items-center justify-center">
+                            <ShieldAlert className="w-6 h-6 text-background" />
+                        </div>
                         <h1 className="text-2xl font-bold gradient-text-cilada">É Cilada, Bot</h1>
                     </div>
                     <nav className="space-y-3">

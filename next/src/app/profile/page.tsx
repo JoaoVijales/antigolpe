@@ -5,7 +5,7 @@ import { handleFeatureClick } from '../utils/handleFeatureClick';
 import { useAuthContext } from '@/context/AuthContext';
 import React from 'react';
 import { motion, MotionProps } from 'framer-motion';
-import { LayoutDashboard, AlertTriangle, ShieldCheck, BarChart3, Settings, LogOut, MessageSquare, User, Smartphone, Lock, CreditCard } from 'lucide-react';
+import { LayoutDashboard, AlertTriangle, ShieldCheck, BarChart3, Settings, LogOut, MessageSquare, User, Smartphone, Lock, CreditCard, ShieldAlert } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import DashboardHeader from '@/components/dashboard/DashboardHeader';
 import ProfileContent from '@/components/profile/ProfileContent';
@@ -13,6 +13,7 @@ import DeviceSection from '@/components/profile/DeviceSection';
 import SecuritySection from '@/components/profile/SecuritySection';
 import { Toaster } from '@/components/ui/toaster';
 import AuthModal from '@/components/LandingPage/components/auth/AuthModal';
+
 
 interface CustomMotionProps extends MotionProps {
   className: string;
@@ -80,7 +81,9 @@ export default function ProfilePage() {
             >
                 <div>
                     <div className="flex items-center mb-10">
-                        <img src="/logo-cilada-bot-icon.png" alt="É Cilada, Bot Logo" className="h-10 w-10 mr-3" />
+                        <div className="w-10 h-10 bg-secondary rounded-lg flex items-center justify-center">
+                            <ShieldAlert className="w-6 h-6 text-background" />
+                        </div>
                         <h1 className="text-2xl font-bold gradient-text-cilada">É Cilada, Bot</h1>
                     </div>
                     <nav className="space-y-3">
