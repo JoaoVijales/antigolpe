@@ -16,11 +16,14 @@ const DeviceSection = ({ handleFeatureClick }) => {
     }
 
     function deviceConect() {
-        if (user.TelegramConect) {
-            setTelegram("Conectado")
-        } else {
-            setTelegram("Desconectado")
+        if (user) {
+            if (user.TelegramConect) {
+                setTelegram("Conectado")
+            } else {
+                setTelegram("Desconectado")
+            }
         }
+        
     }
 
     useEffect(() => {
