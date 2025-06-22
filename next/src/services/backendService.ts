@@ -65,7 +65,7 @@ class BackendService {
             method: 'POST',
             body: JSON.stringify({ firebaseToken: idToken }),
         }) as AuthResponse;
-        console.log(`Resposta do loginWithGoogle: ${response.user || response.error}`);
+        //console.log(`Resposta do loginWithGoogle: ${response.user || response.error}`);
         return response;
     }
 
@@ -73,7 +73,7 @@ class BackendService {
         const response = await ApiService.apiFetch(`${this.backendUrl}/auth/login/fast/`, {
             method: 'POST',
         }) as AuthResponse;
-        console.log(`Resposta do fastLogin: ${response.user || response.error}`);
+        //console.log(`Resposta do fastLogin: ${response.user || response.error}`);
         return response
     }
 
@@ -102,12 +102,12 @@ class BackendService {
     }
 
     async updateTelegramChatId(telegramUser: TelegramUser): Promise<ProfileResponse> {
-        console.log('[updateTelegramChatId] Enviando para backend:', telegramUser);
+        //console.log('[updateTelegramChatId] Enviando para backend:', telegramUser);
         const response = await ApiService.apiFetch(`${this.backendUrl}/telegram/update/`, {
             method: 'POST',
             body:JSON.stringify({userTelegram: telegramUser})
         })
-        console.log('[updateTelegramChatId] Resposta recebida:', response);
+        //console.log('[updateTelegramChatId] Resposta recebida:', response);
         return response as ProfileResponse
     }
 

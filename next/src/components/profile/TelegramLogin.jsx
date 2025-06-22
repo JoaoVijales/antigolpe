@@ -9,19 +9,19 @@ export default function TelegramLogin({ setTelegramUser }) {
   useEffect(() => {
     mountedRef.current = true;
 
-    console.log('[TelegramLogin] Iniciando configuração do widget');
+    //console.log('[TelegramLogin] Iniciando configuração do widget');
 
     // Callback global exigido pelo Telegram
     window.onTelegramAuth = (user) => {
-      console.log('[TelegramLogin] ✅ CALLBACK EXECUTADO! Usuário:', user);
+      //console.log('[TelegramLogin] ✅ CALLBACK EXECUTADO! Usuário:', user);
 
       if (!mountedRef.current) {
-        console.log('[TelegramLogin] Componente desmontado, ignorando callback');
+        //console.log('[TelegramLogin] Componente desmontado, ignorando callback');
         return;
       }
 
       if (!user || !user.id) {
-        console.error('[TelegramLogin] ❌ Usuário inválido recebido:', user);
+        //console.error('[TelegramLogin] ❌ Usuário inválido recebido:', user);
         return;
       }
 
@@ -33,7 +33,7 @@ export default function TelegramLogin({ setTelegramUser }) {
       if (event.origin !== 'https://oauth.telegram.org') return;
 
       if (event.data?.event === 'auth_user') {
-        console.log('[TelegramLogin] 📨 postMessage recebido:', event.data);
+        //console.log('[TelegramLogin] 📨 postMessage recebido:', event.data);
         setTelegramUser(event.data.user);
       }
     };
@@ -43,11 +43,11 @@ export default function TelegramLogin({ setTelegramUser }) {
     // Carrega o script do Telegram
     const loadTelegramScript = () => {
       if (!wrapper.current) {
-        console.log('[TelegramLogin] ❌ Wrapper não encontrado');
+        //console.log('[TelegramLogin] ❌ Wrapper não encontrado');
         return;
       }
 
-      console.log('[TelegramLogin] Iniciando carregamento do script');
+      //console.log('[TelegramLogin] Iniciando carregamento do script');
 
       // Remove script anterior, se houver
       const existingScript = document.querySelector('script[src*="telegram-widget.js"]');
@@ -67,21 +67,21 @@ export default function TelegramLogin({ setTelegramUser }) {
       script.setAttribute('data-onauth', 'window.onTelegramAuth(user)');
 
       script.onload = () => {
-        console.log('[TelegramLogin] ✅ Script carregado com sucesso');
+        //console.log('[TelegramLogin] ✅ Script carregado com sucesso');
         setScriptLoaded(true);
 
         // Verifica se o widget foi renderizado
         setTimeout(() => {
-          const widget = wrapper.current?.querySelector('iframe');
-          console.log('[TelegramLogin] Widget renderizado:', !!widget);
+          //const widget = wrapper.current?.querySelector('iframe');
+          //console.log('[TelegramLogin] Widget renderizado:', !!widget);
           if (widget) {
-            console.log('[TelegramLogin] Widget iframe src:', widget.src);
+            //console.log('[TelegramLogin] Widget iframe src:', widget.src);
           }
         }, 1000);
       };
 
       script.onerror = (error) => {
-        console.error('[TelegramLogin] ❌ Erro ao carregar script:', error);
+        //console.error('[TelegramLogin] ❌ Erro ao carregar script:', error);
         setScriptLoaded(false);
       };
 
@@ -93,7 +93,7 @@ export default function TelegramLogin({ setTelegramUser }) {
     }, 100);
 
     return () => {
-      console.log('[TelegramLogin] Componente desmontando...');
+      //console.log('[TelegramLogin] Componente desmontando...');
       mountedRef.current = false;
       clearTimeout(timer);
 

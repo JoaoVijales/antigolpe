@@ -261,7 +261,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     useEffect(() => {
         fastLogin();
         if (state.user) {
-            console.log(`estado do useEffect: ${state.user}`);
+            //console.log(`estado do useEffect: ${state.user}`);
         }
     }, [fastLogin]);
 

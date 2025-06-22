@@ -28,7 +28,7 @@ export default function TelegramModal({ isOpen, setIsOpen, handleFeatureClick })
 
     const handleConnect = async () => {
         if (!telegramUser || !telegramUser.id) {
-            console.error('[TelegramModal] Tentativa de conectar sem usuário válido:', telegramUser);
+            //console.error('[TelegramModal] Tentativa de conectar sem usuário válido:', telegramUser);
             return;
         }
 
