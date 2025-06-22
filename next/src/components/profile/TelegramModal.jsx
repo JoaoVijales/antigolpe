@@ -27,7 +27,7 @@ const TelegramModal = ({ isOpen, setIsOpen, handleFeatureClick }) => {
     };
 
     useEffect(() => {
-        if (telegramUser.id) {
+        if (telegramUser?.id) {
             handleConnect()
         }
     }, [telegramUser])

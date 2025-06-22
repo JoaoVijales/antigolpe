@@ -313,8 +313,9 @@ def user_update_telegram(request):
             uid = decoded['uid']
             email = decoded['email']               
             data = json.loads(request.body)
-            user_telegram = str(data.get('userTelegram'))
+            user_telegram = data.get('userTelegram')
             if not is_valid_telegram_data(user_telegram):
+                logger.info("user_update_telegram error: Dados do Telegram inválidos.")
                 return JsonResponse({'error': 'Dados do Telegram inválidos.'}, status=403)
             telegram_chat_id = user_telegram["id"]
             if uid and email:
@@ -322,12 +323,14 @@ def user_update_telegram(request):
                 user_exists = userProfileService.get_user_profile_by_uid()
                 if user_exists:
                     userProfileService.update_user_profile_telegram()
+                    logger.info('user_update_telegram: Telegram chat ID atualizado com sucesso.')
                     return JsonResponse({
                             'message': 'Telegram chat ID atualizado com sucesso.',
                             'TelegramConect': True
                         }, 
                         status=200)
                 else:
+                    logger.info('user_update_telegram: Usuário não encontrado')
                     return JsonResponse({
                             'error': 'Usuário não encontrado.',
                             'TelegramConect': False
