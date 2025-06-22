@@ -27,7 +27,9 @@ const TelegramModal = ({ isOpen, setIsOpen, handleFeatureClick }) => {
     };
 
     useEffect(() => {
-        handleConnect()
+        if (telegramUser.id) {
+            handleConnect()
+        }
     }, [telegramUser])
 
     return (
@@ -40,7 +42,7 @@ const TelegramModal = ({ isOpen, setIsOpen, handleFeatureClick }) => {
                     </DialogDescription>
                 </DialogHeader>
                 <div className="grid gap-4 py-4">
-                    <TelegramLogin onAuth={setTelegramUser} />
+                    <TelegramLogin setTelegramUser={setTelegramUser} />
                 </div>
                 <DialogFooter>
                     <DialogClose asChild>

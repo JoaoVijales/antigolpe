@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useRef } from 'react';
 
-export default function TelegramLogin({ onAuth }) {
+export default function TelegramLogin({ setTelegramUser }) {
   const wrapper = useRef(null);
 
   useEffect(() => {
@@ -14,9 +14,9 @@ export default function TelegramLogin({ onAuth }) {
     wrapper.current.appendChild(script);
 
     window.onTelegramAuth = user => {
-      onAuth(user);
+      setTelegramUser(user);
     };
-  }, [onAuth]);
+  }, []);
 
   return <div ref={wrapper}></div>;
 }
