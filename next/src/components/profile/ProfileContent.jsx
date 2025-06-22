@@ -95,11 +95,11 @@ const ProfileContent = ({ user, userName, updateUser, handleFeatureClick }) => {
       <div className="space-y-3 mb-6">
          <div>
             <Label htmlFor="email" className="text-gray-400">Email</Label>
-            <p className="text-lg text-gray-300 mt-1">{user.email||""} (não editável)</p>
+            <p className="text-lg text-gray-300 mt-1">{user?.email||""} (não editável)</p>
           </div>
           <div>
             <Label htmlFor="status" className="text-gray-400">Status da Conta</Label>
-            <p className={`text-lg mt-1 text-yellow-400`}>{user.plan||"Gratuito"}</p>
+            <p className={`text-lg mt-1 text-yellow-400`}>{user?.plan||"Gratuito"}</p>
           </div>
       </div>
 
