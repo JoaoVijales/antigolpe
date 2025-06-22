@@ -13,8 +13,14 @@ const PricingSection = ({ cardVariants, staggerContainer, handleFeatureClick, se
 
   const setPlan = async (plan) => {
     if (user) {
-      const response = await backendService.createCheckoutSession(plan.ref)
-      route.push(response.url);
+      if (user?.plan) {
+        if (user?.plan == "Free") {
+          const response = await backendService.createCheckoutSession(plan.ref)
+          route.push(response.url);
+        } else {
+          route.push('/perfil')
+        }
+      }
     } else {
       setSelectedPlan(plan);
       openAuthModal();
@@ -134,7 +140,7 @@ const PricingSection = ({ cardVariants, staggerContainer, handleFeatureClick, se
                     ? 'bg-secondary hover:bg-yellow-500 text-background'
                     : 'bg-primary hover:bg-blue-500 text-primary-foreground'
                   }`}
-                onClick={() => setPlan(plan)}
+                onClick={(plan) => setPlan(plan)}
               >
                 {plan.buttonText}
               </Button>
