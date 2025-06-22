@@ -414,7 +414,7 @@ def create_checkout_session(request):
                     logger.info("create_checkout_session: Criando Session Checkout")
                     session = stripe.checkout.Session.create(
                         mode='subscription',
-                        line_items=[{'price': plan_exists.email, 'quantity': 1}],
+                        line_items=[{'price': plan_exists.price_id, 'quantity': 1}],
                         client_reference_id=uid,
                         customer_email=email,
                         success_url='https://eciladabot.com.br/sucess',
