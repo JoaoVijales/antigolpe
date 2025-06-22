@@ -21,6 +21,8 @@ export default function TelegramLogin({ setTelegramUser }) {
 
     wrapper.current.appendChild(script);
     
+    console.log('[TelegramLogin] Script carregado:', script);
+    console.log('[TelegramLogin] Callback global:', window.onTelegramAuth);
 
     return () => {
       // Remove o callback global e limpa o wrapper ao desmontar
