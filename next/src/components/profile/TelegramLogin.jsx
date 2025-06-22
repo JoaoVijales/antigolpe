@@ -9,35 +9,47 @@ export default function TelegramLogin({ setTelegramUser }) {
   useEffect(() => {
     mountedRef.current = true;
 
-    // Limpar qualquer callback anterior
-    if (window.onTelegramAuth) {
-      delete window.onTelegramAuth;
-    }
+    console.log('[TelegramLogin] Iniciando configuração do widget');
 
-    // Definir o callback global antes de carregar o script
-    window.onTelegramAuth = (user) => {
-      console.log('[TelegramLogin] Callback executado com usuário:', user);
-      
-      if (!mountedRef.current) {
-        console.log('[TelegramLogin] Componente desmontado, ignorando callback');
-        return;
-      }
-      
-      if (!user || !user.id) {
-        console.error('[TelegramLogin] Usuário inválido recebido:', user);
-        return;
+    // Função para definir o callback
+    const setupCallback = () => {
+      // Limpar callback anterior
+      if (window.onTelegramAuth) {
+        delete window.onTelegramAuth;
       }
 
-      console.log('[TelegramLogin] Usuário autenticado com sucesso:', user);
-      setTelegramUser(user);
+      // Definir o callback global
+      window.onTelegramAuth = (user) => {
+        console.log('[TelegramLogin]  CALLBACK EXECUTADO! Usuário:', user);
+        
+        if (!mountedRef.current) {
+          console.log('[TelegramLogin] Componente desmontado, ignorando callback');
+          return;
+        }
+        
+        if (!user || !user.id) {
+          console.error('[TelegramLogin] Usuário inválido recebido:', user);
+          return;
+        }
+
+        console.log('[TelegramLogin] ✅ Usuário autenticado com sucesso:', user);
+        setTelegramUser(user);
+      };
+
+      console.log('[TelegramLogin] Callback definido:', typeof window.onTelegramAuth);
     };
+
+    // Definir callback imediatamente
+    setupCallback();
 
     // Função para carregar o script do Telegram
     const loadTelegramScript = () => {
       if (!wrapper.current) {
-        console.log('[TelegramLogin] Wrapper não encontrado');
+        console.log('[TelegramLogin] ❌ Wrapper não encontrado');
         return;
       }
+
+      console.log('[TelegramLogin] Iniciando carregamento do script');
 
       // Verificar se o script já existe
       const existingScript = document.querySelector('script[src*="telegram-widget.js"]');
@@ -57,14 +69,25 @@ export default function TelegramLogin({ setTelegramUser }) {
       script.setAttribute('data-onauth', 'onTelegramAuth');
       script.setAttribute('data-request-access', 'write');
 
-      // Adicionar event listeners para debug
       script.onload = () => {
-        console.log('[TelegramLogin] Script do Telegram carregado com sucesso');
+        console.log('[TelegramLogin] ✅ Script do Telegram carregado com sucesso');
         setScriptLoaded(true);
+        
+        // Redefinir callback após carregamento do script
+        setupCallback();
+        
+        // Verificar se o widget foi renderizado
+        setTimeout(() => {
+          const widget = wrapper.current?.querySelector('iframe');
+          console.log('[TelegramLogin] Widget renderizado:', !!widget);
+          if (widget) {
+            console.log('[TelegramLogin] Widget iframe src:', widget.src);
+          }
+        }, 1000);
       };
 
       script.onerror = (error) => {
-        console.error('[TelegramLogin] Erro ao carregar script do Telegram:', error);
+        console.error('[TelegramLogin] ❌ Erro ao carregar script do Telegram:', error);
         setScriptLoaded(false);
       };
 
@@ -77,6 +100,7 @@ export default function TelegramLogin({ setTelegramUser }) {
     }, 100);
 
     return () => {
+      console.log('[TelegramLogin] Componente desmontando...');
       mountedRef.current = false;
       clearTimeout(timer);
       
@@ -95,9 +119,10 @@ export default function TelegramLogin({ setTelegramUser }) {
   return (
     <div className="flex flex-col items-center gap-4">
       <div ref={wrapper} className="flex justify-center"></div>
+      
       {!scriptLoaded && (
         <div className="text-sm text-gray-400">
-          Carregando...
+          Carregando botão do Telegram...
         </div>
       )}
     </div>
