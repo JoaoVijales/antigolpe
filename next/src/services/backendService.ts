@@ -107,7 +107,7 @@ class BackendService {
             method: 'POST',
             body:JSON.stringify({userTelegram: telegramUser})
         })
-        console.log('[updateTelegramChatId] Resposta recebida:', json);
+        console.log('[updateTelegramChatId] Resposta recebida:', response);
         return response as ProfileResponse
     }
 
