@@ -3,16 +3,19 @@ import { useEffect, useRef } from 'react';
 
 export default function TelegramLogin({ setTelegramUser }) {
   const wrapper = useRef<HTMLDivElement>(null);
+  const mountedRef = useRef(true); // 👈 flag de montagem
 
   useEffect(() => {
+    mountedRef.current = true;
+
     if (!wrapper.current) return;
 
     window.onTelegramAuth = (user) => {
+      if (!mountedRef.current) return; // não atualiza se desmontado
       console.log('[TelegramLogin] Usuário autenticado:', user);
       setTelegramUser(user);
     };
 
-    // Espera o DOM montar para garantir que o ref existe
     requestAnimationFrame(() => {
       if (!wrapper.current) return;
 
@@ -24,13 +27,12 @@ export default function TelegramLogin({ setTelegramUser }) {
       script.setAttribute('data-onauth', 'onTelegramAuth');
       script.setAttribute('data-request-access', 'write');
 
-      wrapper.current.innerHTML = ''; // limpa qualquer script antigo
+      wrapper.current.innerHTML = '';
       wrapper.current.appendChild(script);
-
-      console.log('[TelegramLogin] Script injetado com sucesso');
     });
 
     return () => {
+      mountedRef.current = false;
       delete window.onTelegramAuth;
       if (wrapper.current) {
         wrapper.current.innerHTML = '';
