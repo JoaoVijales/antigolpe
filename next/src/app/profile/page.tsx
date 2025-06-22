@@ -57,9 +57,6 @@ export default function ProfilePage() {
         }
     }, [user, loading, router]);
 
-    if (loading) {
-        return <div>Carregando...</div>;
-    }
 
 
     const MotionAside = motion<CustomMotionProps>(`aside`);
