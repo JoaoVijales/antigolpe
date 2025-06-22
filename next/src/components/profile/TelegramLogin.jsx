@@ -17,8 +17,10 @@ export default function TelegramLogin({ setTelegramUser }) {
     script.setAttribute('data-telegram-login', 'ECiladaBot');
     script.setAttribute('data-size', 'large');
     script.setAttribute('data-onauth', 'onTelegramAuth');
+    script.setAttribute('data-request-access', 'write');
 
     wrapper.current.appendChild(script);
+    
 
     return () => {
       // Remove o callback global e limpa o wrapper ao desmontar
