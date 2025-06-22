@@ -302,11 +302,13 @@ def user_logout(request):
     else:
         return JsonResponse({'error': 'Método não permitido.'}, status=405)
 
-                    
+@csrf_exempt
 def user_update_telegram(request):
     if request.method == 'POST':
+        logger.info("user_update_telegram: Metodo POST")
         session_cookie = request.COOKIES.get("session")
         if not session_cookie:
+            logger.info("user_update_telegram error: Não autenticado")
             return JsonResponse({"error": "Não autenticado"}, status=401)
         try:
             decoded = FirebaseService.verify_session_cookie(session_cookie)
