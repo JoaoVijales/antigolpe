@@ -7,6 +7,7 @@ export default function TelegramLogin({ setTelegramUser }) {
   useEffect(() => {
     // Define o callback global ANTES de adicionar o script
     window.onTelegramAuth = (user) => {
+      console.log('[TelegramLogin] Usuário autenticado:', user);
       setTelegramUser(user);
     };
 
