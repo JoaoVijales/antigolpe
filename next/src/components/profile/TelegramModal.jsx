@@ -56,7 +56,7 @@ export default function TelegramModal({ isOpen, setIsOpen, handleFeatureClick })
                 </div>
                 <DialogFooter>
                     <DialogClose asChild>
-                        <Button type="button" variant="secondary" className="bg-neutral-700 hover:bg-neutral-600 text-gray-200">
+                        <Button asChild  type="button" variant="secondary" className="bg-neutral-700 hover:bg-neutral-600 text-gray-200">
                             Cancelar
                         </Button>
                     </DialogClose>

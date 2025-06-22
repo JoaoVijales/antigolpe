@@ -2,7 +2,7 @@
 import { useEffect, useRef } from 'react';
 
 export default function TelegramLogin({ setTelegramUser }) {
-  const wrapper = useRef<HTMLDivElement>(null);
+  const wrapper = useRef(null);
   const mountedRef = useRef(true); // 👈 flag de montagem
 
   useEffect(() => {
