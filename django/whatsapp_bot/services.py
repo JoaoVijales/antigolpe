@@ -135,14 +135,7 @@ class UserProfileService():
         except Exception as e:
             raise Exception(f"Erro ao salvar no banco de dados o usuário: {e}")
 
-    def update_user_plan(self, stripe_subscription_id):
-        if self.uid:
-            user = self.get_user_profile_by_uid()
-        elif self.telegram_chat_id:
-            user = self.get_user_profile_by_telegram_chat_id()
-        else:
-            raise ValueError('Usuário não encontrado')
-        
+    def update_user_plan(self, stripe_subscription_id, user):   
         try:
             user.plan = self.plan
             user.stripe_subscription_id = stripe_subscription_id
@@ -241,6 +234,11 @@ class UserProfileService():
             return email_decrypted
         else:
             return None
+        
+    @staticmethod
+    def get_user_by_email_hash(email_hash):
+        user = UserProfile.objects.get(email_hash=email_hash)
+        return user
         
     def get_user_telegram_chat_id(self):
         user = self.get_user_profile_by_uid()

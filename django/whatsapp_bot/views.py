@@ -413,6 +413,7 @@ def create_checkout_session(request):
                     stripe.api_key = STRIPE_SECRET_KEY
                     logger.info("create_checkout_session: Criando Session Checkout")
                     session = stripe.checkout.Session.create(
+                        metadata={'email_hash': user_exists.email_hash},
                         mode='subscription',
                         line_items=[{'price': plan_exists.price_id, 'quantity': 1}],
                         client_reference_id=uid,
@@ -477,22 +478,30 @@ def stripe_webhook(request):
 
     # --- NOVA ASSINATURA CRIADA ---
     elif event['type'] == 'customer.subscription.created':
+        logger.info("STRIPE EVENTO  customer.subscription.created")
         subscription = event['data']['object']
         stripe_customer_id = subscription['customer']
+        email_hash = subscription['metadata'].get('email_hash')
         price_id = subscription['items']['data'][0]['price']['id']
         subscription_id = subscription['id']
 
         #cirar get plan
         plan = PlanService.get_plan_by_price_id(price_id)
+        logger.info("STRIPE EVENTO  subscription.created:   PLAN:   ", plan)
         userProfileService = UserProfileService(plan=plan, stripe_customer_id=stripe_customer_id)
         user = userProfileService.get_user_by_stripe_id()
-
+        logger.info("STRIPE EVENTO  subscription.created:   USER:   ", user)
+        if not user:
+            user = UserProfileService.get_user_by_email_hash(email_hash=email_hash)
+            logger.info("STRIPE EVENTO  subscription.created:   USER:   ", user)
         if user:
             #verificar update plan
-            userProfileService.update_user_plan(subscription_id)
+            userProfileService.update_user_plan(subscription_id, user)
+            logger.info("STRIPE EVENTO  subscription.created:   PLANO ATUALIZADO")
             return JsonResponse({'message': 'Assinatura criada com sucesso'})
         else:
             stripe.Subscription.delete(subscription['id'])
+            logger.info("STRIPE EVENTO  subscription.created:   CANCELANDO ASSINATURA")
             return JsonResponse({'error': 'Usuário não encontrado. Assinatura cancelada.'}, status=400)
 
     # --- UPGRADE / DOWNGRADE ---
@@ -507,7 +516,7 @@ def stripe_webhook(request):
         user = userProfileService.get_user_by_stripe_id()
 
         if user:
-            userProfileService.update_user_plan(subscription_id)
+            userProfileService.update_user_plan(subscription_id, user)
             return JsonResponse({'message': 'Assinatura atualizada'})
         else:
             return JsonResponse({'error': 'Usuário não encontrado.'}, status=200)
@@ -523,7 +532,7 @@ def stripe_webhook(request):
         user = userProfileService.get_user_by_stripe_id()
 
         if user:
-            userProfileService.update_user_plan(subscription_id)
+            userProfileService.update_user_plan(subscription_id, user)
             return JsonResponse({'message': 'Plano revertido para gratuito'})
         else:
             return JsonResponse({'error': 'Usuário não encontrado.'}, status=200)
@@ -540,7 +549,7 @@ def stripe_webhook(request):
         user = userProfileService.get_user_by_stripe_id()
 
         if user:
-            userProfileService.update_user_plan(subscription_id)
+            userProfileService.update_user_plan(subscription_id, user)
             return JsonResponse({'message': 'Plano renovado com sucesso'})
         else:
             return JsonResponse({'error': 'Usuário não encontrado.'}, status=200)
@@ -556,7 +565,7 @@ def stripe_webhook(request):
         user = userProfileService.get_user_by_stripe_id()
 
         if user:
-            userProfileService.update_user_plan(subscription_id)
+            userProfileService.update_user_plan(subscription_id, user)
             return JsonResponse({'message': 'Plano rebaixado por falha de pagamento'})
         else:
             return JsonResponse({'error': 'Usuário não encontrado.'}, status=200)
