@@ -18,7 +18,7 @@ function App() {
     const [authModalInitialTab, setAuthModalInitialTab] = useState('login');
     const [selectedPlan, setSelectedPlan] = useState(null);
     // Authcontext
-    const { user } = useAuthContext();
+    const { user, logout } = useAuthContext();
 
     const openAuthModal = (tab = 'login') => {
         setAuthModalInitialTab(tab);
@@ -31,7 +31,7 @@ function App() {
             <Header
                 openAuthModal={openAuthModal}
                 currentUser={user}
-                handleSignOut={handleFeatureClick}
+                handleSignOut={logout}
                 handleFeatureClick={handleFeatureClick}
             />
             <main>

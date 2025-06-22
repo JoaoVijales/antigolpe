@@ -54,11 +54,14 @@ const Header = ({ openAuthModal, currentUser, handleSignOut, handleFeatureClick 
                                     {currentUser?.plan != "Free" ? (
                                         <>
                                             <DropdownMenuSeparator className="bg-border" />
-                                            <DropdownMenuItem onClick={() => route.push('./feedback')} className="cursor-pointer hover:bg-input">
-                                                Feedback
+                                            <DropdownMenuItem onClick={() => route.push('/dashboard')} className="cursor-pointer hover:bg-input">
+                                                Dashboard
                                             </DropdownMenuItem>
-                                            <DropdownMenuItem onClick={() => route.push('./perfil')} className="cursor-pointer hover:bg-input">
+                                            <DropdownMenuItem onClick={() => route.push('/perfil')} className="cursor-pointer hover:bg-input">
                                                 Configurações
+                                            </DropdownMenuItem>
+                                            <DropdownMenuItem onClick={() => route.push('/feedback')} className="cursor-pointer hover:bg-input">
+                                                Feedback
                                             </DropdownMenuItem>
                                         </>
                                     ) : (
