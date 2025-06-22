@@ -396,7 +396,7 @@ def create_checkout_session(request):
 
                 data = json.loads(request.body)
                 plan = data.get('plan')
-                plan_exists = PlanService.get_plan(name=plan)
+                plan_exists = PlanService.get_plan_by_name(name=plan)
                 if not plan_exists:
                     return JsonResponse({'error': 'Plano inválido'}, status=400)
                 userProfileService = UserProfileService(uid=uid, email=email)
