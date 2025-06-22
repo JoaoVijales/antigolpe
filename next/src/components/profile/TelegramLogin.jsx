@@ -2,30 +2,35 @@
 import { useEffect, useRef } from 'react';
 
 export default function TelegramLogin({ setTelegramUser }) {
-  const wrapper = useRef(null);
+  const wrapper = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    // Define o callback global ANTES de adicionar o script
+    if (!wrapper.current) return;
+
     window.onTelegramAuth = (user) => {
       console.log('[TelegramLogin] Usuário autenticado:', user);
       setTelegramUser(user);
     };
 
-    const script = document.createElement('script');
-    script.src = 'https://telegram.org/js/telegram-widget.js?22';
-    script.async = true;
-    script.setAttribute('data-telegram-login', 'ECiladaBot');
-    script.setAttribute('data-size', 'large');
-    script.setAttribute('data-onauth', 'onTelegramAuth');
-    script.setAttribute('data-request-access', 'write');
+    // Espera o DOM montar para garantir que o ref existe
+    requestAnimationFrame(() => {
+      if (!wrapper.current) return;
 
-    wrapper.current.appendChild(script);
-    
-    console.log('[TelegramLogin] Script carregado:', script);
-    console.log('[TelegramLogin] Callback global:', window.onTelegramAuth);
+      const script = document.createElement('script');
+      script.src = 'https://telegram.org/js/telegram-widget.js?22';
+      script.async = true;
+      script.setAttribute('data-telegram-login', 'ECiladaBot');
+      script.setAttribute('data-size', 'large');
+      script.setAttribute('data-onauth', 'onTelegramAuth');
+      script.setAttribute('data-request-access', 'write');
+
+      wrapper.current.innerHTML = ''; // limpa qualquer script antigo
+      wrapper.current.appendChild(script);
+
+      console.log('[TelegramLogin] Script injetado com sucesso');
+    });
 
     return () => {
-      // Remove o callback global e limpa o wrapper ao desmontar
       delete window.onTelegramAuth;
       if (wrapper.current) {
         wrapper.current.innerHTML = '';
