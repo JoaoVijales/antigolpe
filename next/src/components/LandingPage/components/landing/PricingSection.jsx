@@ -12,9 +12,13 @@ const PricingSection = ({ cardVariants, staggerContainer, handleFeatureClick, se
   const { user } = useAuthContext();
 
   const setPlan = async (plan) => {
+    console.log("setPlan recebe: ", plan)
+    
     if (user) {
       if (user?.plan) {
         if (user?.plan == "Free") {
+          console.log("valor enviado para createCheckoutSession: ", plan.ref)
+          
           const response = await backendService.createCheckoutSession(plan.ref)
           route.push(response.url);
         } else {
