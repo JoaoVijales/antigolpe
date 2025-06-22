@@ -18,7 +18,7 @@ const PricingSection = ({ cardVariants, staggerContainer, handleFeatureClick, se
       if (user?.plan) {
         if (user?.plan == "Free") {
           console.log("valor enviado para createCheckoutSession: ", plan.ref)
-          
+
           const response = await backendService.createCheckoutSession(plan.ref)
           route.push(response.url);
         } else {
@@ -144,7 +144,7 @@ const PricingSection = ({ cardVariants, staggerContainer, handleFeatureClick, se
                     ? 'bg-secondary hover:bg-yellow-500 text-background'
                     : 'bg-primary hover:bg-blue-500 text-primary-foreground'
                   }`}
-                onClick={(plan) => setPlan(plan)}
+                onClick={() => setPlan(plan)}
               >
                 {plan.buttonText}
               </Button>
