@@ -1,6 +1,6 @@
 "use client"
 import { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, usePathname } from 'next/navigation';
 import { handleFeatureClick } from '../utils/handleFeatureClick';
 import { useAuthContext } from '@/context/AuthContext';
 import React from 'react';
@@ -20,6 +20,7 @@ interface CustomMotionProps extends MotionProps {
 
 export default function ProfilePage() {
     const router = useRouter();
+    const pathname = usePathname();
     const { user, loading, updateUserName } = useAuthContext();
     const [userName, setUserName] = useState('');
     const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
@@ -87,7 +88,7 @@ export default function ProfilePage() {
                             <Button
                                 key={index}
                                 variant="ghost"
-                                className={`w-full justify-start text-gray-300 hover:bg-neutral-800 hover:text-white transition-colors duration-200 ${window.location.pathname.includes('/profile') && item.label === "Configurações" ? "bg-primary/20 text-primary" : ""}`}
+                                className={`w-full justify-start text-gray-300 hover:bg-neutral-800 hover:text-white transition-colors duration-200 ${pathname.includes('/profile') && item.label === "Configurações" ? "bg-primary/20 text-primary" : ""}`}
                                 onClick={item.action}
                             >
                                 {item.icon}
