@@ -353,6 +353,7 @@ def user_update_telegram(request):
 @csrf_exempt
 def user_update_user_name(request):
     if request.method == 'POST':
+        
         session_cookie = request.COOKIES.get("session")
         if not session_cookie:
             return JsonResponse({"error": "Não autenticado"}, status=401)
@@ -386,18 +387,22 @@ def user_update_user_name(request):
 @csrf_exempt
 def create_checkout_session(request):
     if request.method == 'POST':
+            logger.info("create_checkout_session: Metodo POST")
             session_cookie = request.COOKIES.get("session")
             if not session_cookie:
+                logger.error("create_checkout_session error: Usuario Não autenticado")
                 return JsonResponse({"error": "Não autenticado"}, status=401)
             try:
                 decoded = FirebaseService.verify_session_cookie(session_cookie)
                 uid = decoded['uid']
                 email = decoded['email']
+                logger.info("create_checkout_session: Estraido as informaçoes do cookie")
 
                 data = json.loads(request.body)
                 plan = data.get('plan')
                 plan_exists = PlanService.get_plan_by_name(name=plan)
                 if not plan_exists:
+                    logger.error("create_checkout_session error: Plano inválido")
                     return JsonResponse({'error': 'Plano inválido'}, status=400)
                 userProfileService = UserProfileService(uid=uid, email=email)
                 user_exists = userProfileService.get_user_profile_by_uid()
@@ -406,6 +411,7 @@ def create_checkout_session(request):
                 logger.info(f'fast_login - user_exists: {user_exists is not None}')
                 if user_exists:
                     stripe.api_key = STRIPE_SECRET_KEY
+                    logger.info("create_checkout_session: Criando Session Checkout")
                     session = stripe.checkout.Session.create(
                         mode='subscription',
                         line_items=[{'price': plan.price_id, 'quantity': 1}],
@@ -414,6 +420,7 @@ def create_checkout_session(request):
                         success_url='https://eciladabot.com.br/sucess',
                         cancel_url='https://eciladabot.com.br/error'
                     )
+                    logger.info("create_checkout_session: Sucess")
                     return JsonResponse({'url': session.url})
                 else:
                     logger.error(f'create_checkout_session - Usuario não encontrado:')
