@@ -402,7 +402,7 @@ def create_checkout_session(request):
                 plan = data.get('plan')
                 plan_exists = PlanService.get_plan_by_name(name=plan)
                 if not plan_exists:
-                    logger.error("create_checkout_session error: Plano inválido")
+                    logger.error(f"create_checkout_session error: Plano inválido {plan}")
                     return JsonResponse({'error': 'Plano inválido'}, status=400)
                 userProfileService = UserProfileService(uid=uid, email=email)
                 user_exists = userProfileService.get_user_profile_by_uid()
