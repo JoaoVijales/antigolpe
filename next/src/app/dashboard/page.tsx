@@ -11,7 +11,6 @@ import { useAuthContext } from '@/context/AuthContext';
 import { useRouter } from 'next/navigation';
 import { handleFeatureClick } from '../utils/handleFeatureClick';
 import { Toaster } from '@/components/ui/toaster';
-import DeviceSection from '@/components/profile/DeviceSection';
 import PageLoader from '../PageLoader/PageLoader';
 import type { HTMLAttributes } from "react";
 
@@ -76,7 +75,6 @@ const DashboardPage = () => {
 
     return (
         <div className="flex h-screen bg-background text-foreground">
-            <DeviceSection handleFeatureClick={handleFeatureClick} />
             <Toaster />
             <MotionAside
                 initial={{ x: -250 }}
