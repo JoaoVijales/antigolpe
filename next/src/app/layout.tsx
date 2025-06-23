@@ -44,7 +44,7 @@ export const viewport = {
     themeColor: "#ffffff"
 };
 
-const GA_MEASUREMENT_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID!;
+const GA_MEASUREMENT_ID = "G-Y9TDNFDRJQ"
 
 function GoogleAnalytics({ path }: { path: string }) {
     useEffect(() => {
