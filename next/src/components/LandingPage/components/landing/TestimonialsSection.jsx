@@ -12,18 +12,18 @@ const TestimonialsSection = ({ cardVariants, staggerContainer }) => {
       content: "O É Cilada, Bot já me salvou de várias! Antes de clicar em qualquer link 'bom demais pra ser verdade', eu mando pra ele. Indispensável!"
     },
     {
-      name: "Ricardo F.",
+      name: "Fernanda M.",
       role: "Usuária Atenta",
       url: "/images/user3.png",
       avatar: "Satisfied customer Ricardo F. on his laptop",
       content: "Uso sempre pra checar a reputação de lojas desconhecidas. A integração com o Reclame Aqui é genial. Muito mais segurança nas compras!"
     },
     {
-      name: "Fernanda M.",
+      name: "Ricardo F.",
       url: "/images/user1.png",
       role: "Influencer",
       avatar: "Concerned mother Fernanda M. looking at a tablet",
-      content: "Ensinei meus filhos a usarem o É Cilada, Bot. Agora fico mais tranquila sabendo que eles têm uma ferramenta pra evitar golpes."
+      content: "Ensinei meus filhos a usarem o É Cilada, Bot. Agora fico mais tranquilo sabendo que eles têm uma ferramenta pra evitar golpes."
     }
   ];
 
