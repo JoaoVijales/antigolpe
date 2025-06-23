@@ -2,6 +2,7 @@ from datetime import timedelta
 import json
 from django.http import HttpResponse, JsonResponse
 from django.views.decorators.csrf import csrf_exempt
+from django.views.decorators.csrf import ensure_csrf_cookie
 from .utils import is_valid_telegram_data
 from scam_detector.services.message_processor import MessageProcessor
 from .models import UserProfile
@@ -263,28 +264,12 @@ def fast_login(request):
         logger.error(f'fast_login - Método não permitido: {request.method}')
         return JsonResponse({"error": f"Método não permitido: {request.method}"}, status=405)
 
-
+@ensure_csrf_cookie
 def send_csrf_token(request):
     if request.method == 'GET':
         logger.info('send_csrf_token')
-        try:
-            token = csrf.get_token(request)
-            response = JsonResponse({'message': 'Token CSRF enviado com sucesso.'}, status=200)
-            response.set_cookie(
-                "csrftoken",  # ou "csrf_token" se preferir, mas alinhe com o front-end
-                token,
-                max_age=3600,
-                httponly=False,  # use True somente se não precisar acessar via JS
-                secure=True,     # cuidado com ambientes de desenvolvimento
-                samesite="Strict"
-            )
-            return response
-        except Exception as e:
-            logger.error(f'Erro na view send_csrf_token: {e}')
-            return JsonResponse({'error': str(e)}, status=500)
-    else:
-        return JsonResponse({'error': 'Método não permitido.'}, status=405)
-
+        return JsonResponse({'message': 'Token CSRF enviado com sucesso.'}, status=200)
+    return JsonResponse({'error': 'Método não permitido.'}, status=405)
 
 
 def user_logout(request):

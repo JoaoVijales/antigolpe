@@ -7,7 +7,10 @@ python manage.py makemigrations
 echo "Running migrate..."
 python manage.py migrate --noinput
 
+
 echo "Running collectstatic..."
+chown -R 1000:1000 ./staticfiles
+chmod -R u+rwX ./staticfiles
 python manage.py collectstatic --noinput
 
 echo "Starting application..."
