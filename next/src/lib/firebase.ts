@@ -12,12 +12,13 @@ interface FirebaseConfig {
     appId: string;
 }
 const firebaseConfig = {
-  apiKey: "AIzaSyBEhF2-Hnf8eC2NVHdTWnZISY0I8G3yfnc",
-  authDomain: "eciladabotdev.firebaseapp.com",
-  projectId: "eciladabotdev",
-  storageBucket: "eciladabotdev.firebasestorage.app",
-  messagingSenderId: "847687089971",
-  appId: "1:847687089971:web:9183c91edd3e783d510846"
+  apiKey: "AIzaSyDDz4lotI3D5bzGjmjfb8cotVEW_tOViDQ",
+  authDomain: "eciladabot.firebaseapp.com",
+  projectId: "eciladabot",
+  storageBucket: "eciladabot.firebasestorage.app",
+  messagingSenderId: "938918562282",
+  appId: "1:938918562282:web:731b035d38b1dfa7f2ca93",
+  measurementId: "G-Y9TDNFDRJQ"
 };
 if (!firebaseConfig.apiKey || !firebaseConfig.projectId) {
   throw new Error("Firebase config is incomplete. Check your .env.local file.");
