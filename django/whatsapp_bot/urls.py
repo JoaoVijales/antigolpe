@@ -37,6 +37,8 @@ urlpatterns = [
     path('telegram/webhook/', views.telegram_webhook, name='telegram_webhook'),
     
     path('stripe/webhook/', views.stripe_webhook, name='stripe_webhook'),
+
+    path('health/', views.health_check, name='health_check'),
     
     #path('twilio/webhook/', views.twilio_webhook, name='twilio_webhook'),
     #path('twilio/phone/update', views.user_update_phone_number, name='user_update_phone'),

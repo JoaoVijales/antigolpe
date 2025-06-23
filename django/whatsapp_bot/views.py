@@ -15,6 +15,10 @@ from django.middleware import csrf
 logger = logging.getLogger('myapp')
 
 
+def health_check(request):
+    return JsonResponse({'status': 'ok'})
+
+
 def user_register(request):
     if request.method == 'POST':
         try:
