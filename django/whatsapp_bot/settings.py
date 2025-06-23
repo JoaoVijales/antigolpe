@@ -13,6 +13,8 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 from pathlib import Path
 import os
 from dotenv import load_dotenv
+import sentry_sdk
+from sentry_sdk.integrations.django import DjangoIntegration
 
 load_dotenv()
 
@@ -255,3 +257,11 @@ SECURE_REFERRER_POLICY = 'strict-origin-when-cross-origin'
 SESSION_COOKIE_AGE = 3600  # 1 hora
 SESSION_EXPIRE_AT_BROWSER_CLOSE = True
 SESSION_COOKIE_HTTPONLY = True
+
+
+sentry_sdk.init(
+    dsn="https://8e038858ca8d24b5b0d447ded730b226@o4509545895428096.ingest.us.sentry.io/4509545900408832",
+    integrations=[DjangoIntegration()],
+
+    send_default_pii=True,
+)

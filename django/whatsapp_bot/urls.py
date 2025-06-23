@@ -19,6 +19,9 @@ from django.urls import path
 
 from . import views
 
+#def trigger_error(request):
+#    division_by_zero = 1 / 0
+
 urlpatterns = [
     path('admin/', admin.site.urls),
 
@@ -39,6 +42,8 @@ urlpatterns = [
     path('stripe/webhook/', views.stripe_webhook, name='stripe_webhook'),
 
     path('health/', views.health_check, name='health_check'),
+
+    #path('sentry-debug/', trigger_error),
     
     #path('twilio/webhook/', views.twilio_webhook, name='twilio_webhook'),
     #path('twilio/phone/update', views.user_update_phone_number, name='user_update_phone'),
