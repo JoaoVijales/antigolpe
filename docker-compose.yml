@@ -1,23 +1,19 @@
+version: '3.8'
+
 services:
 
   django:
     build: ./django
     container_name: django-api
-    ports:
-      - "8000:8000"
-    command: gunicorn whatsapp_bot.wsgi:application --bind 0.0.0.0:8000
     restart: always
     volumes:
-       - ./staticfiles:/data/staticfiles
+      - ./staticfiles:/data/staticfiles
     networks:
       - nginx-net
 
   nextjs:
     build: ./next
     container_name: nextjs-app
-    ports:
-      - "3000:3000"
-    command: npm run start
     restart: always
     networks:
       - nginx-net
@@ -26,13 +22,10 @@ services:
     image: nginx:latest
     container_name: nginx-static
     restart: always
-    ports:
-      - "8080:80"
     volumes:
       - ./staticfiles:/usr/share/nginx/html/static
     networks:
       - nginx-net
-
 
   npm:
     image: 'jc21/nginx-proxy-manager:latest'
@@ -41,22 +34,13 @@ services:
     ports:
       - '80:80'
       - '443:443'
-      - '81:81'    # painel web do NPM
+      - '81:81'  # painel do NPM (recomendo restringir com firewall)
     volumes:
       - ./data/npm/data:/data
       - ./data/npm/letsencrypt:/etc/letsencrypt
-      - static_volume:/app/staticfiles
     networks:
       - nginx-net
 
 networks:
   nginx-net:
     external: true
-
-volumes:
-  static_volume:
-    driver: local
-    driver_opts:
-      type: none
-      device: ./staticfiles
-      o: bind
