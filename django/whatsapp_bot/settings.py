@@ -267,3 +267,6 @@ sentry_sdk.init(
 
     send_default_pii=True,
 )
+
+CSRF_COOKIE_DOMAIN = ".eciladabot.com.br"
+SESSION_COOKIE_DOMAIN = ".eciladabot.com.br"
