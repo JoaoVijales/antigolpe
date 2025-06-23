@@ -2,9 +2,10 @@ import type { Metadata } from "next";
 import { Roboto } from "next/font/google";
 import "@/styles/globals.css";
 import Script from "next/script";
-import React from 'react';
+import React, {useEffect} from 'react';
 import { AuthProvider } from "@/context/AuthContext";
 import { usePathname } from 'next/navigation'; 
+import {GoogleAnalytics, GA_MEASUREMENT_ID} from "@/lib/ganalytics"
 
 const roboto = Roboto({
     weight: ['400', '500', '700'],
@@ -44,18 +45,6 @@ export const viewport = {
     themeColor: "#ffffff"
 };
 
-const GA_MEASUREMENT_ID = "G-Y9TDNFDRJQ"
-
-function GoogleAnalytics({ path }: { path: string }) {
-    useEffect(() => {
-        if (!window.gtag) return;
-        window.gtag('config', GA_MEASUREMENT_ID, {
-            page_path: path,
-        });
-    }, [path]);
-
-    return null;
-}
 
 export default function RootLayout({
     children,

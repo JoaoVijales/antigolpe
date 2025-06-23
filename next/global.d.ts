@@ -12,6 +12,7 @@ declare module 'framer-motion' {
 declare global {
   interface Window {
     onTelegramAuth?: (user: TelegramUser) => void;
+    fbq?: (...args: any[]) => void;
   }
 }
 

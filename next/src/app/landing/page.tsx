@@ -12,6 +12,9 @@ import { AuthProvider, useAuthContext } from '@/context/AuthContext';
 import { handleFeatureClick } from '../utils/handleFeatureClick';
 import { fadeInUp, cardVariants, staggerContainer } from '../animations';
 import { Toaster } from '@/components/ui/toaster';
+import Script from 'next/script';
+import { useEffect } from 'react';
+import {FB_PIXEL_ID, fbq} from "@/lib/fpixel";
 
 function App() {
     const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
@@ -25,32 +28,59 @@ function App() {
         setIsAuthModalOpen(true);
     };
 
+    useEffect(() => {
+        if (typeof window !== 'undefined' && window.fbq) {
+            fbq.pageview(); 
+        }
+      }, []);
+
     return (
-        <div className="min-h-screen dark-bg-cilada text-foreground">
-            <Toaster />
-            <Header
-                openAuthModal={openAuthModal}
-                currentUser={user}
-                handleSignOut={logout}
-                handleFeatureClick={handleFeatureClick}
-            />
-            <main>
-                <HeroSection fadeInUp={fadeInUp} staggerContainer={staggerContainer}  />
-                <FeaturesSection cardVariants={cardVariants} staggerContainer={staggerContainer} handleFeatureClick={handleFeatureClick} />
-                <AuthProvider>
-                    <PricingSection setSelectedPlan={setSelectedPlan} cardVariants={cardVariants} staggerContainer={staggerContainer} handleFeatureClick={handleFeatureClick} openAuthModal={openAuthModal} />
-                </AuthProvider>
-                <TestimonialsSection cardVariants={cardVariants} staggerContainer={staggerContainer} />
-                <CtaSection fadeInUp={fadeInUp} />
-            </main>
-            <Footer handleFeatureClick={handleFeatureClick} />
-            <AuthModal
-                isOpen={isAuthModalOpen}
-                onOpenChange={setIsAuthModalOpen}
-                initialTab={authModalInitialTab}
-                selectedPlan={selectedPlan}
-            />
-        </div>
+        <>
+         {/* Injetar o script do Facebook Pixel */}
+      <Script
+        id="fb-pixel"
+        strategy="afterInteractive"
+        dangerouslySetInnerHTML={{
+          __html: `
+            !function(f,b,e,v,n,t,s)
+            {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+            n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+            if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+            n.queue=[];t=b.createElement(e);t.async=!0;
+            t.src=v;s=b.getElementsByTagName(e)[0];
+            s.parentNode.insertBefore(t,s)}(window, document,'script',
+            'https://connect.facebook.net/en_US/fbevents.js');
+            fbq('init', '${FB_PIXEL_ID}');
+          `,
+        }}
+      />
+            <div className="min-h-screen dark-bg-cilada text-foreground">
+                <Toaster />
+                <Header
+                    openAuthModal={openAuthModal}
+                    currentUser={user}
+                    handleSignOut={logout}
+                    handleFeatureClick={handleFeatureClick}
+                />
+                <main>
+                    <HeroSection fadeInUp={fadeInUp} staggerContainer={staggerContainer} />
+                    <FeaturesSection cardVariants={cardVariants} staggerContainer={staggerContainer} handleFeatureClick={handleFeatureClick} />
+                    <AuthProvider>
+                        <PricingSection setSelectedPlan={setSelectedPlan} cardVariants={cardVariants} staggerContainer={staggerContainer} handleFeatureClick={handleFeatureClick} openAuthModal={openAuthModal} />
+                    </AuthProvider>
+                    <TestimonialsSection cardVariants={cardVariants} staggerContainer={staggerContainer} />
+                    <CtaSection fadeInUp={fadeInUp} />
+                </main>
+                <Footer handleFeatureClick={handleFeatureClick} />
+                <AuthModal
+                    isOpen={isAuthModalOpen}
+                    onOpenChange={setIsAuthModalOpen}
+                    initialTab={authModalInitialTab}
+                    selectedPlan={selectedPlan}
+                />
+            </div>
+        </>
+
     );
 }
 
