@@ -1,4 +1,6 @@
 #!/bin/sh
+set -e  # faz o script parar se algum comando falhar
+
 echo "Running makemigrations..."
 python manage.py makemigrations
 

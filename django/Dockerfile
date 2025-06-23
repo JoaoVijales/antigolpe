@@ -16,10 +16,19 @@ RUN pip install --no-cache-dir --upgrade pip && \
 
 COPY . .
 
-# Criação de usuário não-root
+# Criar diretório para logs e garantir permissão para appuser
+RUN mkdir -p /var/log/django && chown -R appuser:appuser /var/log/django
+
+# Criar usuário não-root e ajustar permissões
 RUN useradd -m appuser && chown -R appuser /app
 USER appuser
 
+# Copiar script de inicialização e garantir permissão
+COPY --chown=appuser:appuser script.sh /app/script.sh
+RUN chmod +x /app/script.sh
+
 EXPOSE 8000
 
-CMD ["gunicorn", "whatsapp_bot.wsgi:application", "--bind", "0.0.0.0:8000"]
+ENTRYPOINT ["/app/script.sh"]
+
+CMD ["gunicorn", "whatsapp_bot.wsgi:application", "--bind", "0.0.0.0:8000", "--workers", "3", "--log-level", "info"]
