@@ -17,15 +17,6 @@ services:
     networks:
       - nginx-net
 
-  nginx-static:
-    image: nginx:latest
-    container_name: nginx-static
-    restart: always
-    volumes:
-      - ./staticfiles:/usr/share/nginx/html/static
-    networks:
-      - nginx-net
-
   npm:
     image: 'jc21/nginx-proxy-manager:latest'
     container_name: nginx-proxy-manager
