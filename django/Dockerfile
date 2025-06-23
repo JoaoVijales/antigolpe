@@ -22,6 +22,9 @@ RUN useradd -m appuser
 # Criação do diretório de logs com permissão para appuser
 RUN mkdir -p /var/log/django && chown -R appuser:appuser /var/log/django
 
+# Criação do diretório de arquivos estáticos com permissão para appuser
+RUN mkdir -p /data/staticfiles && chown -R appuser:appuser /data/staticfiles
+
 # Ajustar permissões da aplicação para o appuser
 RUN chown -R appuser /app
 

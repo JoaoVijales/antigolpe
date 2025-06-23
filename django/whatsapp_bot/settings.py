@@ -22,7 +22,7 @@ load_dotenv()
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 
-STATIC_URL = '/static/'
+STATIC_URL = '/data/staticfiles'
 STATIC_ROOT = os.path.join(BASE_DIR.parent, 'staticfiles')
 
 # SECURITY WARNING: don't run with debug turned on in production!
