@@ -16,14 +16,18 @@ RUN pip install --no-cache-dir --upgrade pip && \
 
 COPY . .
 
-# Criar diretório para logs e garantir permissão para appuser
+# Criação de usuário não-root
+RUN useradd -m appuser
+
+# Criação do diretório de logs com permissão para appuser
 RUN mkdir -p /var/log/django && chown -R appuser:appuser /var/log/django
 
-# Criar usuário não-root e ajustar permissões
-RUN useradd -m appuser && chown -R appuser /app
+# Ajustar permissões da aplicação para o appuser
+RUN chown -R appuser /app
+
 USER appuser
 
-# Copiar script de inicialização e garantir permissão
+# Copiar e preparar script.sh
 COPY --chown=appuser:appuser script.sh /app/script.sh
 RUN chmod +x /app/script.sh
 
