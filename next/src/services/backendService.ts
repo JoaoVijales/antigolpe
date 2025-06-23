@@ -45,14 +45,16 @@ export interface TelegramUser {
 class BackendService {
     private backendUrl: string; constructor() {
         this.backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL || 'https://app.eciladabot.com.br';
-        this.getCsrfToken();
+        
     }
     async getCsrfToken(): Promise<void> {
+        
         await ApiService.apiFetch(`${this.backendUrl}/auth/csrf/`, {
             method: 'GET',
         });
     }
     async login(idToken: string): Promise<AuthResponse> {
+        await this.getCsrfToken();
         const response = await ApiService.apiFetch(`${this.backendUrl}/auth/login/`, {
             method: 'POST',
             body: JSON.stringify({ firebaseToken: idToken }),
@@ -61,6 +63,7 @@ class BackendService {
     }
 
     async loginWithGoogle(idToken: string): Promise<AuthResponse> {
+        await this.getCsrfToken();
         const response = await ApiService.apiFetch(`${this.backendUrl}/auth/login/google/`, {
             method: 'POST',
             body: JSON.stringify({ firebaseToken: idToken }),
@@ -70,6 +73,7 @@ class BackendService {
     }
 
     async fastLogin(): Promise<AuthResponse> {
+        await this.getCsrfToken();
         const response = await ApiService.apiFetch(`${this.backendUrl}/auth/login/fast/`, {
             method: 'POST',
         }) as AuthResponse;
@@ -78,6 +82,7 @@ class BackendService {
     }
 
     async register(idToken: string): Promise<AuthResponse> {
+        await this.getCsrfToken();
         const response = await ApiService.apiFetch(`${this.backendUrl}/auth/register/`, {
             method: 'POST',
             body: JSON.stringify({ firebaseToken: idToken }),
@@ -86,6 +91,7 @@ class BackendService {
     }
 
     async logout(): Promise<AuthResponse> {
+        await this.getCsrfToken();
         const response = await ApiService.apiFetch(`${this.backendUrl}/auth/logout/`, {
             method: 'POST',
         });
@@ -93,6 +99,7 @@ class BackendService {
     }
 
     async updateUserName(userName:string): Promise<ProfileResponse> {
+        await this.getCsrfToken();
         const response = await ApiService.apiFetch(`${this.backendUrl}/user/name/update/`, {
             method: 'POST',
             body:JSON.stringify({displayName: userName})
@@ -102,6 +109,7 @@ class BackendService {
     }
 
     async updateTelegramChatId(telegramUser: TelegramUser): Promise<ProfileResponse> {
+        await this.getCsrfToken();
         //console.log('[updateTelegramChatId] Enviando para backend:', telegramUser);
         const response = await ApiService.apiFetch(`${this.backendUrl}/telegram/update/`, {
             method: 'POST',
@@ -112,6 +120,7 @@ class BackendService {
     }
 
     async updatePhone(phoneNumber: string): Promise<ProfileResponse> {
+        await this.getCsrfToken();
         const response = await ApiService.apiFetch(`${this.backendUrl}/auth/phone`, {
             method: 'POST',
             body: JSON.stringify({ phoneNumber }),
@@ -120,6 +129,7 @@ class BackendService {
     }
 
     async verifyPhone(code: string): Promise<ProfileResponse> {
+        await this.getCsrfToken();
         const response = await ApiService.apiFetch(`${this.backendUrl}/auth/verify-phone`, {
             method: 'POST',
             body: JSON.stringify({ code }),
@@ -128,6 +138,7 @@ class BackendService {
     }
 
     async updateProfile(data: { displayName: string; phoneNumber: string }): Promise<ProfileResponse> {
+        await this.getCsrfToken();
         const response = await ApiService.apiFetch(`${this.backendUrl}/auth/profile`, {
             method: 'PUT',
             body: JSON.stringify(data),
@@ -136,6 +147,7 @@ class BackendService {
     }
 
     async createCheckoutSession(plan:string): Promise<createCheckoutResponse> {
+        await this.getCsrfToken();
         const response = await ApiService.apiFetch(`${this.backendUrl}/checkout/`, {
             method: 'POST',
             body: JSON.stringify({plan: plan}),
