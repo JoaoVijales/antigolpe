@@ -1,5 +1,5 @@
 
-import React from 'react';
+import React, { lazy } from 'react';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/LandingPage/components/ui/button';
 import { ArrowRight, MessageCircle as MessageCircleQuestion } from 'lucide-react';
@@ -9,6 +9,17 @@ const CtaSection = ({ fadeInUp }) => {
     const route = useRouter();
     const botUrl = 'https://t.me/ECiladaBot';
     const suportUrl = 'https://wa.me/5548988699159'
+
+
+    const handleClick = (label, route) => {
+      window.gtag('event', 'click_botao', {
+        event_category: 'Interacao',
+        event_label: label,
+      });
+      route.push(route)
+  };
+
+
   return (
     <section className="py-20">
       <div className="container mx-auto px-6">
@@ -29,7 +40,10 @@ const CtaSection = ({ fadeInUp }) => {
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Button
               size="lg"
-              onClick={()=> route.push(botUrl)}
+              onClick={()=> handleClick(
+                route=botUrl,
+                label="Botao CtaSection => Telegram"
+              )}
               className="bg-secondary hover:bg-yellow-500 text-background text-lg px-8 py-4"
             >
               Adicionar ao Telegram
@@ -38,7 +52,10 @@ const CtaSection = ({ fadeInUp }) => {
             <Button
               variant="outline"
               size="lg"
-              onClick={()=> route.push(suportUrl)}
+              onClick={()=> handleClick(
+                route=suportUrl,
+                label="Botao CtaSection => Suporte"
+              )}
               className="text-lg px-8 py-4 glass-effect-cilada border-primary text-primary hover:bg-primary/10"
             >
               Ainda com dúvidas?

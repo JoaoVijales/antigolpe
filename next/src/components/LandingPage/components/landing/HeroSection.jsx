@@ -6,9 +6,19 @@ import { ArrowRight, ShieldCheck } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
 const HeroSection = ({ fadeInUp, staggerContainer }) => {
+    
     const route = useRouter();
     const botUrl = 'https://t.me/ECiladaBot';
-    const videoUrl = 'https://t.me/ECiladaBot'
+    const videoUrl = 'https://t.me/ECiladaBot';
+
+    const handleClick = (label, route) => {
+        window.gtag('event', 'click_botao', {
+          event_category: 'Interacao',
+          event_label: label,
+        });
+        route.push(route)
+    };
+    
     return (
         <section className="pt-36 pb-24 hero-pattern-cilada">
             <div className="container mx-auto px-6">
@@ -47,7 +57,10 @@ const HeroSection = ({ fadeInUp, staggerContainer }) => {
                     >
                         <Button
                             size="lg"
-                            onClick={()=> route.push(botUrl)}
+                            onClick={()=> handleClick(
+                                route=botUrl,
+                                label="Botao hero => Telegram"
+                            )}
                             className="bg-secondary hover:bg-yellow-500 text-background text-lg px-8 py-4 pulse-glow-cilada"
                         >
                             Adicionar ao Telegram
@@ -56,7 +69,9 @@ const HeroSection = ({ fadeInUp, staggerContainer }) => {
                         <Button
                             variant="outline"
                             size="lg"
-                            onClick={()=> route.push(videoUrl)}
+                            onClick={()=> handleClick(
+                                label="Botao hero => Ver em Ação",
+                                route=videoUrl)}
                             className="text-lg px-8 py-4 glass-effect-cilada border-primary text-primary hover:bg-primary/10"
                         >
                             Ver em Ação
