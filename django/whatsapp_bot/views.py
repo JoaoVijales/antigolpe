@@ -14,7 +14,7 @@ from django.middleware import csrf
 
 logger = logging.getLogger('myapp')
 
-@csrf_exempt
+
 def user_register(request):
     if request.method == 'POST':
         try:
@@ -78,7 +78,7 @@ def user_register(request):
             logger.error(f'Erro na view user_register: {e}')
             return JsonResponse({'error': str(e)}, status=500)
         
-@csrf_exempt
+
 def user_login_google(request):
     if request.method == 'POST':
         try:
@@ -144,7 +144,7 @@ def user_login_google(request):
     else:
         return JsonResponse({'error': 'Método não permitido.'}, status=405)
 
-@csrf_exempt
+
 def user_login(request):
     if request.method == 'POST':
         logger.info(f'user_login')
@@ -210,7 +210,7 @@ def user_login(request):
     else:
         return JsonResponse({'error': 'Método não permitido.'}, status=405)
 
-@csrf_exempt
+
 def fast_login(request):
     logger.info(f'fast_login - method: {request.method}')
     if request.method == 'POST':
@@ -259,7 +259,7 @@ def fast_login(request):
         logger.error(f'fast_login - Método não permitido: {request.method}')
         return JsonResponse({"error": f"Método não permitido: {request.method}"}, status=405)
 
-@csrf_exempt
+
 def send_csrf_token(request):
     if request.method == 'GET':
         logger.info('send_csrf_token')
@@ -282,7 +282,7 @@ def send_csrf_token(request):
         return JsonResponse({'error': 'Método não permitido.'}, status=405)
 
 
-@csrf_exempt
+
 def user_logout(request):
     if request.method == 'POST':
         logger.info(f'user_logout')
@@ -302,7 +302,7 @@ def user_logout(request):
     else:
         return JsonResponse({'error': 'Método não permitido.'}, status=405)
 
-@csrf_exempt
+
 def user_update_telegram(request):
     if request.method == 'POST':
         logger.info("user_update_telegram: Metodo POST")
@@ -350,7 +350,7 @@ def user_update_telegram(request):
         return JsonResponse({'error': 'Método não permitido.'}, status=405)
 
 
-@csrf_exempt
+
 def user_update_user_name(request):
     if request.method == 'POST':
         
@@ -384,7 +384,7 @@ def user_update_user_name(request):
         return JsonResponse({'error': 'Método não permitido.'}, status=405)
 
 
-@csrf_exempt
+
 def create_checkout_session(request):
     if request.method == 'POST':
             logger.info("create_checkout_session: Metodo POST")
