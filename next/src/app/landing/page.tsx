@@ -60,7 +60,6 @@ function App() {
                     openAuthModal={openAuthModal}
                     currentUser={user}
                     handleSignOut={logout}
-                    handleFeatureClick={handleFeatureClick}
                 />
                 <main>
                     <HeroSection fadeInUp={fadeInUp} staggerContainer={staggerContainer} />
