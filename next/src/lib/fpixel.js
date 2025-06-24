@@ -1,4 +1,4 @@
-export const FB_PIXEL_ID = '762827079644277';
+export const FB_PIXEL_ID = '702708296081900';
 
 export const fbq = {
   // Dispara o evento de page view
