@@ -1,4 +1,4 @@
-
+"use client"
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import Header from '@/components/LandingPage/components/landing/Header';
