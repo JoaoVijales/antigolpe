@@ -4,7 +4,7 @@ import "@/styles/globals.css";
 import Script from "next/script";
 import React from 'react';
 import { AuthProvider } from "@/context/AuthContext";
-import {GA_MEASUREMENT_ID, GoogleAnalyticsWrapper} from "@/lib/ganalytics"
+import {GoogleAnalyticsWrapper} from "@/lib/ganalytics"
 
 
 const roboto = Roboto({
@@ -53,26 +53,6 @@ export default function RootLayout({
 }>) {
     return (
         <html lang="pt-BR">
-            <head>
-                <Script
-                    src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`}
-                    strategy="afterInteractive"
-                />
-                <Script
-                    id="gtag-init"
-                    strategy="afterInteractive"
-                    dangerouslySetInnerHTML={{
-                        __html: `
-                            window.dataLayer = window.dataLayer || [];
-                            function gtag(){dataLayer.push(arguments);}
-                            gtag('js', new Date());
-                            gtag('config', '${GA_MEASUREMENT_ID}', {
-                                page_path: window.location.pathname,
-                            });
-                        `,
-                    }}
-                />
-            </head>
             <body className={roboto.variable}>
                 <Script src="https://www.gstatic.com/firebasejs/9.1.0/firebase-app-compat.js" strategy="beforeInteractive" />
                 <Script src="https://www.gstatic.com/firebasejs/9.1.0/firebase-auth-compat.js" strategy="beforeInteractive" />
