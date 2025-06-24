@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 import { Roboto } from "next/font/google";
 import "@/styles/globals.css";
 import Script from "next/script";
-import React, {useEffect} from 'react';
+import React from 'react';
 import { AuthProvider } from "@/context/AuthContext";
-import { usePathname } from 'next/navigation'; 
-import {GoogleAnalytics, GA_MEASUREMENT_ID} from "@/lib/ganalytics"
+import {GA_MEASUREMENT_ID, GoogleAnalyticsWrapper} from "@/lib/ganalytics"
+
 
 const roboto = Roboto({
     weight: ['400', '500', '700'],
@@ -51,7 +51,6 @@ export default function RootLayout({
 }: Readonly<{
     children: React.ReactNode;
 }>) {
-    const pathname = usePathname();
     return (
         <html lang="pt-BR">
             <head>
@@ -78,7 +77,7 @@ export default function RootLayout({
                 <Script src="https://www.gstatic.com/firebasejs/9.1.0/firebase-app-compat.js" strategy="beforeInteractive" />
                 <Script src="https://www.gstatic.com/firebasejs/9.1.0/firebase-auth-compat.js" strategy="beforeInteractive" />
                 
-                <GoogleAnalytics path={pathname} />
+                <GoogleAnalyticsWrapper />
                 <main>
                     <AuthProvider>
                         {children}

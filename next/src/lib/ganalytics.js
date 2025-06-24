@@ -1,7 +1,9 @@
+"use client";
 export const GA_MEASUREMENT_ID = "G-Y9TDNFDRJQ"
 import { useEffect } from "react";
+import { usePathname } from "next/navigation";
 
-export function GoogleAnalytics({ path }) {
+function GoogleAnalytics({ path }) {
     useEffect(() => {
         if (!window.gtag) return;
         window.gtag('config', GA_MEASUREMENT_ID, {
@@ -10,4 +12,12 @@ export function GoogleAnalytics({ path }) {
     }, [path]);
 
     return null;
+}
+
+
+
+export function GoogleAnalyticsWrapper() {
+  const pathname = usePathname();
+
+  return <GoogleAnalytics path={pathname} />;
 }
