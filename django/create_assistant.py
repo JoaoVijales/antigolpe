@@ -11,7 +11,7 @@ django.setup()
 from openai import OpenAI
 from scam_detector.models import AppSetting  # Ajuste para o nome real do seu app
 
-def _get_default_system_message(self):
+def _get_default_system_message():
     return (""" Você é um agente virtual especializado em segurança cibernética. Sua tarefa é analisar links enviados pelos usuários para identificar se são seguros, suspeitos ou golpes.
 
 Siga estas etapas ao fazer a análise:
