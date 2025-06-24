@@ -13,7 +13,7 @@ import {
     DropdownMenuTrigger,
 } from "@/components/LandingPage/components/ui/dropdown-menu"
 
-const Header = ({ openAuthModal, currentUser, handleSignOut, handleFeatureClick }) => {
+const Header = ({ openAuthModal, currentUser, handleSignOut }) => {
     const route = useRouter();
     const botUrl = 'https://t.me/ECiladaBot';
     return (
@@ -111,7 +111,8 @@ const Header = ({ openAuthModal, currentUser, handleSignOut, handleFeatureClick 
                                     <DropdownMenuItem onClick={() => window.location.hash = "#pricing"} className="cursor-pointer hover:bg-input">Planos</DropdownMenuItem>
                                     <DropdownMenuItem onClick={() => window.location.hash = "#testimonials"} className="cursor-pointer hover:bg-input">Opiniões</DropdownMenuItem>
                                     <DropdownMenuSeparator className="bg-border" />
-                                    <DropdownMenuItem onClick={handleFeatureClick} className="cursor-pointer hover:bg-input">Perfil</DropdownMenuItem>
+                                    <DropdownMenuItem onClick={() => route.push("/dashboard")} className="cursor-pointer hover:bg-input">Dashboard</DropdownMenuItem>
+                                    <DropdownMenuItem onClick={() => route.push("/profile")} className="cursor-pointer hover:bg-input">Configurações</DropdownMenuItem>
                                     <DropdownMenuItem onClick={handleSignOut} className="text-destructive focus:text-destructive focus:bg-destructive/10 cursor-pointer">
                                         <LogOut className="mr-2 h-4 w-4" />
                                         Sair
