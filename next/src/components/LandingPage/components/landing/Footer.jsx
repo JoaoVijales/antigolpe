@@ -40,8 +40,8 @@ const Footer = ({ handleFeatureClick }) => {
                     <div>
                         <span className="font-semibold text-primary mb-3 block">Legal</span>
                         <ul className="space-y-2">
-                            <li><button onClick={handleFeatureClick} className="text-gray-400 hover:text-secondary transition-colors text-sm flex items-center"><FileText className="w-4 h-4 mr-2" />Termos de Uso</button></li>
-                            <li><button onClick={handleFeatureClick} className="text-gray-400 hover:text-secondary transition-colors text-sm flex items-center"><Lock className="w-4 h-4 mr-2" />Política de Privacidade</button></li>
+                            <li><button onClick={() => route.push("/terms-of-service")} className="text-gray-400 hover:text-secondary transition-colors text-sm flex items-center"><FileText className="w-4 h-4 mr-2" />Termos de Uso</button></li>
+                            <li><button onClick={() => route.push("/privacy-policy")} className="text-gray-400 hover:text-secondary transition-colors text-sm flex items-center"><Lock className="w-4 h-4 mr-2" />Política de Privacidade</button></li>
                         </ul>
                     </div>
 
