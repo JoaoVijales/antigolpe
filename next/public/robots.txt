@@ -1,0 +1,12 @@
+User-agent: *
+Allow: /
+
+Disallow: /admin/
+Disallow: /login/
+Disallow: /painel/
+Disallow: /api/
+Disallow: /feedback/
+Disallow: /profile/
+Disallow: /dashboard/
+
+Sitemap: https://eciladabot.com.br/sitemap.xml
