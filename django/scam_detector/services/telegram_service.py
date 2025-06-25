@@ -4,10 +4,11 @@ import logging
 import re
 logger = logging.getLogger('myapp')
 
-def escape_markdown_v2(text):
-    # caracteres especiais em MarkdownV2 que precisam de escape
-    escape_chars = r'_*[]()~`>#+-=|{}.!'
-    return re.sub(f'([{re.escape(escape_chars)}])', r'\\\1', text)
+def escape_html(self, text):
+        """
+        Escapa caracteres especiais para uso seguro em HTML no Telegram.
+        """
+        return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace('"', "&quot;")
 
 class TelegramService:
     def __init__(self):
@@ -20,7 +21,7 @@ class TelegramService:
         logger.info(f"TelegramService message: { text}")
         
         try:
-            escaped_text = escape_markdown_v2(text)
+            escaped_text = escape_html(text)
             requests.post(self.send_message_url, json={
                 'chat_id': chat_id,
                 'text': escaped_text,
