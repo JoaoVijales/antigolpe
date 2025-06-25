@@ -11,7 +11,8 @@ class TelegramService:
         try:
             requests.post(self.send_message_url, json={
                 'chat_id': chat_id,
-                'text': text
+                'text': text,
+                "parse_mode": "MarkdownV2"
             })
         except Exception as e:
             raise Exception(f'Erro ao enviar mensagem para o Telegram: {e}')
@@ -23,7 +24,8 @@ class TelegramService:
         try:
             requests.post(self.send_message_url, json={
                 'chat_id': chat_id,
-                'text': text
+                'text': text,
+                "parse_mode": "MarkdownV2"
             })
         except Exception as e:
             raise Exception(f'Erro ao enviar mensagem para o Telegram: {e}')
@@ -34,7 +36,8 @@ class TelegramService:
         try:
             requests.post(self.send_message_url, json={
                 'chat_id': chat_id,
-                'text': menssage
+                'text': menssage,
+                "parse_mode": "MarkdownV2"
             })
         except Exception as e:
             raise Exception(f'Erro ao enviar mensagem para o Telegram: {e}')
@@ -44,7 +47,8 @@ class TelegramService:
         try:
             requests.post(self.send_message_url, json={
                 'chat_id': chat_id,
-                'text': menssage
+                'text': menssage,
+                "parse_mode": "MarkdownV2"
             })
         except Exception as e:
             raise Exception(f"Erro ao enviar menssagem de explicação de como iniciar")
