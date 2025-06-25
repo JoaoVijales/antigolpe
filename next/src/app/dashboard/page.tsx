@@ -56,8 +56,8 @@ const DashboardPage = () => {
 
     useEffect(() => {
         if (!loading && !user) {
-            //openAuthModal();
-            //router.push('/')
+            openAuthModal();
+            router.push('/')
         } else if (user) {
             setUserName(user?.displayName || user.email?.split('@')[0] || 'Usuário');
             updatePlan()
