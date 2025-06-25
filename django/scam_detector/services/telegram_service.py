@@ -1,9 +1,13 @@
 import requests
 from django.conf import settings
 import logging
-
+import re
 logger = logging.getLogger('myapp')
 
+def escape_markdown_v2(text):
+    # caracteres especiais em MarkdownV2 que precisam de escape
+    escape_chars = r'_*[]()~`>#+-=|{}.!'
+    return re.sub(f'([{re.escape(escape_chars)}])', r'\\\1', text)
 
 class TelegramService:
     def __init__(self):
@@ -14,10 +18,12 @@ class TelegramService:
     def send_message(self, chat_id, text):
         logger.info("TelegramService: send_message")
         logger.info(f"TelegramService message: { text}")
+        
         try:
+            escaped_text = escape_markdown_v2(text)
             requests.post(self.send_message_url, json={
                 'chat_id': chat_id,
-                'text': text,
+                'text': escaped_text,
                 "parse_mode": "MarkdownV2"
             })
         except Exception as e:
