@@ -92,6 +92,17 @@ class TelegramService:
         except Exception as e:
             raise Exception(f'Erro ao enviar mensagem para o Telegram: {e}')
         
+    def send_init_process(self, chat_id):
+        menssage = 'Estou investingando o link.\n\n aguarde um momento isso não deve demorar.'
+        try:
+            requests.post(self.send_message_url, json={
+                'chat_id': chat_id,
+                'text': menssage,
+            })
+        except Exception as e:
+            raise Exception(f'Erro ao enviar mensagem para o Telegram: {e}')
+        
+        
     def send_login(self, chat_id):
         menssage = 'Por favor para começar a usar envie: /start'
         try:

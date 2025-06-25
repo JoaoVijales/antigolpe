@@ -585,6 +585,7 @@ def telegram_webhook(request):
         if user_exists:
             authed = userProfileService.verify_user_searchs_limit()
             if authed:
+                telegram_service.send_init_process(chat_id=chat_id)
                 processor.process_inbound_message(
                     message_body=text,
                     user_profile=user_exists,
