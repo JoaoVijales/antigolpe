@@ -4,11 +4,49 @@ import logging
 import re
 logger = logging.getLogger('myapp')
 
-def escape_html(text):
-        """
-        Escapa caracteres especiais para uso seguro em HTML no Telegram.
-        """
-        return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace('"', "&quot;")
+def sanitize_html(text):
+    """
+    Escapa HTML perigoso, mas preserva as tags suportadas pelo Telegram:
+    <b>, <i>, <u>, <s>, <code>, <pre>, <a href="...">
+    """
+    # Temporariamente substitui as tags válidas por placeholders
+    whitelist_tags = ['b', 'strong', 'i', 'em', 'u', 'ins', 's', 'strike', 'del', 'code', 'pre', 'a']
+    placeholders = {}
+    
+    for tag in whitelist_tags:
+        # Abrindo tag
+        text = re.sub(
+            fr'<{tag}(\s+[^>]*)?>',
+            lambda m: _store_placeholder(placeholders, m.group(0)),
+            text,
+            flags=re.IGNORECASE
+        )
+        # Fechando tag
+        text = re.sub(
+            fr'</{tag}>',
+            lambda m: _store_placeholder(placeholders, m.group(0)),
+            text,
+            flags=re.IGNORECASE
+        )
+
+    # Escapa todo o restante
+    escaped = (
+        text.replace("&", "&amp;")
+            .replace("<", "&lt;")
+            .replace(">", "&gt;")
+            .replace('"', "&quot;")
+    )
+
+    # Restaura os placeholders das tags válidas
+    for placeholder, original in placeholders.items():
+        escaped = escaped.replace(placeholder, original)
+
+    return escaped
+
+def _store_placeholder(placeholders, original):
+    key = f"__PLACEHOLDER_{len(placeholders)}__"
+    placeholders[key] = original
+    return key
 
 class TelegramService:
     def __init__(self):
@@ -21,7 +59,7 @@ class TelegramService:
         logger.info(f"TelegramService message: { text}")
         
         try:
-            escaped_text = escape_html(text)
+            escaped_text = sanitize_html(text)
             requests.post(self.send_message_url, json={
                 'chat_id': chat_id,
                 'text': escaped_text,
