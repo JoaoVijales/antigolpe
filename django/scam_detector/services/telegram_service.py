@@ -4,7 +4,7 @@ import logging
 import re
 logger = logging.getLogger('myapp')
 
-def escape_html(self, text):
+def escape_html(text):
         """
         Escapa caracteres especiais para uso seguro em HTML no Telegram.
         """
