@@ -1,6 +1,9 @@
 import requests
 from django.conf import settings
 
+logger = logging.getLogger('myapp')
+import logging
+
 class TelegramService:
     def __init__(self):
         self.access_token = settings.TELEGRAM_ACCESS_TOKEN
@@ -8,6 +11,8 @@ class TelegramService:
         self.send_message_url = f'{self.api_url}/sendMessage'
 
     def send_message(self, chat_id, text):
+        logger.info("TelegramService: send_message")
+        logger.info(f"TelegramService message: { text}")
         try:
             requests.post(self.send_message_url, json={
                 'chat_id': chat_id,
@@ -15,6 +20,7 @@ class TelegramService:
                 "parse_mode": "MarkdownV2"
             })
         except Exception as e:
+            logger.info(f"TelegramService Error: {e}")
             raise Exception(f'Erro ao enviar mensagem para o Telegram: {e}')
 
     def send_message_limit(self, chat_id):
