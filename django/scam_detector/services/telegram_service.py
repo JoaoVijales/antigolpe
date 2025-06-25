@@ -1,8 +1,9 @@
 import requests
 from django.conf import settings
+import logging
 
 logger = logging.getLogger('myapp')
-import logging
+
 
 class TelegramService:
     def __init__(self):
