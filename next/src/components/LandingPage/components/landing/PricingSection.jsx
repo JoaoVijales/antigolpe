@@ -42,7 +42,7 @@ const PricingSection = ({ cardVariants, staggerContainer, handleFeatureClick, se
   const plans = [
     {
       name: "Gratuito",
-      price: "R$ 17,90",
+      price: "R$ 0,00",
       period: "/mês",
       description: "Para uma demosntração",
       features: [
