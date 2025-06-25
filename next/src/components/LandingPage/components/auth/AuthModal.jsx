@@ -49,7 +49,11 @@ const AuthModal = ({ isOpen, onOpenChange, initialTab = "login", selectedPlan })
             if (activeTab == 'register') {
                 await register(token);
                 if (selectedPlan) {
-                    await checkoutRedirect(selectedPlan)
+                    if (selectedPlan != "Free") {
+                        await checkoutRedirect(selectedPlan)
+                    } else {
+                        route.push("https://t.me/ECiladaBot")
+                    }
                 } else {
                     route.push('/')
                 }
@@ -59,7 +63,11 @@ const AuthModal = ({ isOpen, onOpenChange, initialTab = "login", selectedPlan })
                 if (user) {
                     if (user?.plan == "Free") {
                         if (selectedPlan) {
-                            await checkoutRedirect(selectedPlan)
+                            if (selectedPlan != "Free") {
+                                await checkoutRedirect(selectedPlan)
+                            } else {
+                                route.push("https://t.me/ECiladaBot")
+                            }
                         } else { 
                             route.push('/') 
                         }

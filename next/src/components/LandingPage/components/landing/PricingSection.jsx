@@ -18,25 +18,43 @@ const PricingSection = ({ cardVariants, staggerContainer, handleFeatureClick, se
       event_label: `botao price => ${plan.ref}`,
     });
     
-    if (user) {
-      if (user?.plan) {
-        if (user?.plan == "Free") {
-          //console.log("valor enviado para createCheckoutSession: ", plan.ref)
-          const response = await backendService.createCheckoutSession(plan.ref)
-          
-          route.push(response.url);
-        } else {
-          route.push('/profile')
+    if (plan.ref != "Free") {
+      if (user) {
+        if (user?.plan) {
+          if (user?.plan == "Free") {
+            //console.log("valor enviado para createCheckoutSession: ", plan.ref
+            const response = await backendService.createCheckoutSession(plan.ref)
+            
+            route.push(response.url);
+          } else {
+            route.push('/profile')
+          }
         }
+      } else {
+        setSelectedPlan(plan);
+        openAuthModal();
       }
     } else {
-      setSelectedPlan(plan);
-      openAuthModal();
+      route.push("https://t.me/ECiladaBot")
     }
-    
   };
 
   const plans = [
+    {
+      name: "Gratuito",
+      price: "R$ 17,90",
+      period: "/mês",
+      description: "Para uma demosntração",
+      features: [
+        "Verificação de links: 1/mês",
+        "Um Dispositivo por conta",
+        "Consulta avançada Reclame Aqui",
+        "Checagem em sites oficiais",
+      ],
+      popular: false,
+      buttonText: "Começar Grátis",
+      ref: "Free"
+    },
     {
       name: "Basico",
       price: "R$ 17,90",
@@ -48,8 +66,8 @@ const PricingSection = ({ cardVariants, staggerContainer, handleFeatureClick, se
         "Consulta avançada Reclame Aqui",
         "Checagem em sites oficiais",
       ],
-      popular: false,
-      buttonText: "Começar Grátis",
+      popular: true,
+      buttonText: "Assinar Agora",
       ref: "Basic"
     },
     {
@@ -63,25 +81,25 @@ const PricingSection = ({ cardVariants, staggerContainer, handleFeatureClick, se
         "Consulta avançada Reclame Aqui",
         "Suporte prioritário"
       ],
-      popular: true,
-      buttonText: "Assinar Protetor",
+      popular: false,
+      buttonText: "Assinar Agora",
       ref: "Pro"
     },
-    {
-      name: "Ilimit",
-      price: "R$ 897,90",
-      period: "/mês",
-      description: "Proteção ilimitada",
-      features: [
-        "Todos os recursos do Pro",
-        "Acesso a Gratuito a novas funcionalidas",
-        "Pesquisa ilimitadas",
-        "Suporte dedicado"
-      ],
-      popular: false,
-      buttonText: "Assinar Guardião",
-      ref: "Ilimit"
-    }
+    // {
+    //   name: "Ilimit",
+    //   price: "R$ 897,90",
+    //   period: "/mês",
+    //   description: "Proteção ilimitada",
+    //   features: [
+    //     "Todos os recursos do Pro",
+    //     "Acesso a Gratuito a novas funcionalidas",
+    //     "Pesquisa ilimitadas",
+    //     "Suporte dedicado"
+    //   ],
+    //   popular: false,
+    //   buttonText: "Assinar Guardião",
+    //   ref: "Ilimit"
+    // }
   ];
 
   return (
