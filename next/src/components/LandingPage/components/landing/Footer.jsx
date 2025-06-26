@@ -2,6 +2,7 @@
 import React from 'react';
 import { ShieldAlert, Mail, Info, Lock, FileText, Users, Award } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+import { usePixelObserver } from '@/lib/fpixel';
 
 const Footer = ({ handleFeatureClick }) => {
     const currentYear = new Date().getFullYear();
@@ -11,6 +12,10 @@ const Footer = ({ handleFeatureClick }) => {
     function linkInPage(id) {
         document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
     }
+
+    usePixelObserver(ref, 'view_footer', {
+        origin: 'footer',
+    });
 
     return (
         <footer className="py-12 border-t border-primary/20">

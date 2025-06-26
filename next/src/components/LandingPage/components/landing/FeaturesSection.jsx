@@ -1,6 +1,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { Link2, SearchCheck, ShieldQuestion, FileCheck2, RotateCcw, MessageSquare as MessageSquareWarning } from 'lucide-react';
+import { usePixelObserver } from '@/lib/fpixel';
 
 const FeaturesSection = ({ cardVariants, staggerContainer, handleFeatureClick }) => {
   const features = [
@@ -35,6 +36,10 @@ const FeaturesSection = ({ cardVariants, staggerContainer, handleFeatureClick })
       description: "Receba alertas imediatos sobre links e ofertas de alto risco antes que você clique."
     }
   ];
+
+  usePixelObserver(ref, 'view_features', {
+    origem: 'landing_page',
+  });
 
   return (
     <section id="features" className="py-20 overflow-hidden">

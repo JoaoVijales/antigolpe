@@ -1,6 +1,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { Star } from 'lucide-react';
+import { usePixelObserver } from '@/lib/fpixel';
 
 const TestimonialsSection = ({ cardVariants, staggerContainer }) => {
   const testimonials = [
@@ -27,6 +28,9 @@ const TestimonialsSection = ({ cardVariants, staggerContainer }) => {
     }
   ];
 
+  usePixelObserver(ref, 'view_testimonials', {
+    origin: 'landing_page',
+  });
   return (
     <section id="testimonials" className="py-20 overflow-hidden">
       <div className="container mx-auto px-6">

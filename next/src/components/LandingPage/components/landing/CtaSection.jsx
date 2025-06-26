@@ -1,9 +1,10 @@
 
-import React, { lazy } from 'react';
+import React, { lazy, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/LandingPage/components/ui/button';
 import { ArrowRight, MessageCircle as MessageCircleQuestion } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+import { usePixelObserver } from '@/lib/fpixel';
 
 const CtaSection = ({ fadeInUp }) => {
     const route = useRouter();
@@ -24,6 +25,17 @@ const CtaSection = ({ fadeInUp }) => {
       route.push(url)
   };
 
+  useEffect(() => {
+      window.gtag('event', 'view_cta', {
+          event_category: 'Interacao',
+          event_label: 'view_cta',
+      });
+      
+  }, [])
+
+  usePixelObserver(ref, 'view_cta', {
+      origin: 'cta_section',
+  });
 
   return (
     <section className="py-20">
