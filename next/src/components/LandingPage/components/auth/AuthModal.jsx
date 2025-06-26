@@ -14,7 +14,7 @@ import {
     sendPasswordResetEmail,
     signOut as firebaseSignOut
 } from "firebase/auth";
-import { Chrome } from 'lucide-react';
+import { Chrome, G } from 'lucide-react';
 import { useAuthContext } from '@/context/AuthContext';
 import { useRouter } from 'next/navigation';
 import { backendService } from '@/services/backendService';
@@ -29,7 +29,7 @@ const AuthModal = ({ isOpen, onOpenChange, initialTab = "login", selectedPlan })
     const [mensageError, setMensageError] = useState('');
     const { register, login, loginWithGoogle } = useAuthContext();
     const route = useRouter();
-    const {user, loading} = useAuthContext()
+    const { user, loading } = useAuthContext()
 
     async function checkoutRedirect(plan) {
         const response = await backendService.createCheckoutSession(plan.ref)
@@ -68,8 +68,8 @@ const AuthModal = ({ isOpen, onOpenChange, initialTab = "login", selectedPlan })
                             } else {
                                 route.push("https://t.me/ECiladaBot")
                             }
-                        } else { 
-                            route.push('/') 
+                        } else {
+                            route.push('/')
                         }
                     } else {
                         route.push("/dashboard");
@@ -77,7 +77,7 @@ const AuthModal = ({ isOpen, onOpenChange, initialTab = "login", selectedPlan })
                 } else {
                     route.push('/')
                 }
-                
+
             }
             toast({
                 title: activeTab === 'register' ? "Cadastro realizado!" : "Login efetuado!",
@@ -143,13 +143,13 @@ const AuthModal = ({ isOpen, onOpenChange, initialTab = "login", selectedPlan })
                         await checkoutRedirect(selectedPlan)
                     }
                 }
-                else if (user?.plan != "Free"){
+                else if (user?.plan != "Free") {
                     route.push("/dashboard");
                 }
             } else {
                 route.push('/')
             }
-            
+
         } catch (error) {
             setMensageError(error.message);
             toast({
@@ -228,7 +228,11 @@ const AuthModal = ({ isOpen, onOpenChange, initialTab = "login", selectedPlan })
                                 </div>
                             </div>
                             <Button variant="outline" className="w-full border-border hover:bg-accent" onClick={handleGoogleSignIn} disabled={loading}>
-                                <Chrome className="mr-2 h-5 w-5 text-[#DB4437]" /> Google
+                                <img
+                                    src="https://upload.wikimedia.org/wikipedia/commons/5/53/Google_%22G%22_Logo.svg"
+                                    alt="Google"
+                                    className="mr-2 h-5 w-5"
+                                /> Google
                             </Button>
                             <div className="relative my-6">
                                 <div className="absolute inset-0 flex items-center">
