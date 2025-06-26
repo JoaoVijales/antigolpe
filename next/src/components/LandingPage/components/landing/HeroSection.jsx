@@ -11,12 +11,12 @@ const HeroSection = ({ fadeInUp, staggerContainer }) => {
     const botUrl = 'https://t.me/ECiladaBot';
     const videoUrl = 'https://t.me/ECiladaBot';
 
-    const handleClick = (label, route) => {
+    const handleClick = (label, url) => {
         window.gtag('event', 'click_botao', {
           event_category: 'Interacao',
           event_label: label,
         });
-        route.push(route)
+        route.push(url)
     };
     
     return (
@@ -58,7 +58,7 @@ const HeroSection = ({ fadeInUp, staggerContainer }) => {
                         <Button
                             size="lg"
                             onClick={()=> handleClick(
-                                route=botUrl,
+                                url=botUrl,
                                 label="Botao hero => Telegram"
                             )}
                             className="bg-secondary hover:bg-yellow-500 text-background text-lg px-8 py-4 pulse-glow-cilada"
@@ -71,7 +71,7 @@ const HeroSection = ({ fadeInUp, staggerContainer }) => {
                             size="lg"
                             onClick={()=> handleClick(
                                 label="Botao hero => Ver em Ação",
-                                route=videoUrl)}
+                                url=videoUrl)}
                             className="text-lg px-8 py-4 glass-effect-cilada border-primary text-primary hover:bg-primary/10"
                         >
                             Ver em Ação

@@ -229,7 +229,7 @@ const AuthModal = ({ isOpen, onOpenChange, initialTab = "login", selectedPlan })
                             </div>
                             <Button variant="outline" className="w-full border-border hover:bg-accent" onClick={handleGoogleSignIn} disabled={loading}>
                                 <img
-                                    src="https://upload.wikimedia.org/wikipedia/commons/5/53/Google_%22G%22_Logo.svg"
+                                    src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg"
                                     alt="Google"
                                     className="mr-2 h-5 w-5"
                                 /> Google

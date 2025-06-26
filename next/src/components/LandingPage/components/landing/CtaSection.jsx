@@ -11,12 +11,12 @@ const CtaSection = ({ fadeInUp }) => {
     const suportUrl = 'https://wa.me/5548988699159'
 
 
-    const handleClick = (label, route) => {
+    const handleClick = (label, url) => {
       window.gtag('event', 'click_botao', {
         event_category: 'Interacao',
         event_label: label,
       });
-      route.push(route)
+      route.push(url)
   };
 
 
@@ -41,7 +41,7 @@ const CtaSection = ({ fadeInUp }) => {
             <Button
               size="lg"
               onClick={()=> handleClick(
-                route=botUrl,
+                url=botUrl,
                 label="Botao CtaSection => Telegram"
               )}
               className="bg-secondary hover:bg-yellow-500 text-background text-lg px-8 py-4"
@@ -53,7 +53,7 @@ const CtaSection = ({ fadeInUp }) => {
               variant="outline"
               size="lg"
               onClick={()=> handleClick(
-                route=suportUrl,
+                url=suportUrl,
                 label="Botao CtaSection => Suporte"
               )}
               className="text-lg px-8 py-4 glass-effect-cilada border-primary text-primary hover:bg-primary/10"
