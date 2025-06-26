@@ -16,6 +16,11 @@ const HeroSection = ({ fadeInUp, staggerContainer }) => {
           event_category: 'Interacao',
           event_label: label,
         });
+        if (typeof window !== 'undefined' && window.fbq) {
+            window.fbq('trackCustom', label, {
+                origin: 'hero_section',
+            });
+        }
         route.push(url)
     };
     
@@ -59,7 +64,7 @@ const HeroSection = ({ fadeInUp, staggerContainer }) => {
                             size="lg"
                             onClick={()=> handleClick(
                                 url=botUrl,
-                                label="Botao hero => Telegram"
+                                label="botao_hero_telegram"
                             )}
                             className="bg-secondary hover:bg-yellow-500 text-background text-lg px-8 py-4 pulse-glow-cilada"
                         >
@@ -70,7 +75,7 @@ const HeroSection = ({ fadeInUp, staggerContainer }) => {
                             variant="outline"
                             size="lg"
                             onClick={()=> handleClick(
-                                label="Botao hero => Ver em Ação",
+                                label="Botao_hero_Ver_em_acao",
                                 url=videoUrl)}
                             className="text-lg px-8 py-4 glass-effect-cilada border-primary text-primary hover:bg-primary/10"
                         >

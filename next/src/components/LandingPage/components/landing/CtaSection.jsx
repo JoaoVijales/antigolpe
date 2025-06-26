@@ -16,6 +16,11 @@ const CtaSection = ({ fadeInUp }) => {
         event_category: 'Interacao',
         event_label: label,
       });
+      if (typeof window !== 'undefined' && window.fbq) {
+          window.fbq('trackCustom', label, {
+              origin: 'cta_section',
+          });
+      }
       route.push(url)
   };
 
@@ -42,7 +47,7 @@ const CtaSection = ({ fadeInUp }) => {
               size="lg"
               onClick={()=> handleClick(
                 url=botUrl,
-                label="Botao CtaSection => Telegram"
+                label="botao_ctasection_telegram"
               )}
               className="bg-secondary hover:bg-yellow-500 text-background text-lg px-8 py-4"
             >
@@ -54,7 +59,7 @@ const CtaSection = ({ fadeInUp }) => {
               size="lg"
               onClick={()=> handleClick(
                 url=suportUrl,
-                label="Botao CtaSection => Suporte"
+                label="Botao_ctasection_suporte"
               )}
               className="text-lg px-8 py-4 glass-effect-cilada border-primary text-primary hover:bg-primary/10"
             >
