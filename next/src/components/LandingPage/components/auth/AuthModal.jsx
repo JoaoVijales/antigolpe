@@ -33,14 +33,16 @@ const AuthModal = ({ isOpen, onOpenChange, initialTab = "login", selectedPlan })
 
     async function checkoutRedirect(plan) {
         if (typeof window !== 'undefined' && window.fbq) {
-            window.fbq('trackCustom', `checkout_redirect`, {
+            window.fbq('track', 'Purchase', {
                 origem: `popup_${initialTab}`,
-                plan: plan.ref,
+                value: plan.value,
+                currency: 'BRL',
+                content_name: plan.ref,
             });
         }
         const response = await backendService.createCheckoutSession(plan.ref)
         route.push(response.url)
-        
+
     }
 
 

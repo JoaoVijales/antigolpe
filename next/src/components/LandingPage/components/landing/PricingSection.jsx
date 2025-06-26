@@ -53,7 +53,8 @@ const PricingSection = ({ cardVariants, staggerContainer, handleFeatureClick, se
       ],
       popular: false,
       buttonText: "Começar Grátis",
-      ref: "Free"
+      ref: "Free",
+      value: 0
     },
     {
       name: "Basico",
@@ -68,7 +69,8 @@ const PricingSection = ({ cardVariants, staggerContainer, handleFeatureClick, se
       ],
       popular: true,
       buttonText: "Assinar Agora",
-      ref: "Basic"
+      ref: "Basic",
+      value: 17.90
     },
     {
       name: "Pro",
@@ -83,7 +85,8 @@ const PricingSection = ({ cardVariants, staggerContainer, handleFeatureClick, se
       ],
       popular: false,
       buttonText: "Assinar Agora",
-      ref: "Pro"
+      ref: "Pro",
+      value: 97.90
     },
     // {
     //   name: "Ilimit",
