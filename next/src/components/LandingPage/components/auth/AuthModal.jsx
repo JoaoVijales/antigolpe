@@ -150,8 +150,8 @@ const AuthModal = ({ isOpen, onOpenChange, initialTab = "login", selectedPlan })
 
     const handleGoogleSignIn = async () => {
         if (typeof window !== 'undefined' && window.fbq) {
-            window.fbq('trackCustom', 'login_email_password', {
-                origin: 'login_email_password',
+            window.fbq('trackCustom', 'login_google', {
+                origin: 'login_google',
             });
         }
         setMensageError('');
