@@ -1,12 +1,15 @@
+# *
 User-agent: *
 Allow: /
-
-Disallow: /admin/
-Disallow: /login/
+Disallow: /admin
+Disallow: /login
 Disallow: /painel/
-Disallow: /api/
-Disallow: /feedback/
-Disallow: /profile/
-Disallow: /dashboard/
+Disallow: /dashboard
+Disallow: /profile
+Disallow: /feedback
 
+# Host
+Host: https://eciladabot.com.br
+
+# Sitemaps
 Sitemap: https://eciladabot.com.br/sitemap.xml

@@ -32,13 +32,25 @@ const AuthModal = ({ isOpen, onOpenChange, initialTab = "login", selectedPlan })
     const { user, loading } = useAuthContext()
 
     async function checkoutRedirect(plan) {
+        if (typeof window !== 'undefined' && window.fbq) {
+            window.fbq('trackCustom', `checkout_redirect`, {
+                origem: `popup_${initialTab}`,
+                plan: plan.ref,
+            });
+        }
         const response = await backendService.createCheckoutSession(plan.ref)
         route.push(response.url)
+        
     }
 
 
     useEffect(() => {
         setActiveTab(initialTab);
+        if (typeof window !== 'undefined' && window.fbq) {
+            window.fbq('trackCustom', `popup_${initialTab}_aberto`, {
+                origem: `popup_${initialTab}`,
+            });
+        }
     }, [initialTab, isOpen]);
 
     const handleAuthSuccess = async (firebaseUser) => {
@@ -102,6 +114,7 @@ const AuthModal = ({ isOpen, onOpenChange, initialTab = "login", selectedPlan })
         e.preventDefault();
         setMensageError('');
 
+
         if (type === 'register' && password !== confirmPassword) {
             setMensageError("As senhas não coincidem.");
             return;
@@ -110,8 +123,18 @@ const AuthModal = ({ isOpen, onOpenChange, initialTab = "login", selectedPlan })
         try {
             let userCredential;
             if (type === 'register') {
+                if (typeof window !== 'undefined' && window.fbq) {
+                    window.fbq('trackCustom', 'register_email_password', {
+                        origin: 'register_email_password',
+                    });
+                }
                 userCredential = await createUserWithEmailAndPassword(auth, email, password);
             } else {
+                if (typeof window !== 'undefined' && window.fbq) {
+                    window.fbq('trackCustom', 'login_email_password', {
+                        origin: 'login_email_password',
+                    });
+                }
                 userCredential = await signInWithEmailAndPassword(auth, email, password);
             }
             await handleAuthSuccess(userCredential.user);
@@ -126,6 +149,11 @@ const AuthModal = ({ isOpen, onOpenChange, initialTab = "login", selectedPlan })
     };
 
     const handleGoogleSignIn = async () => {
+        if (typeof window !== 'undefined' && window.fbq) {
+            window.fbq('trackCustom', 'login_email_password', {
+                origin: 'login_email_password',
+            });
+        }
         setMensageError('');
         try {
             const result = await signInWithPopup(auth, googleProvider);

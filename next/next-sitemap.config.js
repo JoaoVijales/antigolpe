@@ -1,6 +1,6 @@
 /** @type {import('next-sitemap').IConfig} */
 module.exports = {
-    siteUrl: 'https://seudominio.com', // Altere para seu domínio real
+    siteUrl: 'https://eciladabot.com.br', // Altere para seu domínio real
     generateRobotsTxt: true,
     generateIndexSitemap: true,
     sitemapSize: 5000,
