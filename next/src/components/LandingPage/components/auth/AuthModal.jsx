@@ -1,5 +1,5 @@
 'use client'
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect} from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogOverlay } from '@/components/LandingPage/components/ui/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/LandingPage/components/ui/tabs';
 import { Button } from '@/components/LandingPage/components/ui/button';
@@ -14,7 +14,6 @@ import {
     sendPasswordResetEmail,
     signOut as firebaseSignOut
 } from "firebase/auth";
-import { Chrome, G } from 'lucide-react';
 import { useAuthContext } from '@/context/AuthContext';
 import { useRouter } from 'next/navigation';
 import { backendService } from '@/services/backendService';
@@ -221,6 +220,7 @@ const AuthModal = ({ isOpen, onOpenChange, initialTab = "login", selectedPlan })
         setConfirmPassword('');
         setMensageError('');
     }
+
 
     return (
         <Dialog open={isOpen} onOpenChange={(open) => {

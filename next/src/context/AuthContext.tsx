@@ -60,21 +60,23 @@ export function AuthProvider({ children }: AuthProviderProps) {
     });
 
     const fastLogin = useCallback(async () => {
-        try {
-            setState(prev => ({ ...prev, loading: true, error: null }));
-            const response = await backendService.fastLogin();
-            setState({
-                isAuthenticated: true,
-                user: response.user,
-                loading: false,
-                error: null,
-            });
-        } catch (error) {
-            setState(prev => ({
-                ...prev,
-                loading: false,
-                error: error instanceof Error ? error.message : 'Erro ao fazer login',
-            }));
+        if (document.cookie.split(';').some((item) => item.trim().startsWith('session'))){
+            try {
+                setState(prev => ({ ...prev, loading: true, error: null }));
+                const response = await backendService.fastLogin();
+                setState({
+                    isAuthenticated: true,
+                    user: response.user,
+                    loading: false,
+                    error: null,
+                });
+            } catch (error) {
+                setState(prev => ({
+                    ...prev,
+                    loading: false,
+                    error: error instanceof Error ? error.message : 'Erro ao fazer login',
+                }));
+            }
         }
     }, []);
 
