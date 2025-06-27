@@ -95,7 +95,7 @@ def user_login_google(request):
             uid, email = firebaseService.verify_firebase_token()
             logger.info(f'user_login_google - Token verificado para uid: {uid}, email: {email}')
 
-            userProfileService = UserProfileService(uid, email)
+            userProfileService = UserProfileService(uid=uid, email=email)
             user = userProfileService.get_user_profile_by_uid()
             logger.info(f'user_login_google - Usuário encontrado: {user is not None}')
             if not user:
@@ -114,7 +114,7 @@ def user_login_google(request):
             expires_in = timedelta(days=5)
             session_cookie = firebaseService.create_cookie(expires_in)
             searchs = userProfileService.get_user_searchs_by_uid()
-            telegram_chat_id = userProfileService.get_user_telegram_chat_id()
+            telegram_chat_id = user.telegram_chat_id
             if telegram_chat_id:
                 telegram_conect = True
             else:
