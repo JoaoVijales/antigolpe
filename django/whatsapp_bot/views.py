@@ -87,22 +87,29 @@ def user_register(request):
 def user_login_google(request):
     if request.method == 'POST':
         try:
+            logger.info('user_login_google - Recebendo requisição POST')
             data = json.loads(request.body)
             firebase_token = data.get('firebaseToken')
-            logger.info(f'user_login_google - Iniciando login com token Firebase')
-            
+            logger.info(f'user_login_google - Token recebido: {firebase_token is not None}')
             firebaseService = FirebaseService(firebase_token)
             uid, email = firebaseService.verify_firebase_token()
             logger.info(f'user_login_google - Token verificado para uid: {uid}, email: {email}')
 
             userProfileService = UserProfileService(uid=uid, email=email)
+            logger.info('user_login_google - Instanciado UserProfileService')
             user = userProfileService.get_user_profile_by_uid()
-            logger.info(f'user_login_google - Usuário encontrado: {user is not None}')
+            logger.info(f'user_login_google - get_user_profile_by_uid: {user}')
             if not user:
                 user = userProfileService.get_user_by_email()
+                logger.info(f'user_login_google - get_user_by_email: {user}')
             if not user:
                 logger.info(f'user_login_google - Criando novo usuário para uid: {uid}, email: {email}')
-                user = userProfileService.create_user_checkout()
+                try:
+                    user = userProfileService.create_user_checkout()
+                    logger.info(f'user_login_google - Resultado create_user_checkout: {user}')
+                except Exception as e:
+                    logger.error(f'user_login_google - Erro ao criar usuário: {str(e)}', exc_info=True)
+                    return JsonResponse({'error': f'Falha ao criar usuário: {str(e)}'}, status=500)
                 if not user or not isinstance(user, UserProfile):
                     logger.error(f'user_login_google - Falha ao criar usuário. Retorno: {user}')
                     return JsonResponse(
@@ -113,7 +120,9 @@ def user_login_google(request):
 
             expires_in = timedelta(days=5)
             session_cookie = firebaseService.create_cookie(expires_in)
+            logger.info('user_login_google - Cookie de sessão criado')
             searchs = userProfileService.get_user_searchs_by_uid()
+            logger.info(f'user_login_google - Searchs recuperado: {searchs}')
             telegram_chat_id = user.telegram_chat_id
             if telegram_chat_id:
                 telegram_conect = True
@@ -141,12 +150,14 @@ def user_login_google(request):
                 secure=True,
                 samesite="Strict"
             )
+            logger.info('user_login_google - Resposta final montada e cookie setado')
             return response
 
         except Exception as e:
-            logger.error(f'user_login_google - Erro: {str(e)}', exc_info=True)
+            logger.error(f'user_login_google - Erro inesperado: {str(e)}', exc_info=True)
             return JsonResponse({'error': str(e)}, status=500)
     else:
+        logger.warning('user_login_google - Método não permitido')
         return JsonResponse({'error': 'Método não permitido.'}, status=405)
 
 
