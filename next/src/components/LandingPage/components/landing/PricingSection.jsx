@@ -61,7 +61,7 @@ const PricingSection = ({ cardVariants, staggerContainer, handleFeatureClick, se
         },
         {
             name: "Basico",
-            price: "R$ 17,90",
+            price: "R$ 7,90",
             period: "/mês",
             description: "Para proteção Basica",
             features: [
@@ -73,11 +73,11 @@ const PricingSection = ({ cardVariants, staggerContainer, handleFeatureClick, se
             popular: true,
             buttonText: "Assinar Agora",
             ref: "Basic",
-            value: 17.90
+            value: 7.90
         },
         {
             name: "Pro",
-            price: "R$ 97,90",
+            price: "R$ 57,90",
             period: "/mês",
             description: "Proteção completa extendida",
             features: [
@@ -89,7 +89,7 @@ const PricingSection = ({ cardVariants, staggerContainer, handleFeatureClick, se
             popular: false,
             buttonText: "Assinar Agora",
             ref: "Pro",
-            value: 97.90
+            value: 57.90
         },
         // {
         //   name: "Ilimit",
