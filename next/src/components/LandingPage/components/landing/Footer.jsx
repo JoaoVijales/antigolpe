@@ -8,7 +8,7 @@ const Footer = ({ handleFeatureClick }) => {
     const currentYear = new Date().getFullYear();
     const route = useRouter();
     const suportUrl = 'https://wa.me/5548988699159'
-    const ref = useRef < HTMLDivElement > (null);
+    const ref = useRef(null);
 
     function linkInPage(id) {
         document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });

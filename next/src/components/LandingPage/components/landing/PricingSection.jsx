@@ -11,7 +11,7 @@ import { usePixelObserver } from '@/lib/fpixel';
 const PricingSection = ({ cardVariants, staggerContainer, handleFeatureClick, setSelectedPlan, openAuthModal }) => {
     const route = useRouter();
     const { user } = useAuthContext();
-    const ref = useRef < HTMLDivElement > (null);
+    const ref = useRef(null);
     const hasTracked = useRef(false);
 
     const setPlan = async (plan) => {

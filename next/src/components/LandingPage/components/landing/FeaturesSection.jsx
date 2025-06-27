@@ -4,7 +4,7 @@ import { Link2, SearchCheck, ShieldQuestion, FileCheck2, RotateCcw, MessageSquar
 import { usePixelObserver } from '@/lib/fpixel';
 
 const FeaturesSection = ({ cardVariants, staggerContainer, handleFeatureClick }) => {
-    const ref = useRef < HTMLDivElement > (null);
+    const ref = useRef(null);
 
   const features = [
     {

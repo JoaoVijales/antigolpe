@@ -10,7 +10,7 @@ const CtaSection = ({ fadeInUp }) => {
     const route = useRouter();
     const botUrl = 'https://t.me/ECiladaBot';
     const suportUrl = 'https://wa.me/5548988699159'
-    const ref = useRef < HTMLDivElement > (null);
+    const ref = useRef(null);
 
     const handleClick = (label, url) => {
       window.gtag('event', 'click_botao', {
