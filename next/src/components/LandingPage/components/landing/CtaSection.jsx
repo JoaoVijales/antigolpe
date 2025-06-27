@@ -1,5 +1,5 @@
 
-import React, { lazy, useEffect } from 'react';
+import React, { lazy, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/LandingPage/components/ui/button';
 import { ArrowRight, MessageCircle as MessageCircleQuestion } from 'lucide-react';
@@ -10,7 +10,7 @@ const CtaSection = ({ fadeInUp }) => {
     const route = useRouter();
     const botUrl = 'https://t.me/ECiladaBot';
     const suportUrl = 'https://wa.me/5548988699159'
-
+    const ref = useRef < HTMLDivElement > (null);
 
     const handleClick = (label, url) => {
       window.gtag('event', 'click_botao', {

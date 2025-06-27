@@ -1,5 +1,5 @@
 
-import React from 'react';
+import React, { useRef } from 'react';
 import { ShieldAlert, Mail, Info, Lock, FileText, Users, Award } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { usePixelObserver } from '@/lib/fpixel';
@@ -8,6 +8,7 @@ const Footer = ({ handleFeatureClick }) => {
     const currentYear = new Date().getFullYear();
     const route = useRouter();
     const suportUrl = 'https://wa.me/5548988699159'
+    const ref = useRef < HTMLDivElement > (null);
 
     function linkInPage(id) {
         document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });

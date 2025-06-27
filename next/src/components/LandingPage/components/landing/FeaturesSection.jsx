@@ -1,9 +1,11 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { motion } from 'framer-motion';
 import { Link2, SearchCheck, ShieldQuestion, FileCheck2, RotateCcw, MessageSquare as MessageSquareWarning } from 'lucide-react';
 import { usePixelObserver } from '@/lib/fpixel';
 
 const FeaturesSection = ({ cardVariants, staggerContainer, handleFeatureClick }) => {
+    const ref = useRef < HTMLDivElement > (null);
+
   const features = [
     {
       icon: <Link2 className="w-8 h-8" />,

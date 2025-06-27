@@ -1,9 +1,10 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { motion } from 'framer-motion';
 import { Star } from 'lucide-react';
 import { usePixelObserver } from '@/lib/fpixel';
 
 const TestimonialsSection = ({ cardVariants, staggerContainer }) => {
+    const ref = useRef < HTMLDivElement > (null);
   const testimonials = [
     {
       name: "Juliana P.",
