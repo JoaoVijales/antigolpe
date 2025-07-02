@@ -1,3 +1,4 @@
+from datetime import time
 import os
 from django.conf import settings
 from cryptography.fernet import Fernet
@@ -6,6 +7,7 @@ import re # Para normalizar o número
 import random
 from .settings import FERNET_KEY
 import base64
+import requests
 
 # TODO: Gerar uma chave Fernet segura e armazenar em settings.py
 # Exemplo: Fernet.generate_key().decode()
@@ -126,3 +128,44 @@ def is_valid_telegram_data(data: dict) -> bool:
 
     # Compare com o hash recebido
     return calculated_hash == received_hash
+
+
+
+from settings import ACCESS_TOKEN, PIXEL_ID
+API_URL_PIXEL = f'https://graph.facebook.com/v19.0/{PIXEL_ID}/events?access_token={ACCESS_TOKEN}'
+
+def send_purchase_event(plan_name, fbp, fbclid, ip=None, user_agent=None, valor=7.0):
+    if not ACCESS_TOKEN:
+        raise ValueError("ACCESS_TOKEN não definido.")
+
+    payload = {
+        "data": [
+            {
+                "event_name": "Purchase",
+                "event_time": int(time.time()),
+                "action_source": "website",
+                "custom_data": {
+                    "content_name": plan_name,
+                    "currency": "BRL",
+                    "value": valor
+                },
+                "user_data": {
+                    "fbp": fbp,
+                    "external_id": fbclid
+                }
+            }
+        ],
+        "access_token": ACCESS_TOKEN
+    }
+
+    if ip:
+        payload["data"][0]["user_data"]["client_ip_address"] = ip
+    if user_agent:
+        payload["data"][0]["user_data"]["client_user_agent"] = user_agent
+
+    try:
+        response = requests.post(API_URL_PIXEL, json=payload)
+        response.raise_for_status()
+        print(f"[Meta Purchase] {response.status_code} - {response.text}")
+    except requests.RequestException as e:
+        print(f"[Meta Purchase Error] {e}")

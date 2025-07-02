@@ -56,6 +56,9 @@ FERNET_KEY = os.environ.get('FERNET_KEY')
 TELEGRAM_ACCESS_TOKEN = os.environ.get('TELEGRAM_ACCESS_TOKEN')
 TELEGRAM_WEBHOOK_URL = os.environ.get('TELEGRAM_WEBHOOK_URL')
 
+PIXEL_ID = os.environ.get('PIXEL_ID')
+ACCESS_TOKEN = os.environ.get('ACCESS_TOKEN')
+
 if DEBUG:
     FIREBASE_SERVICE_ACCOUNT_PATH = os.getenv('DEV_FIREBASE_SERVICE_ACCOUNT_PATH')
     ALLOWED_HOSTS = ['127.0.0.1', 'localhost', 'app.eciladabot.com.br']

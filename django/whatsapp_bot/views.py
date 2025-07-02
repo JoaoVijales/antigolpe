@@ -3,7 +3,7 @@ import json
 from django.http import HttpResponse, JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.csrf import ensure_csrf_cookie
-from .utils import is_valid_telegram_data
+from .utils import is_valid_telegram_data, send_purchase_event
 from scam_detector.services.message_processor import MessageProcessor
 from .models import UserProfile
 from .services import FirebaseService, UserProfileService, PlanService
@@ -397,6 +397,9 @@ def create_checkout_session(request):
 
                 data = json.loads(request.body)
                 plan = data.get('plan')
+                fbp = data.get('fbp')
+                fbclid = data.get('fbclid')
+                
                 plan_exists = PlanService.get_plan_by_name(name=plan)
                 if not plan_exists:
                     logger.error(f"create_checkout_session error: Plano inválido {plan}")
@@ -410,7 +413,11 @@ def create_checkout_session(request):
                     stripe.api_key = STRIPE_SECRET_KEY
                     logger.info("create_checkout_session: Criando Session Checkout")
                     session = stripe.checkout.Session.create(
-                        metadata={'email_hash': user_exists.email_hash},
+                        metadata={
+                            'fbp': fbp,
+                            'fbclid': fbclid,
+                            'email_hash': user_exists.email_hash
+                            },
                         mode='subscription',
                         line_items=[{'price': plan_exists.price_id, 'quantity': 1}],
                         client_reference_id=uid,
@@ -455,12 +462,24 @@ def stripe_webhook(request):
         uid = session.get('client_reference_id')
         email = session.get('customer_details', {}).get('email')
         stripe_customer_id = session.get('customer')
+        fbp = session.metadata.get('fbp')
+        fbclid = session.metadata.get('fbclid')
+
+        ip = request.META.get('HTTP_X_FORWARDED_FOR', request.META.get('REMOTE_ADDR'))
+        user_agent = request.META.get('HTTP_USER_AGENT')
 
         userProfileService = UserProfileService(uid=uid, email=email, stripe_customer_id=stripe_customer_id)
         user = userProfileService.get_user_profile_by_uid()
 
         if user:
             userProfileService.update_user_stripe_customer_id()
+            send_purchase_event(
+                user_agent=user_agent,
+                ip=ip,
+                fbp=fbp,
+                fbclid=fbclid,
+                plan_name=user.plan.name
+                )
             if not user.email_encrypted:
                 user.update_user_email()
             return JsonResponse({'message': 'Stripe customer ID associado com sucesso'})
