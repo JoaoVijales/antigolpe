@@ -287,22 +287,18 @@ class UserProfileService():
             user = self.get_user_profile_by_telegram_chat_id()
         if not user:
             raise ValueError('Usuário não encontrado')
-        
+             
         searchs = user.searchs.first()
-        if searchs.month == datetime.now().month:
-            if searchs.searchs < searchs.limit:
-                return True
-            else:
-                return False
-        else:
-            new = Searchs.objects.create(
-                limit=user.plan.search_limit,
-                user=user,
-                month=datetime.now().month,
-                searchs=0
-            )
-            new.save()
+
+        is_free = user.plan == PlanService.get_plan_by_name(name="Free")
+        not_month_now = searchs.month != datetime.now().month
+        if is_free and not_month_now:
+            searchs = UserProfileService.update_user_limit(user=user)
+
+        if searchs.searchs < searchs.limit:
             return True
+        else:
+            return False
 
 
     @staticmethod
@@ -313,6 +309,20 @@ class UserProfileService():
             searchs.save()
         except Exception as e:
             return Exception(f"Erro ao atualizar o número de buscas do usuário: {e}")
+
+    @staticmethod
+    def update_user_limit(user):
+        try:
+            new = Searchs.objects.create(
+                user=user,
+                month= datetime.now().month,
+                limit=user.plan.search_limit,
+                searchs=0
+            )
+            new.save()
+            return new
+        except Exception as e:
+             return Exception(f"Erro ao atualizar o limite de buscas do usuário: {e}")
 
     def get_user_profile_by_uid(self):
         try:

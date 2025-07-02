@@ -546,7 +546,10 @@ def stripe_webhook(request):
         user = userProfileService.get_user_by_stripe_id()
 
         if user:
-            userProfileService.update_user_plan(subscription_id, user)
+            if user.plan == plan:
+                UserProfileService.update_user_limit(user)
+            else:
+                userProfileService.update_user_plan(subscription_id, user)
             return JsonResponse({'message': 'Plano renovado com sucesso'})
         else:
             return JsonResponse({'error': 'Usuário não encontrado.'}, status=200)
