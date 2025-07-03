@@ -5,7 +5,7 @@ from cryptography.fernet import Fernet
 import hashlib
 import re # Para normalizar o número
 import random
-from .settings import FERNET_KEY
+from .settings import FERNET_KEY, ACCESS_TOKEN, PIXEL_ID
 import base64
 import requests
 
@@ -131,7 +131,6 @@ def is_valid_telegram_data(data: dict) -> bool:
 
 
 
-from settings import ACCESS_TOKEN, PIXEL_ID
 API_URL_PIXEL = f'https://graph.facebook.com/v19.0/{PIXEL_ID}/events?access_token={ACCESS_TOKEN}'
 
 def send_purchase_event(plan_name, fbp, fbclid, ip=None, user_agent=None, valor=7.0):
