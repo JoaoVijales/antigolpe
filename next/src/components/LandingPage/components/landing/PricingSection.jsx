@@ -65,6 +65,7 @@ const PricingSection = ({ cardVariants, staggerContainer, handleFeatureClick, se
         {
             name: "Basico",
             price: "R$ 7,90",
+            price_older: "R$ 15,00",
             period: "/mês",
             description: "Para proteção Basica",
             features: [
@@ -76,11 +77,13 @@ const PricingSection = ({ cardVariants, staggerContainer, handleFeatureClick, se
             popular: true,
             buttonText: "Assinar Agora",
             ref: "Basic",
-            value: 7.90
+            value: 7.90,
+            
         },
         {
             name: "Pro",
             price: "R$ 57,90",
+            price_older: "R$ 110,00",
             period: "/mês",
             description: "Proteção completa extendida",
             features: [
@@ -92,7 +95,8 @@ const PricingSection = ({ cardVariants, staggerContainer, handleFeatureClick, se
             popular: false,
             buttonText: "Assinar Agora",
             ref: "Pro",
-            value: 57.90
+            value: 57.90,
+            
         },
         // {
         //   name: "Ilimit",
@@ -166,10 +170,22 @@ const PricingSection = ({ cardVariants, staggerContainer, handleFeatureClick, se
                             <div className="text-center mb-8">
                                 <h3 className="text-2xl font-bold mb-2 text-white">{plan.name}</h3>
                                 <p className="text-gray-400 mb-4">{plan.description}</p>
-                                <div className="flex items-baseline justify-center">
+                                {plan.price_older && (
+                                    <div className="flex gap-4 items-baseline justify-center">
+                                        <span className="text-gray-400 text-1xl mb-2">de </span>
+                                        <span className="text-red-400 text-2xl line-through">{plan?.price_older}</span>
+                                    </div>
+                                    )}
+                                <div className="flex  items-baseline justify-center">
+                                    {plan.price_older && (
+                                        <span className="text-gray-400 text-2xl mr-2 mb-1">por </span>
+                                    )}
                                     <span className={`text-4xl font-bold ${plan.popular ? 'text-secondary' : 'gradient-text-cilada'}`}>{plan.price}</span>
                                     <span className="text-gray-400 ml-1">{plan.period}</span>
                                 </div>
+                                {plan.price_older && (
+                                        <span className="text-primary mb-2">Até o fim da assinatura </span>
+                                    )}
                             </div>
 
                             <ul className="space-y-3 mb-8">
