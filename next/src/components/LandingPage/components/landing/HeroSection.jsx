@@ -45,7 +45,7 @@ const HeroSection = ({ fadeInUp, staggerContainer }) => {
                         variants={fadeInUp}
                         className="text-5xl md:text-6xl font-extrabold mb-6 leading-tight"
                     >
-                        Navegue com <span className="gradient-text-cilada">segurança</span>.
+                        Não perca <span className="gradient-text-cilada">Dinheiro</span>.
                         Diga adeus às <span className="text-secondary">ciladas</span>!
                     </motion.h1>
 
