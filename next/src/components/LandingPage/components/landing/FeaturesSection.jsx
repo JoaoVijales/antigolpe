@@ -2,40 +2,42 @@ import React, { useRef } from 'react';
 import { motion } from 'framer-motion';
 import { Link2, SearchCheck, ShieldQuestion, FileCheck2, RotateCcw, MessageSquare as MessageSquareWarning } from 'lucide-react';
 import { usePixelObserver } from '@/lib/fpixel';
+import { useTranslations } from 'next-intl';
 
 const FeaturesSection = ({ cardVariants, staggerContainer, handleFeatureClick }) => {
     const ref = useRef(null);
+    const t = useTranslations('FeaturesSection');
 
   const features = [
     {
       icon: <Link2 className="w-8 h-8" />,
-      title: "Verificação de Links",
-      description: "Envie qualquer link e o bot analisa em segundos, identificando phishing e malware."
+      title: t('feature1_title'),
+      description: t('feature1_description')
     },
     {
       icon: <SearchCheck className="w-8 h-8" />,
-      title: "Reputação (Reclame Aqui)",
-      description: "Confira a reputação de lojas e produtos diretamente pelo Reclame Aqui, sem sair do Telegram."
+      title: t('feature2_title'),
+      description: t('feature2_description')
     },
     {
       icon: <FileCheck2 className="w-8 h-8" />,
-      title: "Checagem em Sites Oficiais",
-      description: "Verificamos a autenticidade de promoções e produtos em sites oficiais para você."
+      title: t('feature3_title'),
+      description: t('feature3_description')
     },
     {
       icon: <ShieldQuestion className="w-8 h-8" />,
-      title: "Detecção de Golpes",
-      description: "Nosso IA identifica padrões de golpes comuns em infoprodutos e ofertas enganosas."
+      title: t('feature4_title'),
+      description: t('feature4_description')
     },
     {
       icon: <RotateCcw className="w-8 h-8" />,
-      title: "Atualizações Constantes",
-      description: "Nossa base de dados é atualizada continuamente para proteger contra novas ameaças."
+      title: t('feature5_title'),
+      description: t('feature5_description')
     },
     {
       icon: <MessageSquareWarning className="w-8 h-8" />,
-      title: "Alertas de Risco",
-      description: "Receba alertas imediatos sobre links e ofertas de alto risco antes que você clique."
+      title: t('feature6_title'),
+      description: t('feature6_description')
     }
   ];
 
@@ -54,10 +56,12 @@ const FeaturesSection = ({ cardVariants, staggerContainer, handleFeatureClick })
           viewport={{ once: true }}
         >
           <h2 className="text-4xl md:text-5xl font-bold mb-6">
-            Sua <span className="gradient-text-cilada">defesa completa</span> contra ciladas
+            {t.rich('title', {
+              defesa: (chunks) => <span className="gradient-text-cilada">{chunks}</span>,
+            })}
           </h2>
           <p className="text-xl text-gray-300 max-w-2xl mx-auto">
-            Veja como o É Cilada, Bot te protege de forma simples e inteligente:
+            {t('subtitle')}
           </p>
         </motion.div>
         

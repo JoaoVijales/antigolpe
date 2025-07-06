@@ -8,12 +8,14 @@ import { useRouter } from 'next/navigation';
 import { backendService } from '@/services/backendService';
 import { usePixelObserver } from '@/lib/fpixel';
 import BannerTimer from './BannerTimer';
+import { useTranslations } from 'next-intl';
 
 const PricingSection = ({ cardVariants, staggerContainer, handleFeatureClick, setSelectedPlan, openAuthModal }) => {
     const route = useRouter();
     const { user } = useAuthContext();
     const ref = useRef(null);
     const hasTracked = useRef(false);
+    const t = useTranslations('PricingSection');
 
     const setPlan = async (plan) => {
         //console.log("setPlan recebe: ", plan)
@@ -30,7 +32,7 @@ const PricingSection = ({ cardVariants, staggerContainer, handleFeatureClick, se
                         const fbp = document.cookie.match(/_fbp=([^;]+)/)?.[1] || null;
                         const urlParams = new URLSearchParams(window.location.search);
                         const fbclid = urlParams.get('fbclid');
-                        const response = await backendService.createCheckoutSession(plan.ref, fbp, fbclid);
+                        const response = await backendService.createCheckoutSession(plan.ref, plan.coin, fbp, fbclid);
 
                         route.push(response.url);
                     } else {
@@ -48,72 +50,59 @@ const PricingSection = ({ cardVariants, staggerContainer, handleFeatureClick, se
 
     const plans = [
         {
-            name: "Gratuito",
-            price: "R$ 0,00",
-            period: "/mês",
-            description: "Para uma demosntração",
+            name: t('free_name'),
+            price: t('free_price'),
+            period: t('free_period'),
+            description: t('free_description'),
             features: [
-                "Verificação de links: 1/mês",
-                "Um Dispositivo por conta",
-                "Consulta avançada Reclame Aqui",
-                "Checagem em sites oficiais",
+                t('free_feature1'),
+                t('free_feature2'),
+                t('free_feature3'),
+                t('free_feature4'),
             ],
             popular: false,
-            buttonText: "Começar Grátis",
+            buttonText: t('free_button'),
             ref: "Free",
             value: 0
         },
         {
-            name: "Basico",
-            price: "R$ 7,90",
-            price_older: "R$ 15,00",
-            period: "/mês",
-            description: "Para proteção Basica",
+            name: t('basic_name'),
+            price: t('basic_price'),
+            price_older: t('basic_price_older'),
+            coin: t('basic_coin'),
+            period: t('basic_period'),
+            description: t('basic_description'),
             features: [
-                "Verificação de links: 10/mês",
-                "Um Dispositivo por conta",
-                "Consulta avançada Reclame Aqui",
-                "Checagem em sites oficiais",
+                t('basic_feature1'),
+                t('basic_feature2'),
+                t('basic_feature3'),
+                t('basic_feature4'),
             ],
             popular: true,
-            buttonText: "Assinar Agora",
+            buttonText: t('basic_button'),
             ref: "Basic",
             value: 7.90,
             
         },
         {
-            name: "Pro",
-            price: "R$ 57,90",
-            price_older: "R$ 110,00",
-            period: "/mês",
-            description: "Proteção completa extendida",
+            name: t('pro_name'),
+            price: t('pro_price'),
+            price_older: t('pro_price_older'),
+            coin: t('pro_coin'),
+            period: t('pro_period'),
+            description: t('pro_description'),
             features: [
-                "Todos os recursos do Basic",
-                "Verificação de links: 100/mês",
-                "Consulta avançada Reclame Aqui",
-                "Suporte prioritário"
+                t('pro_feature1'),
+                t('pro_feature2'),
+                t('pro_feature3'),
+                t('pro_feature4')
             ],
             popular: false,
-            buttonText: "Assinar Agora",
+            buttonText: t('pro_button'),
             ref: "Pro",
             value: 57.90,
             
         },
-        // {
-        //   name: "Ilimit",
-        //   price: "R$ 897,90",
-        //   period: "/mês",
-        //   description: "Proteção ilimitada",
-        //   features: [
-        //     "Todos os recursos do Pro",
-        //     "Acesso a Gratuito a novas funcionalidas",
-        //     "Pesquisa ilimitadas",
-        //     "Suporte dedicado"
-        //   ],
-        //   popular: false,
-        //   buttonText: "Assinar Guardião",
-        //   ref: "Ilimit"
-        // }
     ];
 
     useEffect(() => {
@@ -138,10 +127,12 @@ const PricingSection = ({ cardVariants, staggerContainer, handleFeatureClick, se
                     viewport={{ once: true }}
                 >
                     <h2 className="text-4xl md:text-5xl font-bold mb-6">
-                        Planos <span className="gradient-text-cilada">flexíveis</span> para sua segurança
+                        {t.rich('title', {
+                            planos: (chunks) => <span className="gradient-text-cilada">{chunks}</span>,
+                        })}
                     </h2>
                     <p className="text-xl text-gray-300 max-w-2xl mx-auto">
-                        Escolha o plano ideal e navegue sem preocupações.
+                        {t('subtitle')}
                     </p>
                 </motion.div>
 
@@ -163,7 +154,7 @@ const PricingSection = ({ cardVariants, staggerContainer, handleFeatureClick, se
                             {plan.popular && (
                                 <div className="absolute -top-4 left-1/2 transform -translate-x-1/2">
                                     <span className="bg-secondary text-background px-4 py-2 rounded-full text-sm font-semibold">
-                                        Mais Popular
+                                        {t('popular')}
                                     </span>
                                 </div>
                             )}
@@ -178,20 +169,20 @@ const PricingSection = ({ cardVariants, staggerContainer, handleFeatureClick, se
                                 {plan.price_older && (
                                     <div className="flex gap-4 items-baseline justify-center">
                                         
-                                        <span className="text-gray-400 text-xl mb-2">de </span>
+                                        <span className="text-gray-400 text-xl mb-2">{t('from')} </span>
                                         <span className="text-primary text-xl line-through">{plan?.price_older}</span>
                                     </div>
                                     )}
                                 <div className="flex  items-baseline justify-center">
                                     {plan.price_older && (
-                                        <span className="text-gray-400 text-2xl mr-2 mb-1">por </span>
+                                        <span className="text-gray-400 text-2xl mr-2 mb-1">{t('for')} </span>
                                     )}
                                     <span className={`text-4xl font-bold ${plan.popular ? 'text-secondary' : 'gradient-text-cilada'}`}>{plan.price}</span>
                                     <span className="text-gray-400 ml-1">{plan.period}</span>
                                 </div>
                                 {plan.price_older && (
                                     <>
-                                        <span className="text-gray-400 mb-2">até o cancelamento </span>
+                                        <span className="text-gray-400 mb-2">{t('until_cancellation')} </span>
                                     </>
                                         
                                     )}

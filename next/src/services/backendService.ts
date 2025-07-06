@@ -146,12 +146,13 @@ class BackendService {
         return response as ProfileResponse;
     }
 
-    async createCheckoutSession(plan:string, fbp:any, fbclid:any): Promise<createCheckoutResponse> {
+    async createCheckoutSession(plan:string, coin:string, fbp:any, fbclid:any): Promise<createCheckoutResponse> {
         await this.getCsrfToken();
         const response = await ApiService.apiFetch(`${this.backendUrl}/checkout/`, {
             method: 'POST',
             body: JSON.stringify({
                 plan: plan,
+                coin: coin,
                 fbp: fbp,
                 fbclid: fbclid
             }),
