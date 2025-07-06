@@ -399,6 +399,7 @@ def create_checkout_session(request):
                 plan = data.get('plan')
                 fbp = data.get('fbp')
                 fbclid = data.get('fbclid')
+                coin = data.get('coin')
                 
                 plan_exists = PlanService.get_plan_by_name(name=plan)
                 if not plan_exists:
@@ -410,6 +411,13 @@ def create_checkout_session(request):
                     user_exists = userProfileService.get_user_by_email()
                 logger.info(f'fast_login - user_exists: {user_exists is not None}')
                 if user_exists:
+                    if coin == 'real':
+                        price_id = plan_exists.price_id_real
+                    elif coin == 'dolar':
+                        price_id = plan_exists.price_id_dolar
+                    else:
+                        price_id = plan_exists.price_id
+                    
                     stripe.api_key = STRIPE_SECRET_KEY
                     logger.info("create_checkout_session: Criando Session Checkout")
                     session = stripe.checkout.Session.create(
@@ -419,7 +427,7 @@ def create_checkout_session(request):
                             'email_hash': user_exists.email_hash
                             },
                         mode='subscription',
-                        line_items=[{'price': plan_exists.price_id, 'quantity': 1}],
+                        line_items=[{'price': price_id, 'quantity': 1}],
                         client_reference_id=uid,
                         customer_email=email,
                         success_url='https://eciladabot.com.br/sucess',

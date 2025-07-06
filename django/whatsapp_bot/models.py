@@ -4,6 +4,8 @@ class Plan(models.Model):
     name = models.CharField(max_length=100)
     search_limit = models.IntegerField()
     price_id = models.CharField(max_length=100, default='')
+    price_id_real = models.CharField(max_length=100, default='')
+    price_id_dolar = models.CharField(max_length=100, default='')
     
     def __str__(self):
         return self.name
