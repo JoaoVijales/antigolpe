@@ -606,20 +606,62 @@ def telegram_webhook(request):
         telegram_service = TelegramService()
         processor = MessageProcessor()
         data = json.loads(request.body)
+        
+        # Verifica se é um callback query (clique no botão)
+        if "callback_query" in data:
+            query = data["callback_query"]
+            callback_data = query["data"]
+            chat_id = str(query["message"]["chat"]["id"])
+            message_id = query["message"]["message_id"]
+            callback_id = query["id"]
+            user_id = query["from"]["id"]
+
+            if callback_data.startswith("idioma:"):
+                idioma = callback_data.split(":")[1]
+
+                # Salvar idioma no banco
+                try:
+                    userProfileService = UserProfileService(telegram_chat_id=chat_id)
+                    userProfileService.update_user_language(idioma)
+                except Exception as e:
+                    logger.error(f"Erro ao salvar idioma do usuário: {e}")
+
+                mensagem = {
+                    "pt": "✅ Idioma definido para Português!",
+                    "en": "✅ Language set to English!",
+                    "es": "✅ Idioma configurado a Español!"
+                }.get(idioma, "✅ Idioma atualizado.")
+
+                # Remover o loading do botão
+                telegram_service.answer_callback_query(callback_id)
+
+                # Editar a mensagem original com a confirmação
+                telegram_service.edit_message_text(chat_id, message_id, mensagem)
+
+            return JsonResponse({"ok": True})
+        
+        # Processa mensagem normal
         message = data.get('message', {})
         chat_id = str(message.get('chat', {}).get('id'))
         text = message.get('text', '')
         userProfileService = UserProfileService(telegram_chat_id=chat_id)
         user_exists = userProfileService.get_user_profile_by_telegram_chat_id()
+        
         if text.startswith('/start'):
             try:
                 if not user_exists:
                     userProfileService.create_user_telegram()
-                telegram_service.send_hello(chat_id)
-                return JsonResponse({'message': 'Mensagem de boas-vindas enviada.'}, status=200)
+                
+                # Envia seleção de idioma
+                telegram_service.send_language_selection(chat_id)
+                
+                return JsonResponse({'message': 'Seleção de idioma enviada.'}, status=200)
             except Exception as e:
                 logger.error(f"Erro ao criar/validar usuario")
                 return JsonResponse({'message': 'Erro ao criar o usuario anonimo.'}, status=200)
+        
+        
+
         if user_exists:
             authed = userProfileService.verify_user_searchs_limit()
             if authed:

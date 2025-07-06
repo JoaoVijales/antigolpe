@@ -34,7 +34,7 @@ class MessageProcessor:
         if link:
             logger.info(f'Link encontrado: {link}')
             try:
-                openai_analysis = self.openai_service.analyze_link(link)
+                openai_analysis = self.openai_service.analyze_link(link=link, language=user_profile.language)
                 reply_text = f'Análise do link ({link}): {openai_analysis}'
 
                 if type(openai_analysis) != Exception:

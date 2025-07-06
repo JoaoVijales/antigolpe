@@ -217,6 +217,26 @@ class UserProfileService():
         else:
             return None
 
+    def update_user_language(self, language):
+        """
+        Atualiza o idioma do usuário baseado no telegram_chat_id
+        """
+        user = self.get_user_profile_by_telegram_chat_id()
+        if user:
+            try:
+                # Valida se o idioma é suportado
+                valid_languages = ['pt', 'en', 'es']
+                if language not in valid_languages:
+                    raise ValueError(f'Idioma não suportado. Idiomas válidos: {valid_languages}')
+                
+                user.language = language
+                user.save()
+                return user
+            except Exception as e:
+                raise Exception(f"Erro ao atualizar o idioma do usuário: {e}")
+        else:
+            raise ValueError('Usuário não encontrado pelo telegram_chat_id')
+
     # def get_user_phone_by_uid(self):
     #     user = self.get_user_profile_by_uid()
     #     if user:

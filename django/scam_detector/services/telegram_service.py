@@ -112,3 +112,97 @@ class TelegramService:
             })
         except Exception as e:
             raise Exception(f"Erro ao enviar menssagem de explicação de como iniciar")
+
+    def send_bilingual_message(self, chat_id, portuguese_text, english_text):
+        """
+        Envia duas mensagens: uma em português e outra em inglês
+        """
+        try:
+            # Envia mensagem em português
+            requests.post(self.send_message_url, json={
+                'chat_id': chat_id,
+                'text': portuguese_text,
+            })
+            
+            # Envia mensagem em inglês
+            requests.post(self.send_message_url, json={
+                'chat_id': chat_id,
+                'text': english_text,
+            })
+            
+            logger.info(f"TelegramService: Mensagens bilíngues enviadas para chat_id {chat_id}")
+            
+        except Exception as e:
+            logger.error(f"TelegramService Error ao enviar mensagens bilíngues: {e}")
+            raise Exception(f'Erro ao enviar mensagens bilíngues para o Telegram: {e}')
+
+    def send_language_selection(self, chat_id):
+        """
+        Envia mensagem com botões para seleção de idioma
+        """
+        try:
+            text = "🌍 Escolha seu idioma / Choose your language / Elige tu idioma"
+            keyboard = {
+                'inline_keyboard': [
+                    [
+                        {'text': '🇧🇷 Português', 'callback_data': 'idioma:pt'},
+                        {'text': '🇺🇸 English', 'callback_data': 'idioma:en'}
+                    ],
+                    [
+                        {'text': '🇪🇸 Español', 'callback_data': 'idioma:es'}
+                    ]
+                ]
+            }
+            
+            response = requests.post(self.send_message_url, json={
+                'chat_id': chat_id,
+                'text': text,
+                'reply_markup': keyboard
+            })
+            
+            logger.info(f"TelegramService: Seleção de idioma enviada para chat_id {chat_id}")
+            return response.json()
+            
+        except Exception as e:
+            logger.error(f"TelegramService Error ao enviar seleção de idioma: {e}")
+            raise Exception(f'Erro ao enviar seleção de idioma: {e}')
+
+    def answer_callback_query(self, callback_query_id, text=None, show_alert=False):
+        """
+        Responde a um callback query do botão
+        """
+        try:
+            answer_url = f'{self.api_url}/answerCallbackQuery'
+            payload = {
+                'callback_query_id': callback_query_id,
+                'show_alert': show_alert
+            }
+            
+            if text:
+                payload['text'] = text
+                
+            requests.post(answer_url, json=payload)
+            
+            logger.info(f"TelegramService: Callback query respondido: {callback_query_id}")
+            
+        except Exception as e:
+            logger.error(f"TelegramService Error ao responder callback query: {e}")
+            raise Exception(f'Erro ao responder callback query: {e}')
+
+    def edit_message_text(self, chat_id, message_id, text):
+        """
+        Edita o texto de uma mensagem existente
+        """
+        try:
+            edit_url = f'{self.api_url}/editMessageText'
+            requests.post(edit_url, json={
+                'chat_id': chat_id,
+                'message_id': message_id,
+                'text': text
+            })
+            
+            logger.info(f"TelegramService: Mensagem editada - chat_id: {chat_id}, message_id: {message_id}")
+            
+        except Exception as e:
+            logger.error(f"TelegramService Error ao editar mensagem: {e}")
+            raise Exception(f'Erro ao editar mensagem: {e}')

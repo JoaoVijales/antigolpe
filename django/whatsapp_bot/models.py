@@ -26,6 +26,13 @@ class UserProfile(models.Model):
     stripe_customer_id = models.CharField(null=True, blank=True)
     stripe_subscription_id = models.CharField(null=True, blank=True)
     telegram_chat_id = models.CharField(null=True, blank=True, max_length=100, unique=True)
+    language = models.CharField(
+        max_length=2, 
+        choices=[('pt', 'Português'), ('en', 'English'), ('es', 'Español')],
+        default='pt',
+        null=True, 
+        blank=True
+    )
     created_at = models.DateTimeField(auto_now_add=True)
     user_name = models.CharField(max_length=12, null=True, blank=True,)
     
