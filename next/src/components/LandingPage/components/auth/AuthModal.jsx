@@ -62,6 +62,16 @@ const AuthModal = ({ isOpen, onOpenChange, initialTab = "login", selectedPlan })
             if (activeTab == 'register') {
                 const response = await register(token);
                 if (response) {
+                    const { user } = response;
+                    if (!user) {
+                        setMensageError("Erro ao autenticar com o backend. Por favor, tente novamente.");
+                        toast({
+                            title: "Erro de Autenticação",
+                            description: "Erro ao autenticar com o backend. Por favor, tente novamente.",
+                            variant: "destructive",
+                        });
+                        return;
+                    }
                     if (selectedPlan) {
                         if (selectedPlan != "Free") {
                             await checkoutRedirect(selectedPlan)
@@ -69,7 +79,10 @@ const AuthModal = ({ isOpen, onOpenChange, initialTab = "login", selectedPlan })
                             route.push("https://t.me/ECiladaBot")
                         }
                     } else {
-                        route.push('/')
+                        const section = document.getElementById("pricing");
+                        if (section) {
+                            section.scrollIntoView({ behavior: 'smooth' });
+                        }
                     }
                 }
 
@@ -78,6 +91,15 @@ const AuthModal = ({ isOpen, onOpenChange, initialTab = "login", selectedPlan })
                 const response = await login(token);
                 if (response) {
                     const { user } = response;
+                    if (!user) {
+                        setMensageError("Erro ao autenticar com o backend. Por favor, tente novamente.");
+                        toast({
+                            title: "Erro de Autenticação",
+                            description: "Erro ao autenticar com o backend. Por favor, tente novamente.",
+                            variant: "destructive",
+                        });
+                        return;
+                    }
                     if (user?.plan == "Free") {
                         if (selectedPlan) {
                             if (selectedPlan != "Free") {
@@ -86,7 +108,10 @@ const AuthModal = ({ isOpen, onOpenChange, initialTab = "login", selectedPlan })
                                 route.push("https://t.me/ECiladaBot")
                             }
                         } else {
-                            route.push('/')
+                            const section = document.getElementById("pricing");
+                            if (section) {
+                                section.scrollIntoView({ behavior: 'smooth' });
+                            }
                         }
                     } else {
                         route.push("/dashboard");
@@ -197,6 +222,7 @@ const AuthModal = ({ isOpen, onOpenChange, initialTab = "login", selectedPlan })
                     description: "Usuário não encontrado no backend. Por favor, tente novamente.",
                     variant: "destructive",
                 });
+                return;
             }
 
         } catch (error) {
