@@ -1,6 +1,6 @@
 'use client';
-import React, { createContext, useContext, useState, ReactNode, useCallback, useEffect } from 'react';
-import { backendService } from '@/services/backendService';
+import React, { createContext, useContext, useState, ReactNode, useCallback, useEffect, use } from 'react';
+import { AuthResponse, backendService } from '@/services/backendService';
 
 interface AuthState {
     isAuthenticated: boolean;
@@ -24,9 +24,9 @@ interface Logout {
 }
 
 interface AuthContextType extends AuthState {
-    login: (idToken: string) => Promise<void>;
-    loginWithGoogle: (idToken: string) => Promise<void>;
-    register: (idToken: string) => Promise<void>;
+    login: (idToken: string) => Promise<AuthResponse | null>;
+    loginWithGoogle: (idToken: string) => Promise<AuthResponse | null>;
+    register: (idToken: string) => Promise<AuthResponse | null>;
     logout: () => void;
     updatePhone: (phoneNumber: string) => Promise<void>;
     verifyPhone: (code: string) => Promise<void>;
@@ -88,7 +88,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
         }
     }, []);
 
-    const login = useCallback(async (idToken: string) => {
+    const login = useCallback(async (idToken: string): Promise<AuthResponse | null> => {
         try {
             setState(prev => ({ ...prev, loading: true, error: null }));
             const response = await backendService.login(idToken);
@@ -99,35 +99,41 @@ export function AuthProvider({ children }: AuthProviderProps) {
                 loading: false,
                 error: null,
             });
+            return response;
         } catch (error) {
             setState(prev => ({
                 ...prev,
                 loading: false,
                 error: error instanceof Error ? error.message : 'Erro ao fazer login',
             }));
+            return null;
         }
     }, []);
 
-    const loginWithGoogle = useCallback(async (idToken: string) => {
+    const loginWithGoogle = useCallback(async (idToken: string): Promise<AuthResponse | null> => {
         try {
             setState(prev => ({ ...prev, loading: true, error: null }));
             const response = await backendService.loginWithGoogle(idToken);
+            const user = response.user;
             setState({
                 isAuthenticated: true,
-                user: response.user,
+                user: user,
                 loading: false,
                 error: null,
             });
+            return response;
         } catch (error) {
             setState(prev => ({
                 ...prev,
                 loading: false,
                 error: error instanceof Error ? error.message : 'Erro ao fazer login com Google',
             }));
+            return null;
         }
+        
     }, []);
 
-    const register = useCallback(async (idToken: string) => {
+    const register = useCallback(async (idToken: string): Promise<AuthResponse | null> => {
         try {
             setState(prev => ({ ...prev, loading: true, error: null }));
             const response = await backendService.register(idToken);
@@ -137,12 +143,14 @@ export function AuthProvider({ children }: AuthProviderProps) {
                 loading: false,
                 error: null,
             });
+            return response;
         } catch (error) {
             setState(prev => ({
                 ...prev,
                 loading: false,
                 error: error instanceof Error ? error.message : 'Erro ao registrar',
             }));
+            return null;
         }
     }, []);
 

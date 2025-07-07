@@ -1,5 +1,5 @@
 'use client'
-import React, { useState, useEffect} from 'react';
+import React, { useState, useEffect } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogOverlay } from '@/components/LandingPage/components/ui/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/LandingPage/components/ui/tabs';
 import { Button } from '@/components/LandingPage/components/ui/button';
@@ -26,9 +26,9 @@ const AuthModal = ({ isOpen, onOpenChange, initialTab = "login", selectedPlan })
     const [password, setPassword] = useState('');
     const [confirmPassword, setConfirmPassword] = useState('');
     const [mensageError, setMensageError] = useState('');
-    const { register, login, loginWithGoogle } = useAuthContext();
+    const { register, login, loginWithGoogle, user, loading } = useAuthContext();
     const route = useRouter();
-    const { user, loading } = useAuthContext()
+
 
     async function checkoutRedirect(plan) {
         if (typeof window !== 'undefined' && window.fbq) {
@@ -60,20 +60,24 @@ const AuthModal = ({ isOpen, onOpenChange, initialTab = "login", selectedPlan })
             const token = await firebaseUser.getIdToken();
 
             if (activeTab == 'register') {
-                await register(token);
-                if (selectedPlan) {
-                    if (selectedPlan != "Free") {
-                        await checkoutRedirect(selectedPlan)
+                const response = await register(token);
+                if (response) {
+                    if (selectedPlan) {
+                        if (selectedPlan != "Free") {
+                            await checkoutRedirect(selectedPlan)
+                        } else {
+                            route.push("https://t.me/ECiladaBot")
+                        }
                     } else {
-                        route.push("https://t.me/ECiladaBot")
-                    }
-                } else {
                     route.push('/')
-                }
+                } 
+            }
+
             }
             if (activeTab == 'login') {
-                await login(token);
-                if (user) {
+                const response = await login(token);
+                if (response) {
+                    const { user } = response;
                     if (user?.plan == "Free") {
                         if (selectedPlan) {
                             if (selectedPlan != "Free") {
@@ -87,8 +91,6 @@ const AuthModal = ({ isOpen, onOpenChange, initialTab = "login", selectedPlan })
                     } else {
                         route.push("/dashboard");
                     }
-                } else {
-                    route.push('/')
                 }
 
             }
@@ -159,13 +161,17 @@ const AuthModal = ({ isOpen, onOpenChange, initialTab = "login", selectedPlan })
         try {
             const result = await signInWithPopup(auth, googleProvider);
             const token = await result.user.getIdToken();
-            await loginWithGoogle(token);
+            const response = await loginWithGoogle(token);
             toast({
                 title: "Login com Google efetuado!",
                 description: "Bem-vindo(a) ao É Cilada, Bot!",
                 className: "bg-green-500 text-white border-green-600"
             });
-            
+            if (!response) {
+                setMensageError("Erro ao autenticar com o backend. Por favor, tente novamente.");
+                return;
+            }
+            const { user } = response;
             if (user) {
                 if (user?.plan == "Free") {
                     if (selectedPlan) {

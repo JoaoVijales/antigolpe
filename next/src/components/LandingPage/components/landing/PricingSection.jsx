@@ -14,8 +14,13 @@ const PricingSection = ({ cardVariants, staggerContainer, handleFeatureClick, se
     const { user, loading } = useAuthContext();
     const ref = useRef(null);
 
+    const handleClickPlan = (plan) => {
+
+    }
+
     const setPlan = async (plan) => {
         //console.log("setPlan recebe: ", plan)
+        setSelectedPlan(plan);
         window.gtag('event', 'click_botao', {
             event_category: 'Interacao',
             event_label: `botao price => ${plan.ref}`,
@@ -37,7 +42,6 @@ const PricingSection = ({ cardVariants, staggerContainer, handleFeatureClick, se
                     }
                 }
             } else {
-                setSelectedPlan(plan);
                 openAuthModal();
             }
         } else {
