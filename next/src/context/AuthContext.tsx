@@ -36,13 +36,13 @@ interface AuthContextType extends AuthState {
 }
 
 export interface TelegramUser {
-  id: number;               // chat_id do usuário
-  first_name: string;       // nome
-  last_name?: string;       // sobrenome (opcional)
-  username?: string;        // @username (opcional)
-  photo_url?: string;       // URL da foto de perfil (opcional)
-  auth_date: number;        // timestamp unix da autenticação
-  hash: string;             // hash para validar autenticidade
+    id: number;               // chat_id do usuário
+    first_name: string;       // nome
+    last_name?: string;       // sobrenome (opcional)
+    username?: string;        // @username (opcional)
+    photo_url?: string;       // URL da foto de perfil (opcional)
+    auth_date: number;        // timestamp unix da autenticação
+    hash: string;             // hash para validar autenticidade
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -60,7 +60,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     });
 
     const fastLogin = useCallback(async () => {
-        if (document.cookie.split(';').some((item) => item.trim().startsWith('session'))){
+        if (document.cookie.split(';').some((item) => item.trim().startsWith('session'))) {
             try {
                 setState(prev => ({ ...prev, loading: true, error: null }));
                 const response = await backendService.fastLogin();
@@ -77,6 +77,14 @@ export function AuthProvider({ children }: AuthProviderProps) {
                     error: error instanceof Error ? error.message : 'Erro ao fazer login',
                 }));
             }
+        } else {
+            setState(prev => ({
+                ...prev,
+                loading: false,
+                user: null,
+                isAuthenticated: false,
+                error: null,
+            }));
         }
     }, []);
 
@@ -103,7 +111,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     const loginWithGoogle = useCallback(async (idToken: string) => {
         try {
             setState(prev => ({ ...prev, loading: true, error: null }));
-            const response = await backendService.loginWithGoogle(idToken);       
+            const response = await backendService.loginWithGoogle(idToken);
             setState({
                 isAuthenticated: true,
                 user: response.user,
@@ -138,7 +146,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
         }
     }, []);
 
-    const logout = useCallback(async() => {
+    const logout = useCallback(async () => {
         setState(prev => ({ ...prev, loading: true, error: null }));
         const response = await backendService.logout();
         if (!response.error) {
@@ -193,7 +201,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
         }
     }, []);
 
-    const updateUserName = useCallback(async(userName:string) => {
+    const updateUserName = useCallback(async (userName: string) => {
         try {
             setState(prev => ({ ...prev, loading: true, error: null }));
             const response = await backendService.updateUserName(userName);
@@ -215,7 +223,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
         }
     }, [])
 
-    const updateTelegramChatId = useCallback(async(telegramUser: TelegramUser) => {
+    const updateTelegramChatId = useCallback(async (telegramUser: TelegramUser) => {
         try {
             setState(prev => ({ ...prev, loading: true, error: null }));
             const response = await backendService.updateTelegramChatId(telegramUser);
@@ -261,10 +269,10 @@ export function AuthProvider({ children }: AuthProviderProps) {
     }, []);
 
     useEffect(() => {
-        fastLogin();
-        if (state.user) {
-            //console.log(`estado do useEffect: ${state.user}`);
-        }
+        const runFastLogin = async () => {
+            await fastLogin();
+        };
+        runFastLogin();
     }, [fastLogin]);
 
     const value = {

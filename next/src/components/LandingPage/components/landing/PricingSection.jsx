@@ -128,7 +128,6 @@ const PricingSection = ({ cardVariants, staggerContainer, handleFeatureClick, se
     });
 
 
-    if (loading) return null;
     return (
         <section id="pricing" className="py-20 overflow-hidden">
             <div className="container mx-auto px-6">
