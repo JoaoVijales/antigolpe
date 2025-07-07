@@ -86,19 +86,24 @@ class UserProfileService():
 
     def create_user_checkout(self):
         Plans = PlanService()
+        logger = logging.getLogger('myapp')
         # Validação de e-mail vazio
         if not self.email or self.email.strip() == "":
+            logger.error("Tentativa de criar usuário com e-mail vazio.")
             raise Exception("E-mail não pode ser vazio ao criar usuário.")
         # Checagem por UID
         user = self.get_user_profile_by_uid()
         if user:
+            logger.info(f"Usuário já existe para UID: {self.uid}")
             return user
         # Checagem por email_hash
         email_hash = hash_phone_number(self.email)
         user_by_email_hash = UserProfile.objects.filter(email_hash=email_hash).first()
         if user_by_email_hash:
+            logger.info(f"Usuário já existe para email_hash: {email_hash}")
             return user_by_email_hash
         try:
+            logger.info(f"Criando usuário com UID: {self.uid}, email_hash: {email_hash}, email: {self.email}")
             user = UserProfile.objects.create(
                 firebase_uid=self.uid,
                 type_user='user',
@@ -107,6 +112,13 @@ class UserProfileService():
                 email_hash=email_hash,
             )
             user.save()
+            logger.info(f"Usuário criado: {user} (UID: {user.firebase_uid})")
+            # Tente buscar o usuário logo após salvar
+            user_check = UserProfile.objects.filter(firebase_uid=self.uid).first()
+            if not user_check:
+                logger.error(f"Usuário NÃO encontrado após criação! UID: {self.uid}")
+            else:
+                logger.info(f"Usuário encontrado após criação: {user_check}")
             searchs = Searchs.objects.create(
                 limit=user.plan.search_limit,
                 user=user,
@@ -114,8 +126,10 @@ class UserProfileService():
                 searchs=0
             )
             searchs.save()
+            logger.info(f"Searchs criado para usuário UID: {user.firebase_uid}")
             return user
         except Exception as e:
+            logger.error(f"Erro ao salvar no banco de dados o usuário: {e}")
             raise Exception(f"Erro ao salvar no banco de dados o usuário: {e}")
     
     def create_user_telegram(self):
