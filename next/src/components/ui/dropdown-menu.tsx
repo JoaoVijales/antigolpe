@@ -84,10 +84,6 @@ const DropdownMenuContent = React.forwardRef<HTMLDivElement, DropdownMenuContent
 )
 DropdownMenuContent.displayName = DropdownMenuPrimitive.Content.displayName
 
-interface DropdownMenuItemProps extends React.HTMLAttributes<HTMLDivElement> {
-  inset?: boolean
-}
-
 const DropdownMenuItem = React.forwardRef<
   HTMLDivElement,
   RadixDropdownMenuItemProps & { inset?: boolean }
@@ -187,9 +183,7 @@ const DropdownMenuSeparator = React.forwardRef<HTMLDivElement, React.HTMLAttribu
 )
 DropdownMenuSeparator.displayName = DropdownMenuPrimitive.Separator.displayName
 
-interface DropdownMenuShortcutProps extends React.HTMLAttributes<HTMLSpanElement> {}
-
-const DropdownMenuShortcut = React.forwardRef<HTMLSpanElement, DropdownMenuShortcutProps>(
+const DropdownMenuShortcut = React.forwardRef<HTMLSpanElement, React.HTMLAttributes<HTMLSpanElement>>(
   ({ className, ...props }, ref) => (
     <span
       ref={ref}

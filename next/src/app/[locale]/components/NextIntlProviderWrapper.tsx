@@ -3,7 +3,8 @@ import { IntlProvider } from 'next-intl';
 
 interface NextIntlProviderWrapperProps {
   children: ReactNode;
-  messages: any;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  messages: Record<string, any>;
   locale: string;
   timeZone?: string;
 }

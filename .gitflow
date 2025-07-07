@@ -1,0 +1,24 @@
+[gitflow "branch"]
+	master = main
+	develop = develop
+
+[gitflow "prefix"]
+	feature = feature/
+	release = release/
+	hotfix = hotfix/
+	support = support/
+	versiontag = v
+
+[gitflow "path"]
+	hooks = .git/hooks
+
+[gitflow "local"]
+	REPOSITORY_NAME = antigolpe
+	PROJECT_NAME = AntiGolpe
+	MAIN_BRANCH = main
+	DEVELOP_BRANCH = develop
+	FEATURE_PREFIX = feature/
+	RELEASE_PREFIX = release/
+	HOTFIX_PREFIX = hotfix/
+	SUPPORT_PREFIX = support/
+	VERSION_TAG_PREFIX = v 

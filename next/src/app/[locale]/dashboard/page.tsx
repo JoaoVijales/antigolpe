@@ -1,7 +1,7 @@
 "use client"
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import { motion, MotionProps } from 'framer-motion';
-import { LayoutDashboard, AlertTriangle, ShieldCheck, BarChart3, Settings, LogOut, UserCircle, MessageSquare, HelpCircle, ShieldAlert } from 'lucide-react';
+import { LayoutDashboard, Settings, LogOut, MessageSquare, ShieldAlert } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import DashboardHeader from '@/components/dashboard/DashboardHeader';
 import WelcomeSection from '@/components/dashboard/WelcomeSection';
@@ -11,8 +11,6 @@ import { useAuthContext } from '@/context/AuthContext';
 import { useRouter } from 'next/navigation';
 import { handleFeatureClick } from '../utils/handleFeatureClick';
 import { Toaster } from '@/components/ui/toaster';
-import PageLoader from '../PageLoader/PageLoader';
-import type { HTMLAttributes } from "react";
 
 interface CustomMotionProps extends MotionProps {
   className: string;
@@ -23,24 +21,17 @@ const DashboardPage = () => {
     const {user, loading } = useAuthContext();
     const [userName, setUserName] = useState('');
     const [plan, setPlan] = React.useState('Gratuito');;
-    const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
-    const [authModalInitialTab, setAuthModalInitialTab] = useState('login');
+    
 
     const sidebarNavItems = [
         { icon: <LayoutDashboard className="w-5 h-5" />, label: "Visão Geral", action: () => router.push('/dashboard') },
-        // { icon: <AlertTriangle className="w-5 h-5" />, label: "Alertas Recentes", action: () => handleFeatureClick("Alertas Recentes") },
-        // { icon: <ShieldCheck className="w-5 h-5" />, label: "Verificações", action: () => handleFeatureClick("Verificações") },
-        // { icon: <BarChart3 className="w-5 h-5" />, label: "Estatísticas", action: () => handleFeatureClick("Estatísticas") },
         { icon: <Settings className="w-5 h-5" />, label: "Configurações", action: () => router.push('/profile') },
         { icon: <MessageSquare className="w-5 h-5" />, label: "Feedback", action: () => router.push('/feedback') },
     ];
 
-    const openAuthModal = (tab = 'login') => {
-        setAuthModalInitialTab(tab);
-        setIsAuthModalOpen(true);
-    };
+    
 
-    const updatePlan = () => {
+    const updatePlan = useCallback(() => {
         if (user) {
             if (user.plan) {
                 if (user.plan === 'Free') {
@@ -52,26 +43,20 @@ const DashboardPage = () => {
                 }
             }
         }
-    }
+    }, [user, setPlan]);
 
     useEffect(() => {
         if (!loading && !user) {
-            openAuthModal();
             router.push('/')
         } else if (user) {
             setUserName(user?.displayName || user.email?.split('@')[0] || 'Usuário');
             updatePlan()
-            setIsAuthModalOpen(false);
         }
 
-    }, [user, loading, router]);
+    }, [user, loading, router, updatePlan]);
 
     const MotionAside = motion<CustomMotionProps>(`aside`);
     const MotionDiv = motion<CustomMotionProps>('div');
-
-    if (loading || !user) {
-        //return <PageLoader />
-    }
 
     return (
         <div className="flex h-screen bg-background text-foreground">

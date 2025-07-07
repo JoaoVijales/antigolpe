@@ -1,17 +1,14 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import styles from './page.module.css';
-import Header from '@/components/LandingPage/components/landing/Header';
 import { handleFeatureClick } from '../utils/handleFeatureClick';
-import { handleSignOut } from '../utils/handleSignOut';
 import { useAuthContext } from '@/context/AuthContext';
 
 
 import React from 'react';
 import { motion, MotionProps } from 'framer-motion';
-import { LayoutDashboard, AlertTriangle, ShieldCheck, BarChart3, Settings, LogOut, UserCircle, MessageSquare, Send, ShieldAlert } from 'lucide-react';
+import { LayoutDashboard, Settings, LogOut, MessageSquare, Send, ShieldAlert } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import  {Label}  from '@/components/ui/label';

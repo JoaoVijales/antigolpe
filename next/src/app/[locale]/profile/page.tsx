@@ -5,7 +5,7 @@ import { handleFeatureClick } from '../utils/handleFeatureClick';
 import { useAuthContext } from '@/context/AuthContext';
 import React from 'react';
 import { motion, MotionProps } from 'framer-motion';
-import { LayoutDashboard, AlertTriangle, ShieldCheck, BarChart3, Settings, LogOut, MessageSquare, User, Smartphone, Lock, CreditCard, ShieldAlert } from 'lucide-react';
+import { LayoutDashboard, Settings, LogOut, MessageSquare, ShieldAlert } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import DashboardHeader from '@/components/dashboard/DashboardHeader';
 import ProfileContent from '@/components/profile/ProfileContent';

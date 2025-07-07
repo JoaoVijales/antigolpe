@@ -15,7 +15,6 @@ import { Toaster } from '@/components/ui/toaster';
 import Script from 'next/script';
 import { useEffect } from 'react';
 import {FB_PIXEL_ID, fbq} from "@/lib/fpixel";
-import BannerTimer from '@/components/LandingPage/components/landing/BannerTimer';
 
 function App() {
     const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);

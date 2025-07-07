@@ -1,0 +1,123 @@
+# --- SISTEMA OPERACIONAL ---
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Icon?
+Desktop.ini
+
+# --- AMBIENTE DE DESENVOLVIMENTO ---
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+*.code-workspace
+
+# --- LOGS E TEMPORÁRIOS ---
+*.log
+*.tmp
+*.temp
+*.bak
+*.old
+*.orig
+*.swp
+*.swn
+*.swo
+*.pid
+
+# --- DOCKER ---
+**/docker-compose.override.yml
+**/docker-compose.local.yml
+**/.env
+**/.env.*
+**/docker.env
+**/Dockerfile.*
+**/docker-compose*.yml
+
+# --- NGINX ---
+**/nginx/logs/
+**/nginx/conf.d/*.conf~
+
+# --- DJANGO ---
+**/db.sqlite3
+**/db.sqlite3-journal
+**/media/
+**/staticfiles/
+**/static/
+**/__pycache__/
+**/*.py[cod]
+**/*.pyo
+**/*.pyd
+**/.Python
+**/env/
+**/venv/
+**/.venv/
+**/env.bak/
+**/venv.bak/
+**/.mypy_cache/
+**/.pytest_cache/
+**/.coverage
+**/htmlcov/
+**/.tox/
+**/.hypothesis/
+**/.cache/
+**/local_settings.py
+**/settings/local.py
+**/settings/dev.py
+
+# --- PHP ---
+**/vendor/
+**/composer.lock
+**/.phpunit.result.cache
+
+# --- NODE.JS / NEXT.JS / REACT ---
+**/node_modules/
+**/npm-debug.log*
+**/yarn-debug.log*
+**/yarn-error.log*
+**/package-lock.json
+**/yarn.lock
+**/.next/
+**/out/
+**/.env.local
+**/.env.development
+**/.env.test
+**/.env.production
+**/.eslintcache
+**/.parcel-cache/
+**/.turbo/
+**/.vercel/
+**/.cache/
+**/coverage/
+**/.nyc_output/
+
+# --- OUTROS ARQUIVOS SENSÍVEIS ---
+**/*.env(venv) PS C:\mobile_aura\AntiGolpe\django> python --version
+Python 3.13.2
+**/*.secret
+**/*.key
+**/*.pem
+**/*.crt
+**/*.p12
+**/*.pfx
+**/*.cert
+**/*.db
+**/*.sqlite
+**/*.sqlite3
+
+# --- TESTES ---
+**/test-output/
+**/test-results/
+**/coverage/
+**/*.lcov
+
+# --- EXCEÇÕES IMPORTANTES (mantenha arquivos necessários) ---
+!nginx/conf.d/default.conf
+!docker-compose.yml
+!Dockerfile
+
+# --- PERSONALIZE ABAIXO CASO NECESSÁRIO ---
+# Adicione ou remova regras conforme a necessidade do seu projeto
+/temp

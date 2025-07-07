@@ -1,0 +1,85 @@
+name: Docker Build & Deploy
+
+on:
+  push:
+    branches: [ main, develop ]
+    paths: [ 'django/**', 'next/**', 'docker-compose.yml', '.github/workflows/docker-build.yml' ]
+  pull_request:
+    branches: [ main, develop ]
+    paths: [ 'django/**', 'next/**', 'docker-compose.yml', '.github/workflows/docker-build.yml' ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    container:
+      image: debian:bullseye-slim
+      options: --user root
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Set up Docker Buildx
+      uses: docker/setup-buildx-action@v3
+
+    - name: Build and test Django
+      run: |
+        cd django
+        docker build -t antigolpe-django:test .
+        docker run --rm antigolpe-django:test python manage.py test
+
+    - name: Build and test Next.js
+      run: |
+        cd next
+        docker build -t antigolpe-nextjs:test .
+        docker run --rm antigolpe-nextjs:test npm run test
+
+    - name: Test Docker Compose
+      run: |
+        docker-compose -f docker-compose.yml config
+
+  deploy-staging:
+    runs-on: ubuntu-latest
+    container:
+      image: debian:bullseye-slim
+      options: --user root
+    needs: build-and-test
+    if: github.ref == 'refs/heads/develop'
+    environment: staging
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Deploy to staging
+      run: |
+        echo "Deploying to staging environment..."
+        # Aqui você pode adicionar comandos específicos para deploy em staging
+        # Por exemplo: docker-compose -f docker-compose.staging.yml up -d
+
+    - name: Notify deployment
+      run: |
+        echo "Staging deployment completed successfully!"
+
+  deploy-production:
+    runs-on: ubuntu-latest
+    container:
+      image: debian:bullseye-slim
+      options: --user root
+    needs: build-and-test
+    if: github.ref == 'refs/heads/main'
+    environment: production
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Deploy to production
+      run: |
+        echo "Deploying to production environment..."
+        # Aqui você pode adicionar comandos específicos para deploy em produção
+        # Por exemplo: docker-compose -f docker-compose.prod.yml up -d
+
+    - name: Notify deployment
+      run: |
+        echo "Production deployment completed successfully!" 

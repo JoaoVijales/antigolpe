@@ -18,10 +18,7 @@ interface AuthState {
     error: string | null;
 }
 
-interface Logout {
-    mensage: boolean;
-    error?: string;
-}
+
 
 interface AuthContextType extends AuthState {
     login: (idToken: string) => Promise<void>;
@@ -265,7 +262,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
         if (state.user) {
             //console.log(`estado do useEffect: ${state.user}`);
         }
-    }, [fastLogin]);
+    }, [fastLogin, state.user]);
 
     const value = {
         ...state,

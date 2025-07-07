@@ -1,8 +1,6 @@
 // services/backendService.ts
 
-import { Auth } from 'firebase/auth';
 import { ApiService } from './apiService';
-import { promises } from 'dns';
 
 export interface AuthResponse {
     success: boolean;
@@ -146,7 +144,7 @@ class BackendService {
         return response as ProfileResponse;
     }
 
-    async createCheckoutSession(plan:string, coin:string, fbp:any, fbclid:any): Promise<createCheckoutResponse> {
+    async createCheckoutSession(plan:string, coin:string, fbp:string | undefined, fbclid:string | undefined): Promise<createCheckoutResponse> {
         await this.getCsrfToken();
         const response = await ApiService.apiFetch(`${this.backendUrl}/checkout/`, {
             method: 'POST',

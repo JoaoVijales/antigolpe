@@ -60,13 +60,16 @@ Se não houver dados suficientes, use "Inconclusivo".
                 prompt_template = """Analise o link abaixo:
 
 🔗 Link: {link}
-Idiomna resposta: {language}
 
 ---
 🔍 Classificação: [Seguro | Suspeito | Golpe | Inconclusivo]  
 💬 Motivo: [Explique brevemente]  
-✅ Recomendação: [O que o usuário deve fazer]  
----"""
+✅ Recomendação: [O que o usuário deve fazer] 
+
+---
+
+Idioma da resposta: {language}
+"""
                 logger.info("Nenhum prompt template ativo encontrado. Usando prompt padrão.")
             except PromptTemplate.MultipleObjectsReturned:
                 active_prompts = PromptTemplate.objects.filter(is_active=True)

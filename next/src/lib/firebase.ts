@@ -1,4 +1,4 @@
-import { initializeApp, getApps, getApp, FirebaseApp, deleteApp, FirebaseAppSettings } from 'firebase/app';
+import { initializeApp, getApps, getApp, FirebaseApp, deleteApp } from 'firebase/app';
 import { getAuth, GoogleAuthProvider } from 'firebase/auth';
 
 
