@@ -178,6 +178,7 @@ const AuthModal = ({ isOpen, onOpenChange, initialTab = "login", selectedPlan })
                     route.push("/dashboard");
                 }
             } else {
+                onOpenChange(false);
                 route.push('/')
             }
 
