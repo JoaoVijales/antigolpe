@@ -11,7 +11,7 @@ import BannerTimer from './BannerTimer';
 
 const PricingSection = ({ cardVariants, staggerContainer, handleFeatureClick, setSelectedPlan, openAuthModal }) => {
     const route = useRouter();
-    const { user } = useAuthContext();
+    const { user, loading } = useAuthContext();
     const ref = useRef(null);
     const hasTracked = useRef(false);
 
@@ -127,6 +127,8 @@ const PricingSection = ({ cardVariants, staggerContainer, handleFeatureClick, se
         origem: 'landing_page',
     });
 
+
+    if (loading) return null;
     return (
         <section id="pricing" className="py-20 overflow-hidden">
             <div className="container mx-auto px-6">
