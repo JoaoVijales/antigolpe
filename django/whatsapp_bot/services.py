@@ -1,7 +1,7 @@
 from .models import UserProfile, Plan, Searchs, CodeAssert, User_Error
 from datetime import datetime
 from firebase_admin import auth
-from .utils import decrypt_data, encrypt_data, hash_phone_number
+from .utils import decrypt_data, encrypt_data, hash_phone_number, hash_email
 import re
 import logging
 
@@ -97,7 +97,7 @@ class UserProfileService():
             logger.info(f"Usuário já existe para UID: {self.uid}")
             return user
         # Checagem por email_hash
-        email_hash = hash_phone_number(self.email)
+        email_hash = hash_email(self.email)
         user_by_email_hash = UserProfile.objects.filter(email_hash=email_hash).first()
         if user_by_email_hash:
             logger.info(f"Usuário já existe para email_hash: {email_hash}")
@@ -370,7 +370,7 @@ class UserProfileService():
     
     def get_user_by_email(self):
         try:
-            email_hash= hash_phone_number(self.email)
+            email_hash = hash_email(self.email)
             user = UserProfile.objects.get(email_hash=email_hash)
             if user:
                 return user

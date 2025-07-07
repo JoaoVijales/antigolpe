@@ -14,6 +14,13 @@ import requests
 # A chave deve ser mantida em segredo e não versionada.
 
 
+def hash_email(email):
+    """Calcula o hash SHA-256 do e-mail normalizado (lowercase, sem espaços extras)."""
+    if not email:
+        email = ''
+    normalized_email = email.strip().lower()
+    hashed_email = hashlib.sha256(normalized_email.encode()).hexdigest()
+    return hashed_email
 
 def normalize_phone_number(phone_number):
     """Remove caracteres não numéricos do número de telefone."""
