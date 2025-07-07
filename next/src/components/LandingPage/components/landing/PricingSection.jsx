@@ -13,7 +13,6 @@ const PricingSection = ({ cardVariants, staggerContainer, handleFeatureClick, se
     const route = useRouter();
     const { user, loading } = useAuthContext();
     const ref = useRef(null);
-    const hasTracked = useRef(false);
 
     const setPlan = async (plan) => {
         //console.log("setPlan recebe: ", plan)
