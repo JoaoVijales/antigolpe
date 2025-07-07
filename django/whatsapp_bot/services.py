@@ -3,6 +3,7 @@ from datetime import datetime
 from firebase_admin import auth
 from .utils import decrypt_data, encrypt_data, hash_phone_number
 import re
+import logging
 
 
 class FirebaseService():
@@ -270,21 +271,31 @@ class UserProfileService():
             return False
     
     def get_user_searchs_by_uid(self):
+        logger = logging.getLogger('myapp')
         user = self.get_user_profile_by_uid()
         if user:
+            logger.info(f'get_user_searchs_by_uid - Buscando Searchs para user: {user.firebase_uid}')
             searchs = user.searchs.order_by('-created_at').first()
             if searchs:
+                logger.info(f'get_user_searchs_by_uid - Searchs encontrado para user: {user.firebase_uid}, mês: {searchs.month}, limite: {searchs.limit}, usados: {searchs.searchs}')
                 return searchs
             else:
-                searchs = Searchs.objects.create(
-                    limit=user.plan.search_limit,
-                    user=user,
-                    month=datetime.now().month,
-                    searchs=0
-                )
-                searchs.save()
-                return searchs
+                logger.info(f'get_user_searchs_by_uid - Nenhum Searchs encontrado para user: {user.firebase_uid}, criando novo.')
+                try:
+                    searchs = Searchs.objects.create(
+                        limit=user.plan.search_limit,
+                        user=user,
+                        month=datetime.now().month,
+                        searchs=0
+                    )
+                    searchs.save()
+                    logger.info(f'get_user_searchs_by_uid - Novo Searchs criado para user: {user.firebase_uid}, mês: {searchs.month}, limite: {searchs.limit}')
+                    return searchs
+                except Exception as e:
+                    logger.error(f'get_user_searchs_by_uid - Erro ao criar Searchs para user: {user.firebase_uid}: {e}')
+                    return None
         else:
+            logger.error('get_user_searchs_by_uid - Usuário não encontrado.')
             return None
         
     def verify_user_searchs_limit(self):
