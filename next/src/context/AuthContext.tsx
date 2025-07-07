@@ -55,7 +55,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     const [state, setState] = useState<AuthState>({
         isAuthenticated: false,
         user: null,
-        loading: false,
+        loading: true,
         error: null,
     });
 
