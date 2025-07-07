@@ -14,11 +14,11 @@ const PricingSection = ({ cardVariants, staggerContainer, handleFeatureClick, se
     const route = useRouter();
     const { user } = useAuthContext();
     const ref = useRef(null);
-    const hasTracked = useRef(false);
     const t = useTranslations('PricingSection');
 
     const setPlan = async (plan) => {
         //console.log("setPlan recebe: ", plan)
+        setSelectedPlan(plan);
         window.gtag('event', 'click_botao', {
             event_category: 'Interacao',
             event_label: `botao price => ${plan.ref}`,
@@ -40,7 +40,6 @@ const PricingSection = ({ cardVariants, staggerContainer, handleFeatureClick, se
                     }
                 }
             } else {
-                setSelectedPlan(plan);
                 openAuthModal();
             }
         } else {
@@ -115,6 +114,7 @@ const PricingSection = ({ cardVariants, staggerContainer, handleFeatureClick, se
     usePixelObserver(ref, 'view_pricing', {
         origem: 'landing_page',
     });
+
 
     return (
         <section id="pricing" className="py-20 overflow-hidden">

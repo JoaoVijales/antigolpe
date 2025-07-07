@@ -29,6 +29,10 @@ def user_register(request):
             firebaseService = FirebaseService(firebase_token)
             uid, email = firebaseService.verify_firebase_token()
 
+            if not email or email.strip() == "":
+                logger.error('user_register - E-mail vazio, não é possível registrar usuário.')
+                return JsonResponse({'error': 'E-mail não pode ser vazio.'}, status=400)
+
             userProfileService = UserProfileService(uid, email)
             user_exists = userProfileService.get_user_profile_by_uid()
             if not user_exists:
@@ -94,6 +98,10 @@ def user_login_google(request):
             firebaseService = FirebaseService(firebase_token)
             uid, email = firebaseService.verify_firebase_token()
             logger.info(f'user_login_google - Token verificado para uid: {uid}, email: {email}')
+
+            if not email or email.strip() == "":
+                logger.error('user_login_google - E-mail vazio, não é possível criar usuário.')
+                return JsonResponse({'error': 'E-mail não pode ser vazio.'}, status=400)
 
             userProfileService = UserProfileService(uid=uid, email=email)
             logger.info('user_login_google - Instanciado UserProfileService')

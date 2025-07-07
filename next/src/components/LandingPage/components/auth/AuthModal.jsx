@@ -1,5 +1,5 @@
 'use client'
-import React, { useState, useEffect} from 'react';
+import React, { useState, useEffect } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogOverlay } from '@/components/LandingPage/components/ui/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/LandingPage/components/ui/tabs';
 import { Button } from '@/components/LandingPage/components/ui/button';
@@ -26,20 +26,19 @@ const AuthModal = ({ isOpen, onOpenChange, initialTab = "login", selectedPlan })
     const [password, setPassword] = useState('');
     const [confirmPassword, setConfirmPassword] = useState('');
     const [mensageError, setMensageError] = useState('');
-    const { register, login, loginWithGoogle } = useAuthContext();
+    const { register, login, loginWithGoogle, user, loading } = useAuthContext();
     const route = useRouter();
-    const { user, loading } = useAuthContext()
+
 
     async function checkoutRedirect(plan) {
-        // if (typeof window !== 'undefined' && window.fbq) {
-        //     window.fbq('track', 'Purchase', {
-        //         origem: `popup_${initialTab}`,
-        //         value: plan.value,
-        //         currency: 'BRL',
-        //         content_name: plan.ref,
-        //     });
-        // }
-
+        if (typeof window !== 'undefined' && window.fbq) {
+            window.fbq('track', 'InitiateCheckout', {
+                origem: `popup_${initialTab}`,
+                value: plan.value,
+                currency: 'BRL',
+                content_name: plan.ref,
+            });
+        }
         const fbp = document.cookie.match(/_fbp=([^;]+)/)?.[1] || null;
         const urlParams = new URLSearchParams(window.location.search);
         const fbclid = urlParams.get('fbclid');
@@ -64,20 +63,46 @@ const AuthModal = ({ isOpen, onOpenChange, initialTab = "login", selectedPlan })
             const token = await firebaseUser.getIdToken();
 
             if (activeTab == 'register') {
-                await register(token);
-                if (selectedPlan) {
-                    if (selectedPlan != "Free") {
-                        await checkoutRedirect(selectedPlan)
-                    } else {
-                        route.push("https://t.me/ECiladaBot")
+                const response = await register(token);
+                if (response) {
+                    const { user } = response;
+                    if (!user) {
+                        setMensageError("Erro ao autenticar com o backend. Por favor, tente novamente.");
+                        toast({
+                            title: "Erro de Autenticação",
+                            description: "Erro ao autenticar com o backend. Por favor, tente novamente.",
+                            variant: "destructive",
+                        });
+                        return;
                     }
-                } else {
-                    route.push('/')
+                    if (selectedPlan) {
+                        if (selectedPlan != "Free") {
+                            await checkoutRedirect(selectedPlan)
+                        } else {
+                            route.push("https://t.me/ECiladaBot")
+                        }
+                    } else {
+                        const section = document.getElementById("pricing");
+                        if (section) {
+                            section.scrollIntoView({ behavior: 'smooth' });
+                        }
+                    }
                 }
+
             }
             if (activeTab == 'login') {
-                await login(token);
-                if (user) {
+                const response = await login(token);
+                if (response) {
+                    const { user } = response;
+                    if (!user) {
+                        setMensageError("Erro ao autenticar com o backend. Por favor, tente novamente.");
+                        toast({
+                            title: "Erro de Autenticação",
+                            description: "Erro ao autenticar com o backend. Por favor, tente novamente.",
+                            variant: "destructive",
+                        });
+                        return;
+                    }
                     if (user?.plan == "Free") {
                         if (selectedPlan) {
                             if (selectedPlan != "Free") {
@@ -86,13 +111,14 @@ const AuthModal = ({ isOpen, onOpenChange, initialTab = "login", selectedPlan })
                                 route.push("https://t.me/ECiladaBot")
                             }
                         } else {
-                            route.push('/')
+                            const section = document.getElementById("pricing");
+                            if (section) {
+                                section.scrollIntoView({ behavior: 'smooth' });
+                            }
                         }
                     } else {
                         route.push("/dashboard");
                     }
-                } else {
-                    route.push('/')
                 }
 
             }
@@ -163,24 +189,43 @@ const AuthModal = ({ isOpen, onOpenChange, initialTab = "login", selectedPlan })
         try {
             const result = await signInWithPopup(auth, googleProvider);
             const token = await result.user.getIdToken();
-            await loginWithGoogle(token);
+            const response = await loginWithGoogle(token);
             toast({
                 title: "Login com Google efetuado!",
                 description: "Bem-vindo(a) ao É Cilada, Bot!",
                 className: "bg-green-500 text-white border-green-600"
             });
-            onOpenChange(false)
+            if (!response) {
+                setMensageError("Erro ao autenticar com o backend. Por favor, tente novamente.");
+                return;
+            }
+            const { user } = response;
             if (user) {
+                onOpenChange(false);
                 if (user?.plan == "Free") {
                     if (selectedPlan) {
-                        await checkoutRedirect(selectedPlan)
+                        if (selectedPlan != "Free") {
+                            await checkoutRedirect(selectedPlan);
+                        } else {
+                            route.push("https://t.me/ECiladaBot");
+                        }
+                    } else {
+                        const section = document.getElementById("pricing");
+                        if (section) {
+                            section.scrollIntoView({ behavior: 'smooth' });
+                        }
                     }
-                }
-                else if (user?.plan != "Free") {
+                } else if (user?.plan == "Basic" || user?.plan == "Pro") {
                     route.push("/dashboard");
                 }
             } else {
-                route.push('/')
+                setMensageError("Usuário não encontrado no backend. Por favor, tente novamente.");
+                toast({
+                    title: "Erro de Autenticação",
+                    description: "Usuário não encontrado no backend. Por favor, tente novamente.",
+                    variant: "destructive",
+                });
+                return;
             }
 
         } catch (error) {

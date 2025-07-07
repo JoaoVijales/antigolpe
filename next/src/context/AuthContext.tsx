@@ -1,6 +1,6 @@
 'use client';
 import React, { createContext, useContext, useState, ReactNode, useCallback, useEffect } from 'react';
-import { backendService } from '@/services/backendService';
+import { AuthResponse, backendService } from '@/services/backendService';
 
 interface AuthState {
     isAuthenticated: boolean;
@@ -21,9 +21,9 @@ interface AuthState {
 
 
 interface AuthContextType extends AuthState {
-    login: (idToken: string) => Promise<void>;
-    loginWithGoogle: (idToken: string) => Promise<void>;
-    register: (idToken: string) => Promise<void>;
+    login: (idToken: string) => Promise<AuthResponse | null>;
+    loginWithGoogle: (idToken: string) => Promise<AuthResponse | null>;
+    register: (idToken: string) => Promise<AuthResponse | null>;
     logout: () => void;
     updatePhone: (phoneNumber: string) => Promise<void>;
     verifyPhone: (code: string) => Promise<void>;
@@ -33,13 +33,13 @@ interface AuthContextType extends AuthState {
 }
 
 export interface TelegramUser {
-  id: number;               // chat_id do usuário
-  first_name: string;       // nome
-  last_name?: string;       // sobrenome (opcional)
-  username?: string;        // @username (opcional)
-  photo_url?: string;       // URL da foto de perfil (opcional)
-  auth_date: number;        // timestamp unix da autenticação
-  hash: string;             // hash para validar autenticidade
+    id: number;               // chat_id do usuário
+    first_name: string;       // nome
+    last_name?: string;       // sobrenome (opcional)
+    username?: string;        // @username (opcional)
+    photo_url?: string;       // URL da foto de perfil (opcional)
+    auth_date: number;        // timestamp unix da autenticação
+    hash: string;             // hash para validar autenticidade
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -52,12 +52,12 @@ export function AuthProvider({ children }: AuthProviderProps) {
     const [state, setState] = useState<AuthState>({
         isAuthenticated: false,
         user: null,
-        loading: false,
+        loading: true,
         error: null,
     });
 
     const fastLogin = useCallback(async () => {
-        if (document.cookie.split(';').some((item) => item.trim().startsWith('session'))){
+        if (document.cookie.split(';').some((item) => item.trim().startsWith('session'))) {
             try {
                 setState(prev => ({ ...prev, loading: true, error: null }));
                 const response = await backendService.fastLogin();
@@ -74,10 +74,18 @@ export function AuthProvider({ children }: AuthProviderProps) {
                     error: error instanceof Error ? error.message : 'Erro ao fazer login',
                 }));
             }
+        } else {
+            setState(prev => ({
+                ...prev,
+                loading: false,
+                user: null,
+                isAuthenticated: false,
+                error: null,
+            }));
         }
     }, []);
 
-    const login = useCallback(async (idToken: string) => {
+    const login = useCallback(async (idToken: string): Promise<AuthResponse | null> => {
         try {
             setState(prev => ({ ...prev, loading: true, error: null }));
             const response = await backendService.login(idToken);
@@ -88,35 +96,41 @@ export function AuthProvider({ children }: AuthProviderProps) {
                 loading: false,
                 error: null,
             });
+            return response;
         } catch (error) {
             setState(prev => ({
                 ...prev,
                 loading: false,
                 error: error instanceof Error ? error.message : 'Erro ao fazer login',
             }));
+            return null;
         }
     }, []);
 
-    const loginWithGoogle = useCallback(async (idToken: string) => {
+    const loginWithGoogle = useCallback(async (idToken: string): Promise<AuthResponse | null> => {
         try {
             setState(prev => ({ ...prev, loading: true, error: null }));
-            const response = await backendService.loginWithGoogle(idToken);       
+            const response = await backendService.loginWithGoogle(idToken);
+            const user = response.user;
             setState({
                 isAuthenticated: true,
-                user: response.user,
+                user: user,
                 loading: false,
                 error: null,
             });
+            return response;
         } catch (error) {
             setState(prev => ({
                 ...prev,
                 loading: false,
                 error: error instanceof Error ? error.message : 'Erro ao fazer login com Google',
             }));
+            return null;
         }
+        
     }, []);
 
-    const register = useCallback(async (idToken: string) => {
+    const register = useCallback(async (idToken: string): Promise<AuthResponse | null> => {
         try {
             setState(prev => ({ ...prev, loading: true, error: null }));
             const response = await backendService.register(idToken);
@@ -126,16 +140,18 @@ export function AuthProvider({ children }: AuthProviderProps) {
                 loading: false,
                 error: null,
             });
+            return response;
         } catch (error) {
             setState(prev => ({
                 ...prev,
                 loading: false,
                 error: error instanceof Error ? error.message : 'Erro ao registrar',
             }));
+            return null;
         }
     }, []);
 
-    const logout = useCallback(async() => {
+    const logout = useCallback(async () => {
         setState(prev => ({ ...prev, loading: true, error: null }));
         const response = await backendService.logout();
         if (!response.error) {
@@ -190,7 +206,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
         }
     }, []);
 
-    const updateUserName = useCallback(async(userName:string) => {
+    const updateUserName = useCallback(async (userName: string) => {
         try {
             setState(prev => ({ ...prev, loading: true, error: null }));
             const response = await backendService.updateUserName(userName);
@@ -212,7 +228,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
         }
     }, [])
 
-    const updateTelegramChatId = useCallback(async(telegramUser: TelegramUser) => {
+    const updateTelegramChatId = useCallback(async (telegramUser: TelegramUser) => {
         try {
             setState(prev => ({ ...prev, loading: true, error: null }));
             const response = await backendService.updateTelegramChatId(telegramUser);
@@ -258,11 +274,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
     }, []);
 
     useEffect(() => {
-        fastLogin();
-        if (state.user) {
-            //console.log(`estado do useEffect: ${state.user}`);
-        }
-    }, [fastLogin, state.user]);
+        const runFastLogin = async () => {
+            await fastLogin();
+        };
+        runFastLogin();
+    }, [fastLogin]);
 
     const value = {
         ...state,

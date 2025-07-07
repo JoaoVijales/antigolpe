@@ -1,8 +1,9 @@
 from .models import UserProfile, Plan, Searchs, CodeAssert, User_Error
 from datetime import datetime
 from firebase_admin import auth
-from .utils import decrypt_data, encrypt_data, hash_phone_number
+from .utils import decrypt_data, encrypt_data, hash_phone_number, hash_email
 import re
+import logging
 
 
 class FirebaseService():
@@ -85,30 +86,51 @@ class UserProfileService():
 
     def create_user_checkout(self):
         Plans = PlanService()
+        logger = logging.getLogger('myapp')
+        # Validação de e-mail vazio
+        if not self.email or self.email.strip() == "":
+            logger.error("Tentativa de criar usuário com e-mail vazio.")
+            raise Exception("E-mail não pode ser vazio ao criar usuário.")
+        # Checagem por UID
         user = self.get_user_profile_by_uid()
         if user:
+            logger.info(f"Usuário já existe para UID: {self.uid}")
             return user
-        else:
-            try:
-                
-                user = UserProfile.objects.create(
-                    firebase_uid=self.uid,
-                    type_user='user',
-                    plan=Plans.get_plan(self.plan),
-                    email_encrypted=encrypt_data(self.email),
-                    email_hash=hash_phone_number(self.email),
-                )
-                user.save()
-                searchs = Searchs.objects.create(
-                    limit=user.plan.search_limit,
-                    user=user,
-                    month=datetime.now().month,
-                    searchs=0
-                )
-                searchs.save()
-                return user
-            except Exception as e:
-                raise Exception(f"Erro ao salvar no banco de dados o usuário: {e}")
+        # Checagem por email_hash
+        email_hash = hash_email(self.email)
+        user_by_email_hash = UserProfile.objects.filter(email_hash=email_hash).first()
+        if user_by_email_hash:
+            logger.info(f"Usuário já existe para email_hash: {email_hash}")
+            return user_by_email_hash
+        try:
+            logger.info(f"Criando usuário com UID: {self.uid}, email_hash: {email_hash}, email: {self.email}")
+            user = UserProfile.objects.create(
+                firebase_uid=self.uid,
+                type_user='user',
+                plan=Plans.get_plan(self.plan),
+                email_encrypted=encrypt_data(self.email),
+                email_hash=email_hash,
+            )
+            user.save()
+            logger.info(f"Usuário criado: {user} (UID: {user.firebase_uid})")
+            # Tente buscar o usuário logo após salvar
+            user_check = UserProfile.objects.filter(firebase_uid=self.uid).first()
+            if not user_check:
+                logger.error(f"Usuário NÃO encontrado após criação! UID: {self.uid}")
+            else:
+                logger.info(f"Usuário encontrado após criação: {user_check}")
+            searchs = Searchs.objects.create(
+                limit=user.plan.search_limit,
+                user=user,
+                month=datetime.now().month,
+                searchs=0
+            )
+            searchs.save()
+            logger.info(f"Searchs criado para usuário UID: {user.firebase_uid}")
+            return user
+        except Exception as e:
+            logger.error(f"Erro ao salvar no banco de dados o usuário: {e}")
+            raise Exception(f"Erro ao salvar no banco de dados o usuário: {e}")
     
     def create_user_telegram(self):
         # user não possui telegram_chat_id
@@ -283,21 +305,31 @@ class UserProfileService():
             return False
     
     def get_user_searchs_by_uid(self):
+        logger = logging.getLogger('myapp')
         user = self.get_user_profile_by_uid()
         if user:
+            logger.info(f'get_user_searchs_by_uid - Buscando Searchs para user: {user.firebase_uid}')
             searchs = user.searchs.order_by('-created_at').first()
             if searchs:
+                logger.info(f'get_user_searchs_by_uid - Searchs encontrado para user: {user.firebase_uid}, mês: {searchs.month}, limite: {searchs.limit}, usados: {searchs.searchs}')
                 return searchs
             else:
-                searchs = Searchs.objects.create(
-                    limit=user.plan.search_limit,
-                    user=user,
-                    month=datetime.now().month,
-                    searchs=0
-                )
-                searchs.save()
-                return searchs
+                logger.info(f'get_user_searchs_by_uid - Nenhum Searchs encontrado para user: {user.firebase_uid}, criando novo.')
+                try:
+                    searchs = Searchs.objects.create(
+                        limit=user.plan.search_limit,
+                        user=user,
+                        month=datetime.now().month,
+                        searchs=0
+                    )
+                    searchs.save()
+                    logger.info(f'get_user_searchs_by_uid - Novo Searchs criado para user: {user.firebase_uid}, mês: {searchs.month}, limite: {searchs.limit}')
+                    return searchs
+                except Exception as e:
+                    logger.error(f'get_user_searchs_by_uid - Erro ao criar Searchs para user: {user.firebase_uid}: {e}')
+                    return None
         else:
+            logger.error('get_user_searchs_by_uid - Usuário não encontrado.')
             return None
         
     def verify_user_searchs_limit(self):
@@ -358,7 +390,7 @@ class UserProfileService():
     
     def get_user_by_email(self):
         try:
-            email_hash= hash_phone_number(self.email)
+            email_hash = hash_email(self.email)
             user = UserProfile.objects.get(email_hash=email_hash)
             if user:
                 return user

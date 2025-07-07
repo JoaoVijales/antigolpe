@@ -13,6 +13,7 @@ class Plan(models.Model):
 class UserProfile(models.Model):
     firebase_uid = models.CharField(max_length=128, unique=True)
     email_encrypted = models.BinaryField(null=True, blank=True, unique=True,)
+    # O hash do e-mail deve ser sempre gerado usando utils.hash_email
     email_hash = models.CharField(max_length=64, unique=True, db_index=True, null=True, blank=True,)
     type_user = models.CharField(
         max_length=10, 
