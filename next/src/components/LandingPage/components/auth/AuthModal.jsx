@@ -165,13 +165,16 @@ const AuthModal = ({ isOpen, onOpenChange, initialTab = "login", selectedPlan })
                 description: "Bem-vindo(a) ao É Cilada, Bot!",
                 className: "bg-green-500 text-white border-green-600"
             });
+            
             if (user) {
                 if (user?.plan == "Free") {
                     if (selectedPlan) {
                         await checkoutRedirect(selectedPlan)
+                        onOpenChange(false);
                     }
                 }
                 else if (user?.plan != "Free") {
+                    onOpenChange(false);
                     route.push("/dashboard");
                 }
             } else {
