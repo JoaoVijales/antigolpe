@@ -85,30 +85,37 @@ class UserProfileService():
 
     def create_user_checkout(self):
         Plans = PlanService()
+        # Validação de e-mail vazio
+        if not self.email or self.email.strip() == "":
+            raise Exception("E-mail não pode ser vazio ao criar usuário.")
+        # Checagem por UID
         user = self.get_user_profile_by_uid()
         if user:
             return user
-        else:
-            try:
-                
-                user = UserProfile.objects.create(
-                    firebase_uid=self.uid,
-                    type_user='user',
-                    plan=Plans.get_plan(self.plan),
-                    email_encrypted=encrypt_data(self.email),
-                    email_hash=hash_phone_number(self.email),
-                )
-                user.save()
-                searchs = Searchs.objects.create(
-                    limit=user.plan.search_limit,
-                    user=user,
-                    month=datetime.now().month,
-                    searchs=0
-                )
-                searchs.save()
-                return user
-            except Exception as e:
-                raise Exception(f"Erro ao salvar no banco de dados o usuário: {e}")
+        # Checagem por email_hash
+        email_hash = hash_phone_number(self.email)
+        user_by_email_hash = UserProfile.objects.filter(email_hash=email_hash).first()
+        if user_by_email_hash:
+            return user_by_email_hash
+        try:
+            user = UserProfile.objects.create(
+                firebase_uid=self.uid,
+                type_user='user',
+                plan=Plans.get_plan(self.plan),
+                email_encrypted=encrypt_data(self.email),
+                email_hash=email_hash,
+            )
+            user.save()
+            searchs = Searchs.objects.create(
+                limit=user.plan.search_limit,
+                user=user,
+                month=datetime.now().month,
+                searchs=0
+            )
+            searchs.save()
+            return user
+        except Exception as e:
+            raise Exception(f"Erro ao salvar no banco de dados o usuário: {e}")
     
     def create_user_telegram(self):
         # user não possui telegram_chat_id
