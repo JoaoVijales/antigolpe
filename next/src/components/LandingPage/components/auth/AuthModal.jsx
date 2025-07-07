@@ -69,9 +69,9 @@ const AuthModal = ({ isOpen, onOpenChange, initialTab = "login", selectedPlan })
                             route.push("https://t.me/ECiladaBot")
                         }
                     } else {
-                    route.push('/')
-                } 
-            }
+                        route.push('/')
+                    }
+                }
 
             }
             if (activeTab == 'login') {
@@ -173,19 +173,30 @@ const AuthModal = ({ isOpen, onOpenChange, initialTab = "login", selectedPlan })
             }
             const { user } = response;
             if (user) {
+                onOpenChange(false);
                 if (user?.plan == "Free") {
                     if (selectedPlan) {
-                        await checkoutRedirect(selectedPlan)
-                        onOpenChange(false);
+                        if (selectedPlan != "Free") {
+                            await checkoutRedirect(selectedPlan);
+                        } else {
+                            route.push("https://t.me/ECiladaBot");
+                        }
+                    } else {
+                        const section = document.getElementById("pricing");
+                        if (section) {
+                            section.scrollIntoView({ behavior: 'smooth' });
+                        }
                     }
-                }
-                else if (user?.plan != "Free") {
-                    onOpenChange(false);
+                } else if (user?.plan == "Basic" || user?.plan == "Pro") {
                     route.push("/dashboard");
                 }
             } else {
-                onOpenChange(false);
-                route.push('/')
+                setMensageError("Usuário não encontrado no backend. Por favor, tente novamente.");
+                toast({
+                    title: "Erro de Autenticação",
+                    description: "Usuário não encontrado no backend. Por favor, tente novamente.",
+                    variant: "destructive",
+                });
             }
 
         } catch (error) {
