@@ -29,7 +29,7 @@ class UserProfile(models.Model):
     telegram_chat_id = models.CharField(null=True, blank=True, max_length=100, unique=True)
     language = models.CharField(
         max_length=2, 
-        choices=[('pt', 'Português'), ('en', 'English'), ('es', 'Español')],
+        choices=[('pt', 'Português'), ('en', 'English')],
         default='pt',
         null=True, 
         blank=True

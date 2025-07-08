@@ -1,11 +1,15 @@
 "use client"
 import React, { useState } from 'react';
-import { motion } from 'framer-motion';
+import { motion, MotionProps } from 'framer-motion';
 import Header from '@/components/LandingPage/components/landing/Header';
 import Footer from '@/components/LandingPage/components/landing/Footer';
 import { useAuthContext } from '@/context/AuthContext';
 import { handleFeatureClick } from '../utils/handleFeatureClick';
 import AuthModal from '@/components/LandingPage/components/auth/AuthModal';
+
+interface CustomMotionProps extends MotionProps {
+  className: string;
+}
 
 const TermsOfUsePage = () => {
     const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
@@ -18,6 +22,10 @@ const TermsOfUsePage = () => {
         setAuthModalInitialTab(tab);
         setIsAuthModalOpen(true);
     };
+
+    
+    const MotionDiv = motion<CustomMotionProps>('div');
+
   return (
     <div className="dark-bg-cilada text-foreground min-h-screen flex flex-col">
       <Header currentUser={user} handleSignOut={logout} openAuthModal={openAuthModal}/>
@@ -28,7 +36,7 @@ const TermsOfUsePage = () => {
                     initialTab={authModalInitialTab}
                     selectedPlan={selectedPlan}
                 />
-        <motion.div
+        <MotionDiv
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, ease: 'easeInOut' }}
@@ -86,7 +94,7 @@ const TermsOfUsePage = () => {
               Se você tiver alguma dúvida sobre estes Termos, entre em contato conosco através da página de feedback ou suporte em seu dashboard.
             </p>
           </div>
-        </motion.div>
+        </MotionDiv>
       </main>
       <Footer handleFeatureClick={handleFeatureClick} />
     </div>

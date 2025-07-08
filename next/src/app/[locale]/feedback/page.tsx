@@ -101,7 +101,7 @@ export default function FeedbackPage() {
             </MotionAside>
 
             <main className="flex-1 p-8 overflow-y-auto">
-                <DashboardHeader user={user} userName={userName} handleFeatureClick={handleFeatureClick} />
+                <DashboardHeader user={user} userName={userName} />
 
                 <MotionDiv
                     initial={{ opacity: 0, y: 20 }}

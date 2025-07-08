@@ -99,7 +99,7 @@ const DashboardPage = () => {
             </MotionAside>
 
             <main className="flex-1 p-8 overflow-y-auto">
-                <DashboardHeader user={user} userName={userName} handleFeatureClick={handleFeatureClick} />
+                <DashboardHeader user={user} userName={userName}/>
 
                 <motion.div
                     initial={{ opacity: 0, y: 20 }}

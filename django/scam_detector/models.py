@@ -15,7 +15,7 @@ class AppSetting(models.Model):
 
 class PromptTemplate(models.Model):
     name = models.CharField(max_length=255, unique=True, help_text="Nome interno para identificar o prompt.")
-    template = models.TextField(help_text="O texto do prompt. Use {link} onde o link deve ser inserido.")
+    template = models.TextField(help_text="O texto do prompt. Use {link} e {language} onde o link e language devem ser inseridos.")
     is_active = models.BooleanField(default=False, help_text="Marque este prompt como o atualmente ativo para análise.")
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

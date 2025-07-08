@@ -2,7 +2,7 @@
 import React, { createContext, useContext, useState, ReactNode, useCallback, useEffect } from 'react';
 import { AuthResponse, backendService } from '@/services/backendService';
 
-interface AuthState {
+export interface AuthState {
     isAuthenticated: boolean;
     user: {
         id: string;

@@ -624,7 +624,7 @@ def telegram_webhook(request):
             callback_id = query["id"]
             user_id = query["from"]["id"]
 
-            if callback_data.startswith("idioma:"):
+            if callback_data.startswith("language:"):
                 idioma = callback_data.split(":")[1]
 
                 # Salvar idioma no banco
@@ -661,7 +661,7 @@ def telegram_webhook(request):
                     userProfileService.create_user_telegram()
                 
                 # Envia seleção de idioma
-                telegram_service.send_language_selection(chat_id)
+                telegram_service.strategy_send_select_language(chat_id)
                 
                 return JsonResponse({'message': 'Seleção de idioma enviada.'}, status=200)
             except Exception as e:
@@ -673,18 +673,12 @@ def telegram_webhook(request):
         if user_exists:
             authed = userProfileService.verify_user_searchs_limit()
             if authed:
-                telegram_service.send_init_process(chat_id=chat_id)
-                processor.process_inbound_message(
-                    message_body=text,
-                    user_profile=user_exists,
-                    telegram_chat_id=chat_id
-                )
+                telegram_service.strategy_send_init_process(chat_id=chat_id, language=user_exists.language)
                 return JsonResponse({'message': 'Menssagem enviada.'}, status=200)
             else:
-                telegram_service.send_message_limit(chat_id)
+                telegram_service.strategy_send_message_limit(chat_id=chat_id, language=user_exists.language)
                 return JsonResponse({'error': 'Limite de pesquisas excedido.'}, status=200)
         else:
-            telegram_service.send_login(chat_id)
             return JsonResponse({'error': 'Usuário não encontrado.'}, status=200)
 
     else:

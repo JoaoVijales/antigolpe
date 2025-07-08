@@ -1,12 +1,15 @@
 "use client"
 import React, { useState } from 'react';
-import { motion } from 'framer-motion';
+import { motion, MotionProps } from 'framer-motion';
 import Header from '@/components/LandingPage/components/landing/Header';
 import Footer from '@/components/LandingPage/components/landing/Footer';
 import { useAuthContext } from '@/context/AuthContext';
 import { handleFeatureClick } from '../utils/handleFeatureClick';
 import AuthModal from '@/components/LandingPage/components/auth/AuthModal';
 
+interface CustomMotionProps extends MotionProps {
+  className: string;
+}
 
 const PrivacyPolicyPage = () => {
     const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
@@ -20,6 +23,8 @@ const PrivacyPolicyPage = () => {
         setIsAuthModalOpen(true);
     };
 
+    const MotionDiv = motion<CustomMotionProps>('div');
+
   return (
     <div className="dark-bg-cilada text-foreground min-h-screen flex flex-col">
       <Header currentUser={user} handleSignOut={logout} openAuthModal={openAuthModal}/>
@@ -30,7 +35,7 @@ const PrivacyPolicyPage = () => {
                     initialTab={authModalInitialTab}
                     selectedPlan={selectedPlan}
                 />
-        <motion.div
+        <MotionDiv
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, ease: 'easeInOut' }}
@@ -83,7 +88,7 @@ const PrivacyPolicyPage = () => {
               Podemos atualizar nossa Política de Privacidade de tempos em tempos. Notificaremos você sobre quaisquer alterações, publicando a nova Política de Privacidade nesta página e atualizando a data da &quot;Última atualização&quot;.
             </p>
           </div>
-        </motion.div>
+        </MotionDiv>
       </main>
       <Footer handleFeatureClick={handleFeatureClick} />
     </div>

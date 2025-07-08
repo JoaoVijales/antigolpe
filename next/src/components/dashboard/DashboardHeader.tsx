@@ -10,11 +10,11 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { useAuthContext } from '@/context/AuthContext';
-import { User } from 'firebase/auth';
+import { AuthState, useAuthContext  } from '@/context/AuthContext';
+
 
 interface DashboardHeaderProps {
-  user: User | null;
+  user: AuthState['user'];
   userName?: string;
 }
 
@@ -38,7 +38,6 @@ function DashboardHeader(
       setEmail(user.email || '')
     }
   }, [user])
-  
 
   return (
     <div className="flex justify-between items-center mb-8 pb-4 border-b border-neutral-800">

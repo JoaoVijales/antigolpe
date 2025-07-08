@@ -20,7 +20,7 @@ import { PurchaseProvider, usePurchaseContext } from '@/context/PurchaseContext'
 // Extend the Window interface to include fbq
 declare global {
     interface Window {
-        fbq?: (command: 'track' | 'init' | string, ...args: any[]) => void;
+        fbq?: (command: 'track' | 'init' | string, ...args: unknown[]) => void;
     }
 }
 
