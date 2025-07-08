@@ -190,18 +190,18 @@ const AuthModal = ({ isOpen, onOpenChange, initialTab = "login", selectedPlan })
             const result = await signInWithPopup(auth, googleProvider);
             const token = await result.user.getIdToken();
             const response = await loginWithGoogle(token);
+            if (!response) {
+                setMensageError("Erro ao autenticar com o backend. Por favor, tente novamente.");
+                return;
+            }
             toast({
                 title: "Login com Google efetuado!",
                 description: "Bem-vindo(a) ao É Cilada, Bot!",
                 className: "bg-green-500 text-white border-green-600"
             });
-            if (!response) {
-                setMensageError("Erro ao autenticar com o backend. Por favor, tente novamente.");
-                return;
-            }
+            onOpenChange(false);
             const { user } = response;
             if (user) {
-                onOpenChange(false);
                 if (user?.plan == "Free") {
                     if (selectedPlan) {
                         if (selectedPlan != "Free") {
