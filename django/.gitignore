@@ -1,0 +1,27 @@
+# Arquivos de bytecode Python
+*.pyc
+
+# Ambiente virtual
+venv/
+
+# Arquivo .env
+.env
+
+# Banco de dados SQLite 3
+db.sqlite3
+
+# Diretório de arquivos estáticos coletados
+static_cdn/
+static_root/
+
+# Diretório de mídias (uploads)
+media_cdn/
+media_root/
+
+# Outros
+myenv/
+.vscode/
+__pycache__/
+
+firebase.json
+dev_firebase.json
