@@ -6,6 +6,7 @@ import React from "react";
 import { AuthProvider } from "@/context/AuthContext";
 import { GoogleAnalyticsWrapper } from "@/lib/ganalytics";
 import { getMessages } from "next-intl/server";
+import { useTranslations } from 'next-intl';
 import ClientWrapper from "@/components/ClientWrapper"; // componente client que envolve NextIntlClientProvider
 
 const roboto = Roboto({
@@ -15,14 +16,15 @@ const roboto = Roboto({
   variable: "--font-primary",
 });
 
+    const t = useTranslations('Footer');
+
 export const metadata: Metadata = {
-  title: "É Cilada Bot",
-  description: "Verifique anúncios em segundos e evite cair em golpes",
-  keywords:
-    "não caia em golpes, verificação de anúncios, segurança online, é cilada bot, proteção online",
-  authors: [{ name: "ECiladaBot Team" }],
-  creator: "ECiladaBot Team",
-  applicationName: "EciladaBot",
+  title: t('title'),
+  description: t('description'),
+  keywords: t('keywords'),
+  authors: [{ name: t('author') }],
+  creator: t('creator'),
+  applicationName: t('applicationName'),
   icons: {
     icon: "/images/logo.png",
     apple: "/images/logo.png",

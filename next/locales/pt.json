@@ -1,4 +1,10 @@
-{
+{ "Head": {
+    "title": "É Cilada, Bot - Seu aliado contra golpes online",
+    "description": "É Cilada, Bot é sua proteção inteligente contra golpes e fraudes online, diretamente no Telegram. Adicione agora e navegue com tranquilidade!",
+    "keywords": "É Cilada, Bot, bot do Telegram, golpes online, proteção contra fraudes, verificação de links, Reclame Aqui, detecção de golpes",
+    "author": "Equipe É Cilada, Bot",
+    "creator": "Equipe É Cilada, Bot"
+  },
   "Header": {
     "howItWorks": "Como Funciona",
     "plans": "Planos",
@@ -80,6 +86,9 @@
     "for": "por",
     "until_cancellation": "até o cancelamento"
   },
+    "BannerTimer": {
+        "text": "Oferta relâmpago: "
+    },
   "TestimonialsSection": {
     "title": "Quem usa, <confia>confia</confia> e recomenda",
     "subtitle": "Veja o que nossos usuários estão dizendo sobre o É Cilada, Bot:",

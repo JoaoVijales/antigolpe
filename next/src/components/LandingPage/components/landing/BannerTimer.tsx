@@ -2,6 +2,7 @@
 import { useCountdownTimer } from '@/hooks/useCountdownTimer';
 import { useIsMounted } from '@/hooks/useIsMounted';
 import { useEffect, useState } from 'react';
+import { useTranslations } from 'next-intl';
 
 const STORAGE_KEY = 'promo_expires_at';
 const DURATION_MS = 30 * 60 * 1000; // 30 minutos
@@ -9,6 +10,7 @@ const DURATION_MS = 30 * 60 * 1000; // 30 minutos
 export default function BannerTimer() {
   const [expiresAt, setExpiresAt] = useState<number | null>(null);
   const isMounted = useIsMounted();
+  const t = useTranslations('BannerTimer');
 
   useEffect(() => {
     if (!isMounted) return;
@@ -43,7 +45,7 @@ export default function BannerTimer() {
   // Só renderiza se expiresAt foi definido e o timer não expirou
   if (expiresAt === null || isExpired) return null;
 
-  const oferta = "Oferta relâmpago: ".toUpperCase();
+  const oferta = t('text').toUpperCase();
 
   return (
     <div className="flex w-full items-center z-50 justify-between pb-4 px-6 text-center">

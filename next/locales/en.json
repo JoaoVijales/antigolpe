@@ -1,4 +1,10 @@
-{
+{ "Head": {
+    "title": "É Cilada, Bot - Your ally against online scams",
+    "description": "É Cilada, Bot is your intelligent protection against online scams and fraud, directly on Telegram. Add now and browse with peace of mind!",
+    "keywords": "É Cilada, Bot, Telegram bot, online scams, fraud protection, link verification, Reclame Aqui, scam detection",
+    "author": "É Cilada, Bot Team",
+    "creator": "É Cilada, Bot Team"
+},
   "Header": {
     "howItWorks": "How It Works",
     "plans": "Plans",
@@ -80,6 +86,8 @@
     "for": "for",
     "until_cancellation": "until cancellation"
   },
+  "BannerTimer": {
+    "text":"Limited Time Offer! "},
   "TestimonialsSection": {
     "title": "Who uses, <confia>trusts</confia> and recommends",
     "subtitle": "See what our users are saying about É Cilada, Bot:",
