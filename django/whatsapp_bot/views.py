@@ -617,6 +617,7 @@ def telegram_webhook(request):
         
         # Verifica se é um callback query (clique no botão)
         if "callback_query" in data:
+            logger.info("telegram_webhook: Callback query recebido")
             query = data["callback_query"]
             callback_data = query["data"]
             chat_id = str(query["message"]["chat"]["id"])
@@ -625,15 +626,20 @@ def telegram_webhook(request):
             user_id = query["from"]["id"]
 
             if callback_data.startswith("language:"):
+                logger.info(f"telegram_webhook: Callback de idioma recebido: {callback_data}")
                 idioma = callback_data.split(":")[1]
-
+                if idioma not in ['pt', 'en', 'es']:
+                    logger.error(f"telegram_webhook: Idioma inválido recebido: {idioma}")
+                    return JsonResponse({'error': 'Idioma inválido.'}, status=400)
                 # Salvar idioma no banco
                 try:
+                    logger.info(f"telegram_webhook: Salvando idioma {idioma} para o chat_id: {chat_id}")
                     userProfileService = UserProfileService(telegram_chat_id=chat_id)
                     user_exists = userProfileService.get_user_profile_by_telegram_chat_id()
                     if not user_exists:
                         logger.error(f"Usuário não encontrado para o chat_id: {chat_id}")
                         return JsonResponse({'error': 'Usuário não encontrado.'}, status=404)
+                    logger.info(f"telegram_webhook: Atualizando idioma do usuário {user_exists.firebase_uid} para {idioma}")
                     userProfileService.update_user_language(idioma)
                 except Exception as e:
                     logger.error(f"Erro ao salvar idioma do usuário: {e}")
@@ -645,9 +651,11 @@ def telegram_webhook(request):
                 }.get(idioma, "✅ Idioma atualizado.")
 
                 # Remover o loading do botão
+                logger.info(f"telegram_webhook: Respondendo ao callback query {callback_id}")
                 telegram_service.answer_callback_query(callback_id)
 
                 # Editar a mensagem original com a confirmação
+                logger.info(f"telegram_webhook: Editando mensagem {message_id} no chat {chat_id} com a mensagem: {mensagem}")
                 telegram_service.edit_message_text(chat_id, message_id, mensagem)
 
             return JsonResponse({"ok": True})
