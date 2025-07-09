@@ -16,7 +16,7 @@ def set_webhook():
     url = f"https://api.telegram.org/bot{settings.TELEGRAM_ACCESS_TOKEN}/setWebhook"
     data = {
         "url": settings.TELEGRAM_WEBHOOK_URL,
-        "allowed_updates": ["message", "edited_message", "channel_post"]
+        "allowed_updates": ["message", "edited_message", "channel_post", "callback_query"]
     }
 
     try:
