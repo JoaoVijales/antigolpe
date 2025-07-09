@@ -8,15 +8,21 @@ import TestimonialsSection from '@/components/LandingPage/components/landing/Tes
 import CtaSection from '@/components/LandingPage/components/landing/CtaSection';
 import Footer from '@/components/LandingPage/components/landing/Footer';
 import AuthModal from '@/components/LandingPage/components/auth/AuthModal';
-import { AuthProvider, useAuthContext } from '@/context/AuthContext';
+import { useAuthContext } from '@/context/AuthContext';
 import { handleFeatureClick } from '../utils/handleFeatureClick';
 import { fadeInUp, cardVariants, staggerContainer } from '../animations';
 import { Toaster } from '@/components/ui/toaster';
 import Script from 'next/script';
 import { useEffect } from 'react';
-import { FB_PIXEL_ID, fbq } from "@/lib/fpixel";
-import BannerTimer from '@/components/LandingPage/components/landing/BannerTimer';
+import { FB_PIXEL_ID } from "@/lib/fpixel";
 import { PurchaseProvider, usePurchaseContext } from '@/context/PurchaseContext';
+
+// Extend the Window interface to include fbq
+declare global {
+    interface Window {
+        fbq?: (command: 'track' | 'init' | string, ...args: unknown[]) => void;
+    }
+}
 
 function App() {
     const [authModalInitialTab, setAuthModalInitialTab] = useState('login');
@@ -30,12 +36,11 @@ function App() {
         setAuthModalOpen(true);
     };
 
-    useEffect(() => {
-        if (typeof window !== 'undefined' && window.fbq) {
-            fbq.pageview();
-        }
-    }, []);
-
+useEffect(() => {
+    if (typeof window !== 'undefined' && typeof window.fbq === 'function') {
+        window.fbq('track', 'PageView');
+    }
+}, []);
     return (
         <>
             {/* Injetar o script do Facebook Pixel */}

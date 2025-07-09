@@ -3,7 +3,6 @@
 import React, { useState } from 'react';
 import styles from './ProfileContent.module.css';
 import Device from './Devices/Device';
-import { useRouter } from 'next/navigation';
 
 interface ProfileContentProps {
     user: {
@@ -15,17 +14,13 @@ interface ProfileContentProps {
 }
 
 export const ProfileContent: React.FC<ProfileContentProps> = ({ user, onUpdateProfile }) => {
-    const router = useRouter();
+    
     const [displayName, setDisplayName] = useState(user.displayName || '');
     const [phoneNumber] = useState(user.phoneNumber || '');
     const [isEditing, setIsEditing] = useState(false);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [success, setSuccess] = useState<string | null>(null);
-
-    function planConfig() {
-        router.push('');
-    }
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();

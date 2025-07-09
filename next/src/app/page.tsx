@@ -1,5 +1,7 @@
-import LandingPage from "@/app/landing/page";
+import { redirect } from 'next/navigation';
 
-export default function Page() {
-  return <LandingPage />;
-}
+export default function RootPage() {
+  // Redireciona para o idioma padrão
+  // O middleware do next-intl vai interceptar e redirecionar para o idioma apropriado
+  redirect('/pt');
+} 

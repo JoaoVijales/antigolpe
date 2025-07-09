@@ -1,17 +1,20 @@
 "use client"
 import React, { useState } from 'react';
-import { motion } from 'framer-motion';
+import { motion, MotionProps } from 'framer-motion';
 import Header from '@/components/LandingPage/components/landing/Header';
 import Footer from '@/components/LandingPage/components/landing/Footer';
 import { useAuthContext } from '@/context/AuthContext';
 import { handleFeatureClick } from '../utils/handleFeatureClick';
 import AuthModal from '@/components/LandingPage/components/auth/AuthModal';
 
+interface CustomMotionProps extends MotionProps {
+  className: string;
+}
 
 const PrivacyPolicyPage = () => {
     const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
     const [authModalInitialTab, setAuthModalInitialTab] = useState('login');
-    const [selectedPlan, setSelectedPlan] = useState(null);
+    const selectedPlan = useState(null)[0];
     // Authcontext
     const { user, logout } = useAuthContext();
 
@@ -19,6 +22,8 @@ const PrivacyPolicyPage = () => {
         setAuthModalInitialTab(tab);
         setIsAuthModalOpen(true);
     };
+
+    const MotionDiv = motion<CustomMotionProps>('div');
 
   return (
     <div className="dark-bg-cilada text-foreground min-h-screen flex flex-col">
@@ -30,7 +35,7 @@ const PrivacyPolicyPage = () => {
                     initialTab={authModalInitialTab}
                     selectedPlan={selectedPlan}
                 />
-        <motion.div
+        <MotionDiv
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, ease: 'easeInOut' }}
@@ -45,7 +50,7 @@ const PrivacyPolicyPage = () => {
 
           <div className="space-y-6 text-gray-300 prose prose-invert max-w-none">
             <p>
-              A sua privacidade é importante para nós. É política do "É Cilada, Bot!" respeitar a sua privacidade em relação a qualquer informação sua que possamos coletar no nosso serviço.
+              A sua privacidade é importante para nós. É política do &quot;É Cilada, Bot!&quot; respeitar a sua privacidade em relação a qualquer informação sua que possamos coletar no nosso serviço.
             </p>
 
             <h2 className="text-xl font-semibold text-secondary pt-4">1. Informações que Coletamos</h2>
@@ -80,10 +85,10 @@ const PrivacyPolicyPage = () => {
 
             <h2 className="text-xl font-semibold text-secondary pt-4">7. Alterações a esta Política</h2>
             <p>
-              Podemos atualizar nossa Política de Privacidade de tempos em tempos. Notificaremos você sobre quaisquer alterações, publicando a nova Política de Privacidade nesta página e atualizando a data da "Última atualização".
+              Podemos atualizar nossa Política de Privacidade de tempos em tempos. Notificaremos você sobre quaisquer alterações, publicando a nova Política de Privacidade nesta página e atualizando a data da &quot;Última atualização&quot;.
             </p>
           </div>
-        </motion.div>
+        </MotionDiv>
       </main>
       <Footer handleFeatureClick={handleFeatureClick} />
     </div>

@@ -8,7 +8,7 @@ export const handleSignOut = async () => {
             className: "bg-blue-500 text-white border-blue-600"
         });
 
-    } catch (error) {
+    } catch {
         toast({
             title: "Erro ao Sair",
             //description: error.message,

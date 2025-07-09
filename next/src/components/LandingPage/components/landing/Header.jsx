@@ -2,7 +2,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/LandingPage/components/ui/button';
-import { ShieldAlert, LogOut, UserCircle2 } from 'lucide-react';
+import { ShieldAlert, LogOut, UserCircle2, Globe } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import {
     DropdownMenu,
@@ -12,10 +12,22 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from "@/components/LandingPage/components/ui/dropdown-menu"
+import { useTranslations } from 'next-intl';
+import { usePathname } from 'next/navigation';
+import Link from 'next/link';
 
 const Header = ({ openAuthModal, currentUser, handleSignOut }) => {
     const route = useRouter();
+    const t = useTranslations('Header');
     const botUrl = 'https://t.me/ECiladaBot';
+    const pathname = usePathname();
+
+    const getLocalizedPath = (locale) => {
+        const pathSegments = pathname.split('/');
+        pathSegments[1] = locale; // Replace the locale segment
+        return pathSegments.join('/');
+    };
+
     return (
         <motion.header
             initial={{ opacity: 0, y: -20 }}
@@ -38,9 +50,9 @@ const Header = ({ openAuthModal, currentUser, handleSignOut }) => {
                     </motion.div>
 
                     <div className="hidden md:flex items-center space-x-6">
-                        <a href="#features" className="text-gray-300 hover:text-primary transition-colors">Como Funciona</a>
-                        <a href="#pricing" className="text-gray-300 hover:text-primary transition-colors">Planos</a>
-                        <a href="#testimonials" className="text-gray-300 hover:text-primary transition-colors">Opiniões</a>
+                        <a href="#features" className="text-gray-300 hover:text-primary transition-colors">{t('howItWorks')}</a>
+                        <a href="#pricing" className="text-gray-300 hover:text-primary transition-colors">{t('plans')}</a>
+                        <a href="#testimonials" className="text-gray-300 hover:text-primary transition-colors">{t('testimonials')}</a>
                         {currentUser ? (
                             <DropdownMenu>
                                 <DropdownMenuTrigger asChild>
@@ -50,18 +62,18 @@ const Header = ({ openAuthModal, currentUser, handleSignOut }) => {
                                     </Button>
                                 </DropdownMenuTrigger>
                                 <DropdownMenuContent className="w-56 bg-card border-border text-foreground">
-                                    <DropdownMenuLabel>Minha Conta</DropdownMenuLabel>
+                                    <DropdownMenuLabel>{t('myAccount')}</DropdownMenuLabel>
                                     {currentUser?.plan != "Free" ? (
                                         <>
                                             <DropdownMenuSeparator className="bg-border" />
                                             <DropdownMenuItem onClick={() => route.push('/dashboard')} className="cursor-pointer hover:bg-input">
-                                                Dashboard
+                                                {t('dashboard')}
                                             </DropdownMenuItem>
                                             <DropdownMenuItem onClick={() => route.push('/profile')} className="cursor-pointer hover:bg-input">
-                                                Configurações
+                                                {t('settings')}
                                             </DropdownMenuItem>
                                             <DropdownMenuItem onClick={() => route.push('/feedback')} className="cursor-pointer hover:bg-input">
-                                                Feedback
+                                                {t('feedback')}
                                             </DropdownMenuItem>
                                         </>
                                     ) : (
@@ -70,31 +82,51 @@ const Header = ({ openAuthModal, currentUser, handleSignOut }) => {
                                             <DropdownMenuItem className="cursor-pointer hover:bg-input" onClick={() => {
                                                 document.getElementById('pricing')?.scrollIntoView({ behavior: 'smooth' });
                                             }}>
-                                                Fazer Upgrade
+                                                {t('upgrade')}
                                             </DropdownMenuItem>
                                         </>
                                     )}
                                     <DropdownMenuSeparator className="bg-border" />
                                     <DropdownMenuItem onClick={handleSignOut} className="text-destructive focus:text-destructive focus:bg-destructive/10 cursor-pointer">
                                         <LogOut className="mr-2 h-4 w-4" />
-                                        Sair
+                                        {t('logout')}
                                     </DropdownMenuItem>
                                 </DropdownMenuContent>
                             </DropdownMenu>
                         ) : (
                             <Button variant="outline" onClick={() => openAuthModal('login')} className="border-primary text-primary hover:bg-primary/10">
-                                Entrar
+                                {t('login')}
                             </Button>
                         )}
                         {currentUser?.plan != "Free" ? (
                             <Button onClick={() => route.push('./dashboard')} className="bg-secondary hover:bg-yellow-500 text-background">
-                                Dashboard
+                                {t('dashboard')}
                             </Button>
                         ) : (
                             <Button onClick={() => route.push(botUrl)} className="bg-secondary hover:bg-yellow-500 text-background">
-                                Testar Agora
+                                {t('testNow')}
                             </Button>
                         )}
+                        <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                                <Button variant="ghost" className="text-primary hover:bg-primary/10 focus-visible:ring-0">
+                                    <Globe className="mr-2 h-5 w-5" />
+                                    {t('language')}
+                                </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent className="w-40 bg-card border-border text-foreground">
+                                <DropdownMenuItem asChild>
+                                    <Link href={getLocalizedPath('pt')} locale="pt" className="cursor-pointer hover:bg-input">
+                                        {t('pt')}
+                                    </Link>
+                                </DropdownMenuItem>
+                                <DropdownMenuItem asChild>
+                                    <Link href={getLocalizedPath('en')} locale="en" className="cursor-pointer hover:bg-input">
+                                        {t('en')}
+                                    </Link>
+                                </DropdownMenuItem>
+                            </DropdownMenuContent>
+                        </DropdownMenu>
                     </div>
                     <div className="md:hidden">
                         {currentUser ? (
@@ -107,21 +139,32 @@ const Header = ({ openAuthModal, currentUser, handleSignOut }) => {
                                 <DropdownMenuContent align="end" className="bg-card border-border text-foreground">
                                     <DropdownMenuLabel>{currentUser?.displayName || currentUser?.email?.split('@')[0]}</DropdownMenuLabel>
                                     <DropdownMenuSeparator className="bg-border" />
-                                    <DropdownMenuItem onClick={() => window.location.hash = "#features"} className="cursor-pointer hover:bg-input">Como Funciona</DropdownMenuItem>
-                                    <DropdownMenuItem onClick={() => window.location.hash = "#pricing"} className="cursor-pointer hover:bg-input">Planos</DropdownMenuItem>
-                                    <DropdownMenuItem onClick={() => window.location.hash = "#testimonials"} className="cursor-pointer hover:bg-input">Opiniões</DropdownMenuItem>
+                                    <DropdownMenuItem onClick={() => window.location.hash = "#features"} className="cursor-pointer hover:bg-input">{t('howItWorks')}</DropdownMenuItem>
+                                    <DropdownMenuItem onClick={() => window.location.hash = "#pricing"} className="cursor-pointer hover:bg-input">{t('plans')}</DropdownMenuItem>
+                                    <DropdownMenuItem onClick={() => window.location.hash = "#testimonials"} className="cursor-pointer hover:bg-input">{t('testimonials')}</DropdownMenuItem>
                                     <DropdownMenuSeparator className="bg-border" />
-                                    <DropdownMenuItem onClick={() => route.push("/dashboard")} className="cursor-pointer hover:bg-input">Dashboard</DropdownMenuItem>
-                                    <DropdownMenuItem onClick={() => route.push("/profile")} className="cursor-pointer hover:bg-input">Configurações</DropdownMenuItem>
+                                    <DropdownMenuItem onClick={() => route.push("/dashboard")} className="cursor-pointer hover:bg-input">{t('dashboard')}</DropdownMenuItem>
+                                    <DropdownMenuItem onClick={() => route.push("/profile")} className="cursor-pointer hover:bg-input">{t('settings')}</DropdownMenuItem>
                                     <DropdownMenuItem onClick={handleSignOut} className="text-destructive focus:text-destructive focus:bg-destructive/10 cursor-pointer">
                                         <LogOut className="mr-2 h-4 w-4" />
-                                        Sair
+                                        {t('logout')}
+                                    </DropdownMenuItem>
+                                    <DropdownMenuSeparator className="bg-border" />
+                                    <DropdownMenuItem asChild>
+                                        <Link href={getLocalizedPath('pt')} locale="pt" className="cursor-pointer hover:bg-input">
+                                            {t('pt')}
+                                        </Link>
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem asChild>
+                                        <Link href={getLocalizedPath('en')} locale="en" className="cursor-pointer hover:bg-input">
+                                            {t('en')}
+                                        </Link>
                                     </DropdownMenuItem>
                                 </DropdownMenuContent>
                             </DropdownMenu>
                         ) : (
                             <Button variant="outline" onClick={() => openAuthModal('login')} className="text-primary">
-                                Entrar
+                                {t('login')}
                             </Button>
                         )}
                     </div>

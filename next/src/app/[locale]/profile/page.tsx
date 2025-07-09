@@ -5,7 +5,7 @@ import { handleFeatureClick } from '../utils/handleFeatureClick';
 import { useAuthContext } from '@/context/AuthContext';
 import React from 'react';
 import { motion, MotionProps } from 'framer-motion';
-import { LayoutDashboard, AlertTriangle, ShieldCheck, BarChart3, Settings, LogOut, MessageSquare, User, Smartphone, Lock, CreditCard, ShieldAlert } from 'lucide-react';
+import { LayoutDashboard, Settings, LogOut, MessageSquare, ShieldAlert } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import DashboardHeader from '@/components/dashboard/DashboardHeader';
 import ProfileContent from '@/components/profile/ProfileContent';
@@ -111,7 +111,7 @@ export default function ProfilePage() {
             </MotionAside>
 
             <main className="flex-1 p-8 overflow-y-auto">
-                <DashboardHeader user={user} userName={userName} handleFeatureClick={handleFeatureClick} />
+                <DashboardHeader user={user} userName={userName}/>
 
                 <MotionDiv
                     initial={{ opacity: 0, y: 20 }}

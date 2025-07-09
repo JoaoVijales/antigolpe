@@ -2,30 +2,33 @@ import React, { useRef } from 'react';
 import { motion } from 'framer-motion';
 import { Star } from 'lucide-react';
 import { usePixelObserver } from '@/lib/fpixel';
+import { useTranslations } from 'next-intl';
 
 const TestimonialsSection = ({ cardVariants, staggerContainer }) => {
     const ref = useRef(null);
+    const t = useTranslations('TestimonialsSection');
+
   const testimonials = [
     {
-      name: "Juliana P.",
-      role: "Usuária Atenta",
+      name: t('testimonial1_name'),
+      role: t('testimonial1_role'),
       url: "/images/user2.png",
       avatar: "Happy user Juliana P. using her phone",
-      content: "O É Cilada, Bot já me salvou de várias! Antes de clicar em qualquer link 'bom demais pra ser verdade', eu mando pra ele. Indispensável!"
+      content: t('testimonial1_content')
     },
     {
-      name: "Fernanda M.",
-      role: "Usuária Atenta",
+      name: t('testimonial2_name'),
+      role: t('testimonial2_role'),
       url: "/images/user3.png",
       avatar: "Satisfied customer Ricardo F. on his laptop",
-      content: "Uso sempre pra checar a reputação de lojas desconhecidas. A integração com o Reclame Aqui é genial. Muito mais segurança nas compras!"
+      content: t('testimonial2_content')
     },
     {
-      name: "Ricardo F.",
+      name: t('testimonial3_name'),
       url: "/images/user1.png",
-      role: "Influencer",
+      role: t('testimonial3_role'),
       avatar: "Concerned mother Fernanda M. looking at a tablet",
-      content: "Ensinei meus filhos a usarem o É Cilada, Bot. Agora fico mais tranquilo sabendo que eles têm uma ferramenta pra evitar golpes."
+      content: t('testimonial3_content')
     }
   ];
 
@@ -43,10 +46,12 @@ const TestimonialsSection = ({ cardVariants, staggerContainer }) => {
           viewport={{ once: true }}
         >
           <h2 className="text-4xl md:text-5xl font-bold mb-6">
-            Quem usa, <span className="gradient-text-cilada">confia</span> e recomenda
+            {t.rich('title', {
+                confia: (chunks) => <span className="gradient-text-cilada">{chunks}</span>,
+            })}
           </h2>
           <p className="text-xl text-gray-300 max-w-2xl mx-auto">
-            Veja o que nossos usuários estão dizendo sobre o É Cilada, Bot:
+            {t('subtitle')}
           </p>
         </motion.div>
         

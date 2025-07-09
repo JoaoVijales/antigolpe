@@ -4,6 +4,8 @@ class Plan(models.Model):
     name = models.CharField(max_length=100)
     search_limit = models.IntegerField()
     price_id = models.CharField(max_length=100, default='')
+    price_id_real = models.CharField(max_length=100, default='')
+    price_id_dolar = models.CharField(max_length=100, default='')
     
     def __str__(self):
         return self.name
@@ -25,6 +27,13 @@ class UserProfile(models.Model):
     stripe_customer_id = models.CharField(null=True, blank=True)
     stripe_subscription_id = models.CharField(null=True, blank=True)
     telegram_chat_id = models.CharField(null=True, blank=True, max_length=100, unique=True)
+    language = models.CharField(
+        max_length=2, 
+        choices=[('pt', 'Português'), ('en', 'English')],
+        default='pt',
+        null=True, 
+        blank=True
+    )
     created_at = models.DateTimeField(auto_now_add=True)
     user_name = models.CharField(max_length=12, null=True, blank=True,)
     

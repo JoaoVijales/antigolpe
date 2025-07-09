@@ -1,19 +1,22 @@
 "use client"
 import React from 'react';
-import { motion } from 'framer-motion';
+import { motion, MotionProps } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { ArrowRight, Send, CheckCircle } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
-
+interface CustomMotionProps extends MotionProps {
+  className: string;
+}
 
 const SuccessPage = () => {
   const navigate = useRouter();
-
+    
+    const MotionDiv = motion<CustomMotionProps>('div');
   return (
     <div className="dark-bg-cilada text-foreground min-h-screen flex items-center justify-center">
       <div className="container mx-auto px-6 text-center">
-        <motion.div
+        <MotionDiv
           className="glass-effect-cilada rounded-3xl p-12 tech-blue-glow max-w-3xl mx-auto"
           initial={{ opacity: 0, y: 40, scale: 0.9 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -45,7 +48,7 @@ const SuccessPage = () => {
               <Send className="ml-2 w-5 h-5" />
             </Button>
           </div>
-        </motion.div>
+        </MotionDiv>
       </div>
     </div>
   );

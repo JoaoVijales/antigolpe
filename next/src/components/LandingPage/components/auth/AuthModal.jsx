@@ -39,7 +39,10 @@ const AuthModal = ({ isOpen, onOpenChange, initialTab = "login", selectedPlan })
                 content_name: plan.ref,
             });
         }
-        const response = await backendService.createCheckoutSession(plan.ref)
+        const fbp = document.cookie.match(/_fbp=([^;]+)/)?.[1] || null;
+        const urlParams = new URLSearchParams(window.location.search);
+        const fbclid = urlParams.get('fbclid');
+        const response = await backendService.createCheckoutSession(plan.ref, plan.coin, fbp, fbclid);
         route.push(response.url)
 
     }

@@ -4,9 +4,10 @@ import { motion } from 'framer-motion';
 import { Button } from '@/components/LandingPage/components/ui/button';
 import { ArrowRight, ShieldCheck } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 
 const HeroSection = ({ fadeInUp, staggerContainer }) => {
-    
+    const t = useTranslations('HeroSection');
     const route = useRouter();
     const botUrl = 'https://t.me/ECiladaBot';
     const videoUrl = 'https://t.me/ECiladaBot';
@@ -38,22 +39,22 @@ const HeroSection = ({ fadeInUp, staggerContainer }) => {
                         className="inline-flex items-center px-4 py-2 rounded-full glass-effect-cilada mb-8"
                     >
                         <ShieldCheck className="w-5 h-5 text-secondary mr-2" />
-                        <span className="text-sm text-gray-300">Seu aliado contra golpes online!</span>
+                        <span className="text-sm text-gray-300">{t('ally')}</span>
                     </motion.div>
 
                     <motion.h1
                         variants={fadeInUp}
                         className="text-5xl md:text-6xl font-extrabold mb-6 leading-tight"
                     > 
-                        Não perca <span className="gradient-text-cilada">Dinheiro</span><br />
-                        Diga adeus às <span className="text-secondary">ciladas</span>!
+                        {t('title1')}<span className="gradient-text-cilada">{t('title2')}</span><br />
+                        {t('title3')}<span className="text-secondary">{t('title4')}</span>!
                     </motion.h1>
 
                     <motion.p
                         variants={fadeInUp}
                         className="text-xl text-gray-300 mb-10 max-w-2xl mx-auto leading-relaxed"
                     >
-                        O É Cilada, Bot analisa links suspeitos, verifica a reputação de lojas e produtos, e te protege de fraudes no Telegram. Simples, rápido e eficaz!
+                        {t('description')}
                     </motion.p>
 
                     <motion.div
@@ -68,7 +69,7 @@ const HeroSection = ({ fadeInUp, staggerContainer }) => {
                             )}
                             className="bg-secondary hover:bg-yellow-500 text-background text-lg px-8 py-4 pulse-glow-cilada"
                         >
-                            Adicionar ao Telegram
+                            {t('addToTelegram')}
                             <ArrowRight className="ml-2 w-5 h-5" />
                         </Button>
                         <Button
@@ -79,7 +80,7 @@ const HeroSection = ({ fadeInUp, staggerContainer }) => {
                                 url=videoUrl)}
                             className="text-lg px-8 py-4 glass-effect-cilada border-primary text-primary hover:bg-primary/10"
                         >
-                            Ver em Ação
+                            {t('seeInAction')}
                         </Button>
                     </motion.div>
 

@@ -10,12 +10,12 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { useAuthContext } from '@/context/AuthContext';
+import { AuthState, useAuthContext  } from '@/context/AuthContext';
+
 
 interface DashboardHeaderProps {
-  user: any;
+  user: AuthState['user'];
   userName?: string;
-  handleFeatureClick: () => void;
 }
 
 // Função declarada com ref como segundo parâmetro
@@ -23,7 +23,7 @@ function DashboardHeader(
   props: DashboardHeaderProps,
   ref: React.Ref<HTMLButtonElement>
 ) {
-  const { user, userName, handleFeatureClick } = props;
+  const { user, userName } = props;
   const navigate = useRouter().push;
   const {logout} = useAuthContext();
   const [email, setEmail] = useState("")
@@ -35,10 +35,9 @@ function DashboardHeader(
 
   useEffect(()=> {
     if (user) {
-      setEmail(user.emal)
+      setEmail(user.email || '')
     }
   }, [user])
-  
 
   return (
     <div className="flex justify-between items-center mb-8 pb-4 border-b border-neutral-800">

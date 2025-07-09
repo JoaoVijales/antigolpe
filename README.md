@@ -78,13 +78,36 @@ A documentação detalhada está em [django/docs/](django/docs/):
 - [whatsapp_bot_utils.md](docs/whatsapp_bot_utils.md): Funções utilitárias
 - [whatsapp_bot_services.md](docs/whatsapp_bot_services.md): Serviços de negócio
 
+## Git Flow e Desenvolvimento
+
+Para contribuir com o projeto, siga o Git Flow implementado:
+
+### Setup Inicial
+```bash
+# Configurar Git Flow
+chmod +x scripts/init-gitflow.sh
+./scripts/init-gitflow.sh
+```
+
+### Fluxo de Trabalho
+1. Crie uma feature: `git flow feature start nome-da-feature`
+2. Desenvolva e teste localmente
+3. Faça commits seguindo as convenções: `git commit -m "feat: descrição"`
+4. Finalize a feature: `git flow feature finish nome-da-feature`
+5. Crie um Pull Request para `develop`
+
+### Documentação Completa
+- [Git Flow](docs/GITFLOW.md): Documentação completa do fluxo de desenvolvimento
+- [Testes](TESTES_README.md): Guia de testes e qualidade de código
+
 ## Como contribuir
 
-1. Faça um fork do repositório
-2. Crie uma branch para sua feature/correção
-3. Siga as diretrizes de estilo do projeto
-4. Envie um Pull Request
-5. Aguarde revisão
+1. Configure o Git Flow seguindo a documentação
+2. Crie uma feature branch para sua funcionalidade
+3. Siga as convenções de commit e estilo do projeto
+4. Execute os testes localmente
+5. Envie um Pull Request para `develop`
+6. Aguarde revisão e aprovação dos checks automáticos
 
 ---
 

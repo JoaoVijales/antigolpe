@@ -1,6 +1,12 @@
 'use client'
 import { useEffect } from "react";
 
+declare global {
+  interface Window {
+    onTelegramAuth: (user: { id: number; first_name: string; last_name?: string; username?: string; }) => void;
+  }
+}
+
 export default function TelegramLogin() {
   useEffect(() => {
     // Cria o script do Telegram
@@ -17,7 +23,7 @@ export default function TelegramLogin() {
     if (container) container.appendChild(script);
 
     // Define a função global para captura do login
-    (window as any).onTelegramAuth = function (user: any) {
+    window.onTelegramAuth = function (user: { id: number; first_name: string; last_name?: string; username?: string; }) {
       alert(
         `Logged in as ${user.first_name} ${user.last_name || ""} (${user.id}${
           user.username ? ", @" + user.username : ""

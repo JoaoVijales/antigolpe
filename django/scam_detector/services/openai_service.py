@@ -47,7 +47,7 @@ Se não houver dados suficientes, use "Inconclusivo".
         except AppSetting.DoesNotExist:
             return default
 
-    def analyze_link(self, link: str) -> str:
+    def analyze_link(self, link: str, language:str) -> str:
         if self.prompt_template:
             prompt_template = self.prompt_template
             logger.info("Usando prompt template fornecido na inicialização.")
@@ -64,15 +64,19 @@ Se não houver dados suficientes, use "Inconclusivo".
 ---
 🔍 Classificação: [Seguro | Suspeito | Golpe | Inconclusivo]  
 💬 Motivo: [Explique brevemente]  
-✅ Recomendação: [O que o usuário deve fazer]  
----"""
+✅ Recomendação: [O que o usuário deve fazer] 
+
+---
+
+Idioma da resposta: {language}
+"""
                 logger.info("Nenhum prompt template ativo encontrado. Usando prompt padrão.")
             except PromptTemplate.MultipleObjectsReturned:
                 active_prompts = PromptTemplate.objects.filter(is_active=True)
                 prompt_template = active_prompts.first().template
                 logger.warning("Múltiplos prompts ativos encontrados. Usando o primeiro.")
 
-        prompt = prompt_template.format(link=link)
+        prompt = prompt_template.format(link=link, language=language)
 
         try:
             response = self.client.chat.completions.create(

@@ -1,5 +1,5 @@
 'use client'
-import React, {useState } from 'react';
+import React from 'react';
 import styles from './Device.module.css';
 import TelegramLogin from './Telegram/TelegramLogin';
 
@@ -16,7 +16,6 @@ export default function Device() {
 
     // const [displayName, setDisplayName] = useState(user.displayName || '');
     // const [phoneNumber, setPhoneNumber] = useState(user.phoneNumber || '');
-    const [isEditing, setIsEditing] = useState(false);
     // const [loading, setLoading] = useState(false);
     // const [error, setError] = useState<string | null>(null);
     // const [success, setSuccess] = useState<string | null>(null);

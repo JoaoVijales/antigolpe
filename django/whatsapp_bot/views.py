@@ -407,6 +407,7 @@ def create_checkout_session(request):
                 plan = data.get('plan')
                 fbp = data.get('fbp')
                 fbclid = data.get('fbclid')
+                coin = data.get('coin')
                 
                 plan_exists = PlanService.get_plan_by_name(name=plan)
                 if not plan_exists:
@@ -418,6 +419,13 @@ def create_checkout_session(request):
                     user_exists = userProfileService.get_user_by_email()
                 logger.info(f'fast_login - user_exists: {user_exists is not None}')
                 if user_exists:
+                    if coin == 'real':
+                        price_id = plan_exists.price_id_real
+                    elif coin == 'dolar':
+                        price_id = plan_exists.price_id_dolar
+                    else:
+                        price_id = plan_exists.price_id
+                    
                     stripe.api_key = STRIPE_SECRET_KEY
                     logger.info("create_checkout_session: Criando Session Checkout")
                     session = stripe.checkout.Session.create(
@@ -427,7 +435,7 @@ def create_checkout_session(request):
                             'email_hash': user_exists.email_hash
                             },
                         mode='subscription',
-                        line_items=[{'price': plan_exists.price_id, 'quantity': 1}],
+                        line_items=[{'price': price_id, 'quantity': 1}],
                         client_reference_id=uid,
                         customer_email=email,
                         success_url='https://eciladabot.com.br/sucess',
@@ -606,35 +614,71 @@ def telegram_webhook(request):
         telegram_service = TelegramService()
         processor = MessageProcessor()
         data = json.loads(request.body)
+        
+        # Verifica se é um callback query (clique no botão)
+        if "callback_query" in data:
+            query = data["callback_query"]
+            callback_data = query["data"]
+            chat_id = str(query["message"]["chat"]["id"])
+            message_id = query["message"]["message_id"]
+            callback_id = query["id"]
+            user_id = query["from"]["id"]
+
+            if callback_data.startswith("language:"):
+                idioma = callback_data.split(":")[1]
+
+                # Salvar idioma no banco
+                try:
+                    userProfileService = UserProfileService(telegram_chat_id=chat_id)
+                    userProfileService.update_user_language(idioma)
+                except Exception as e:
+                    logger.error(f"Erro ao salvar idioma do usuário: {e}")
+
+                mensagem = {
+                    "pt": "✅ Idioma definido para Português!",
+                    "en": "✅ Language set to English!",
+                    "es": "✅ Idioma configurado a Español!"
+                }.get(idioma, "✅ Idioma atualizado.")
+
+                # Remover o loading do botão
+                telegram_service.answer_callback_query(callback_id)
+
+                # Editar a mensagem original com a confirmação
+                telegram_service.edit_message_text(chat_id, message_id, mensagem)
+
+            return JsonResponse({"ok": True})
+        
+        # Processa mensagem normal
         message = data.get('message', {})
         chat_id = str(message.get('chat', {}).get('id'))
         text = message.get('text', '')
         userProfileService = UserProfileService(telegram_chat_id=chat_id)
         user_exists = userProfileService.get_user_profile_by_telegram_chat_id()
+        
         if text.startswith('/start'):
             try:
                 if not user_exists:
                     userProfileService.create_user_telegram()
-                telegram_service.send_hello(chat_id)
-                return JsonResponse({'message': 'Mensagem de boas-vindas enviada.'}, status=200)
+                
+                # Envia seleção de idioma
+                telegram_service.strategy_send_select_language(chat_id)
+                
+                return JsonResponse({'message': 'Seleção de idioma enviada.'}, status=200)
             except Exception as e:
                 logger.error(f"Erro ao criar/validar usuario")
                 return JsonResponse({'message': 'Erro ao criar o usuario anonimo.'}, status=200)
+        
+        
+
         if user_exists:
             authed = userProfileService.verify_user_searchs_limit()
             if authed:
-                telegram_service.send_init_process(chat_id=chat_id)
-                processor.process_inbound_message(
-                    message_body=text,
-                    user_profile=user_exists,
-                    telegram_chat_id=chat_id
-                )
+                telegram_service.strategy_send_init_process(chat_id=chat_id, language=user_exists.language)
                 return JsonResponse({'message': 'Menssagem enviada.'}, status=200)
             else:
-                telegram_service.send_message_limit(chat_id)
+                telegram_service.strategy_send_message_limit(chat_id=chat_id, language=user_exists.language)
                 return JsonResponse({'error': 'Limite de pesquisas excedido.'}, status=200)
         else:
-            telegram_service.send_login(chat_id)
             return JsonResponse({'error': 'Usuário não encontrado.'}, status=200)
 
     else:

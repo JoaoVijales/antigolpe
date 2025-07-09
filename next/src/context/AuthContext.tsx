@@ -1,8 +1,8 @@
 'use client';
-import React, { createContext, useContext, useState, ReactNode, useCallback, useEffect, use } from 'react';
+import React, { createContext, useContext, useState, ReactNode, useCallback, useEffect } from 'react';
 import { AuthResponse, backendService } from '@/services/backendService';
 
-interface AuthState {
+export interface AuthState {
     isAuthenticated: boolean;
     user: {
         id: string;
@@ -18,10 +18,7 @@ interface AuthState {
     error: string | null;
 }
 
-interface Logout {
-    mensage: boolean;
-    error?: string;
-}
+
 
 interface AuthContextType extends AuthState {
     login: (idToken: string) => Promise<AuthResponse | null>;

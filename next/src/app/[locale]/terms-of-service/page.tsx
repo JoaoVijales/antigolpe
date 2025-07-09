@@ -1,16 +1,20 @@
 "use client"
 import React, { useState } from 'react';
-import { motion } from 'framer-motion';
+import { motion, MotionProps } from 'framer-motion';
 import Header from '@/components/LandingPage/components/landing/Header';
 import Footer from '@/components/LandingPage/components/landing/Footer';
 import { useAuthContext } from '@/context/AuthContext';
 import { handleFeatureClick } from '../utils/handleFeatureClick';
 import AuthModal from '@/components/LandingPage/components/auth/AuthModal';
 
+interface CustomMotionProps extends MotionProps {
+  className: string;
+}
+
 const TermsOfUsePage = () => {
     const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
     const [authModalInitialTab, setAuthModalInitialTab] = useState('login');
-    const [selectedPlan, setSelectedPlan] = useState(null);
+    const selectedPlan = useState(null)[0];
     // Authcontext
     const { user, logout } = useAuthContext();
 
@@ -18,6 +22,10 @@ const TermsOfUsePage = () => {
         setAuthModalInitialTab(tab);
         setIsAuthModalOpen(true);
     };
+
+    
+    const MotionDiv = motion<CustomMotionProps>('div');
+
   return (
     <div className="dark-bg-cilada text-foreground min-h-screen flex flex-col">
       <Header currentUser={user} handleSignOut={logout} openAuthModal={openAuthModal}/>
@@ -28,7 +36,7 @@ const TermsOfUsePage = () => {
                     initialTab={authModalInitialTab}
                     selectedPlan={selectedPlan}
                 />
-        <motion.div
+        <MotionDiv
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, ease: 'easeInOut' }}
@@ -43,17 +51,17 @@ const TermsOfUsePage = () => {
 
           <div className="space-y-6 text-gray-300 prose prose-invert max-w-none">
             <p>
-              Bem-vindo ao "É Cilada, Bot!". Estes termos e condições descrevem as regras e regulamentos para o uso do nosso serviço. Ao acessar ou usar nosso serviço, você concorda em cumprir estes termos. Se você não concordar com qualquer parte dos termos, não poderá acessar o serviço.
+              Bem-vindo ao &quot;É Cilada, Bot!&quot;. Estes termos e condições descrevem as regras e regulamentos para o uso do nosso serviço. Ao acessar ou usar nosso serviço, você concorda em cumprir estes termos. Se você não concordar com qualquer parte dos termos, não poderá acessar o serviço.
             </p>
 
             <h2 className="text-xl font-semibold text-secondary pt-4">1. Aceitação dos Termos</h2>
             <p>
-              Ao utilizar o "É Cilada, Bot!", você confirma que leu, entendeu e concorda em ficar vinculado a estes Termos de Uso. Reservamo-nos o direito de modificar estes termos a qualquer momento.
+              Ao utilizar o &quot;É Cilada, Bot!&quot;, você confirma que leu, entendeu e concorda em ficar vinculado a estes Termos de Uso. Reservamo-nos o direito de modificar estes termos a qualquer momento.
             </p>
 
             <h2 className="text-xl font-semibold text-secondary pt-4">2. Descrição do Serviço</h2>
             <p>
-              O "É Cilada, Bot!" é um agente de inteligência artificial para o Telegram que verifica a segurança de links, a reputação de vendedores em plataformas como o Reclame Aqui e a autenticidade de sites oficiais. O serviço visa proteger os usuários contra fraudes e golpes online.
+              O &quot;É Cilada, Bot!&quot; é um agente de inteligência artificial para o Telegram que verifica a segurança de links, a reputação de vendedores em plataformas como o Reclame Aqui e a autenticidade de sites oficiais. O serviço visa proteger os usuários contra fraudes e golpes online.
             </p>
 
             <h2 className="text-xl font-semibold text-secondary pt-4">3. Uso do Serviço</h2>
@@ -68,17 +76,17 @@ const TermsOfUsePage = () => {
 
             <h2 className="text-xl font-semibold text-secondary pt-4">5. Propriedade Intelectual</h2>
             <p>
-              O Serviço e seu conteúdo original, recursos e funcionalidades são e permanecerão propriedade exclusiva do "É Cilada, Bot!" e seus licenciadores. O serviço é protegido por direitos autorais, marcas registradas e outras leis.
+              O Serviço e seu conteúdo original, recursos e funcionalidades são e permanecerão propriedade exclusiva do &quot;É Cilada, Bot!&quot; e seus licenciadores. O serviço é protegido por direitos autorais, marcas registradas e outras leis.
             </p>
 
             <h2 className="text-xl font-semibold text-secondary pt-4">6. Limitação de Responsabilidade</h2>
             <p>
-              O "É Cilada, Bot!" fornece informações para auxiliar na tomada de decisão, mas não garante 100% de precisão. As verificações são baseadas em dados públicos e algoritmos. Em nenhuma circunstância seremos responsáveis por quaisquer perdas ou danos diretos ou indiretos resultantes do uso ou da incapacidade de usar nosso serviço. A decisão final de compra ou interação com um link é de total responsabilidade do usuário.
+              O &quot;É Cilada, Bot!&quot; fornece informações para auxiliar na tomada de decisão, mas não garante 100% de precisão. As verificações são baseadas em dados públicos e algoritmos. Em nenhuma circunstância seremos responsáveis por quaisquer perdas ou danos diretos ou indiretos resultantes do uso ou da incapacidade de usar nosso serviço. A decisão final de compra ou interação com um link é de total responsabilidade do usuário.
             </p>
 
             <h2 className="text-xl font-semibold text-secondary pt-4">7. Modificações nos Termos</h2>
             <p>
-              Reservamo-nos o direito, a nosso exclusivo critério, de modificar ou substituir estes Termos a qualquer momento. Notificaremos sobre quaisquer alterações, atualizando a data da "Última atualização" destes Termos.
+              Reservamo-nos o direito, a nosso exclusivo critério, de modificar ou substituir estes Termos a qualquer momento. Notificaremos sobre quaisquer alterações, atualizando a data da &quot;Última atualização&quot; destes Termos.
             </p>
 
             <h2 className="text-xl font-semibold text-secondary pt-4">8. Contato</h2>
@@ -86,7 +94,7 @@ const TermsOfUsePage = () => {
               Se você tiver alguma dúvida sobre estes Termos, entre em contato conosco através da página de feedback ou suporte em seu dashboard.
             </p>
           </div>
-        </motion.div>
+        </MotionDiv>
       </main>
       <Footer handleFeatureClick={handleFeatureClick} />
     </div>
