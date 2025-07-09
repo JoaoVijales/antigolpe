@@ -30,7 +30,6 @@ class UserProfile(models.Model):
     language = models.CharField(
         max_length=2, 
         choices=[('pt', 'Português'), ('en', 'English')],
-        default='pt',
         null=True, 
         blank=True
     )

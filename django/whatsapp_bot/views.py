@@ -668,7 +668,10 @@ def telegram_webhook(request):
                 logger.error(f"Erro ao criar/validar usuario")
                 return JsonResponse({'message': 'Erro ao criar o usuario anonimo.'}, status=200)
         
-        
+        if text.startswith('/language'):
+            # Envia seleção de idioma
+            telegram_service.strategy_send_select_language(chat_id)
+            return JsonResponse({'message': 'Seleção de idioma enviada.'}, status=200)
 
         if user_exists:
             if not user_exists.language:
@@ -677,6 +680,11 @@ def telegram_webhook(request):
             authed = userProfileService.verify_user_searchs_limit()
             if authed:
                 telegram_service.strategy_send_init_process(chat_id=chat_id, language=user_exists.language)
+                processor.process_inbound_message(
+                    telegram_chat_id=chat_id,
+                    message_body=text,
+                    user_profile=user_exists
+                )
                 return JsonResponse({'message': 'Menssagem enviada.'}, status=200)
             else:
                 telegram_service.strategy_send_message_limit(chat_id=chat_id, language=user_exists.language)
