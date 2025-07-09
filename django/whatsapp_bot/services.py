@@ -157,9 +157,9 @@ class UserProfileService():
         except Exception as e:
             raise Exception(f"Erro ao salvar no banco de dados o usuário: {e}")
 
-    def update_user_plan(self, stripe_subscription_id, user):   
+    def update_user_plan(self, plan, stripe_subscription_id, user):   
         try:
-            user.plan = self.plan
+            user.plan = plan
             user.stripe_subscription_id = stripe_subscription_id
             user.save()
             return user
@@ -363,12 +363,12 @@ class UserProfileService():
             return Exception(f"Erro ao atualizar o número de buscas do usuário: {e}")
 
     @staticmethod
-    def update_user_limit(user):
+    def update_user_limit(user, plan):
         try:
             new = Searchs.objects.create(
                 user=user,
                 month= datetime.now().month,
-                limit=user.plan.search_limit,
+                limit=plan.search_limit,
                 searchs=0
             )
             new.save()
@@ -453,9 +453,14 @@ class PlanService():
             return None
         
     @staticmethod
-    def get_plan_by_price_id(price_id):
+    def get_plan_by_price_id(price_id, user):
         try:
-            return Plan.objects.get(price_id=price_id)
+            if user.language == 'pt':
+                return Plan.objects.get(price_id_real=price_id)
+            elif user.language == 'en':
+                return Plan.objects.get(price_id_dollar=price_id)
+            else:
+                raise ValueError("PlanService.get_plan_by_price_id: moeda não suportada")
         except Plan.DoesNotExist:
             return None
 

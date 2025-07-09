@@ -421,10 +421,13 @@ def create_checkout_session(request):
                 if user_exists:
                     if coin == 'real':
                         price_id = plan_exists.price_id_real
+                        language = 'pt'
                     elif coin == 'dolar':
                         price_id = plan_exists.price_id_dolar
+                        language = 'en'
                     else:
                         price_id = plan_exists.price_id
+                        language = 'pt'
                     
                     stripe.api_key = STRIPE_SECRET_KEY
                     logger.info("create_checkout_session: Criando Session Checkout")
@@ -432,7 +435,8 @@ def create_checkout_session(request):
                         metadata={
                             'fbp': fbp,
                             'fbclid': fbclid,
-                            'email_hash': user_exists.email_hash
+                            'email_hash': user_exists.email_hash,
+                            "language": language
                             },
                         mode='subscription',
                         line_items=[{'price': price_id, 'quantity': 1}],
@@ -480,6 +484,7 @@ def stripe_webhook(request):
         stripe_customer_id = session.get('customer')
         fbp = session.metadata.get('fbp')
         fbclid = session.metadata.get('fbclid')
+        language = session.metadata.get('language')
 
         ip = request.META.get('HTTP_X_FORWARDED_FOR', request.META.get('REMOTE_ADDR'))
         user_agent = request.META.get('HTTP_USER_AGENT')
@@ -494,10 +499,13 @@ def stripe_webhook(request):
                 ip=ip,
                 fbp=fbp,
                 fbclid=fbclid,
-                plan_name=user.plan.name
+                plan_name=user.plan.name,
+                language=user.language,
                 )
             if not user.email_encrypted:
                 user.update_user_email()
+            if not user.language:
+                userProfileService.update_user_language(language)
             return JsonResponse({'message': 'Stripe customer ID associado com sucesso'})
         else:
             payment_intent = session.get('payment_intent')
@@ -517,18 +525,21 @@ def stripe_webhook(request):
         price_id = subscription['items']['data'][0]['price']['id']
         subscription_id = subscription['id']
 
+        
         #cirar get plan
-        plan = PlanService.get_plan_by_price_id(price_id)
+        
         logger.info("STRIPE EVENTO  subscription.created:   PLAN:   ", plan)
-        userProfileService = UserProfileService(plan=plan, stripe_customer_id=stripe_customer_id)
+        userProfileService = UserProfileService(stripe_customer_id=stripe_customer_id)
         user = userProfileService.get_user_by_stripe_id()
+        
         logger.info("STRIPE EVENTO  subscription.created:   USER:   ", user)
         if not user:
             user = UserProfileService.get_user_by_email_hash(email_hash=email_hash)
             logger.info("STRIPE EVENTO  subscription.created:   USER:   ", user)
         if user:
             #verificar update plan
-            userProfileService.update_user_plan(subscription_id, user)
+            plan = PlanService.get_plan_by_price_id(price_id, user=user)
+            userProfileService.update_user_plan(plan=plan, stripe_subscription_id=subscription_id, user=user)
             logger.info("STRIPE EVENTO  subscription.created:   PLANO ATUALIZADO")
             return JsonResponse({'message': 'Assinatura criada com sucesso'})
         else:
@@ -543,12 +554,13 @@ def stripe_webhook(request):
         price_id = subscription['items']['data'][0]['price']['id']
         subscription_id = subscription['id']
 
-        plan = PlanService.get_plan_by_price_id(price_id)
-        userProfileService = UserProfileService(plan=plan, stripe_customer_id=stripe_customer_id)
+        
+        userProfileService = UserProfileService(stripe_customer_id=stripe_customer_id)
         user = userProfileService.get_user_by_stripe_id()
 
         if user:
-            userProfileService.update_user_plan(subscription_id, user)
+            plan = PlanService.get_plan_by_price_id(price_id=price_id, user=user)
+            userProfileService.update_user_plan(plan=plan, stripe_subscription_id=subscription_id, user=user)
             return JsonResponse({'message': 'Assinatura atualizada'})
         else:
             return JsonResponse({'error': 'Usuário não encontrado.'}, status=200)
@@ -576,15 +588,16 @@ def stripe_webhook(request):
         price_id = invoice.get('lines', {}).get('data', [{}])[0].get('price', {}).get('id')
         subscription_id = invoice.get('subscription')
         
-        plan = PlanService.get_plan_by_price_id(price_id)
-        userProfileService = UserProfileService(plan=plan, stripe_customer_id=stripe_customer_id)
+        
+        userProfileService = UserProfileService(stripe_customer_id=stripe_customer_id)
         user = userProfileService.get_user_by_stripe_id()
 
         if user:
+            plan = PlanService.get_plan_by_price_id(price_id, user=user)
             if user.plan == plan:
-                UserProfileService.update_user_limit(user)
+                UserProfileService.update_user_limit(user, plan=plan)
             else:
-                userProfileService.update_user_plan(subscription_id, user)
+                userProfileService.update_user_plan(plan=plan, stripe_subscription_id=subscription_id, user=user)
             return JsonResponse({'message': 'Plano renovado com sucesso'})
         else:
             return JsonResponse({'error': 'Usuário não encontrado.'}, status=200)
