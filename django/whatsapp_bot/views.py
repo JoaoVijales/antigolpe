@@ -630,6 +630,10 @@ def telegram_webhook(request):
                 # Salvar idioma no banco
                 try:
                     userProfileService = UserProfileService(telegram_chat_id=chat_id)
+                    user_exists = userProfileService.get_user_profile_by_telegram_chat_id()
+                    if not user_exists:
+                        logger.error(f"Usuário não encontrado para o chat_id: {chat_id}")
+                        return JsonResponse({'error': 'Usuário não encontrado.'}, status=404)
                     userProfileService.update_user_language(idioma)
                 except Exception as e:
                     logger.error(f"Erro ao salvar idioma do usuário: {e}")
