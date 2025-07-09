@@ -671,6 +671,9 @@ def telegram_webhook(request):
         
 
         if user_exists:
+            if not user_exists.language:
+                telegram_service.strategy_send_select_language(chat_id)
+                return JsonResponse({'message': 'Seleção de idioma enviada.'}, status=200)
             authed = userProfileService.verify_user_searchs_limit()
             if authed:
                 telegram_service.strategy_send_init_process(chat_id=chat_id, language=user_exists.language)
