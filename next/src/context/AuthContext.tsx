@@ -13,6 +13,7 @@ export interface AuthState {
         usedLimit: number | null;
         plan: string | null;
         TelegramConect?: boolean | null;
+        WhatsAppConnect?: boolean | null;
     } | null;
     loading: boolean;
     error: string | null;
@@ -127,7 +128,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
             }));
             return null;
         }
-        
+
     }, []);
 
     const register = useCallback(async (idToken: string): Promise<AuthResponse | null> => {
@@ -168,13 +169,17 @@ export function AuthProvider({ children }: AuthProviderProps) {
         }
     }, []);
 
-    const updatePhone = useCallback(async (phoneNumber: string) => {
+    const updatePhone = useCallback(async (phoneNumber: string)  => {
         try {
             setState(prev => ({ ...prev, loading: true, error: null }));
             const response = await backendService.updatePhone(phoneNumber);
             setState(prev => ({
                 ...prev,
-                user: prev.user ? { ...prev.user, phoneNumber: response.phoneNumber } : null,
+                user: prev.user ? {
+                    ...prev.user,
+                    phoneNumber: response.phoneNumber,
+                    WhatsAppConnect: response.WhatsAppConnect
+                } : null,
                 loading: false,
                 error: null,
             }));

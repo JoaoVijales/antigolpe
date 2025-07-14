@@ -187,22 +187,21 @@ class UserProfileService():
         user.save()
         return user
 
-    # def update_user_profile_phone(self, code):
-    #     user = self.get_user_profile_by_uid()
-    #     code_assert = self.verify_user_phone_number(code)
-    #     if code_assert:
-    #         if user:
-    #             guest = self.get_user_profile_by_phone_hash()
-    #             if guest:
-    #                 UserProfile.objects.filter(phone_hash=self.phone_hash).delete()
-    #             user.phone_hash = self.phone_hash
-    #             user.phone_encrypted = encrypt_data(self.phone_hash)
-    #             user.save()
-    #             return user
-    #         else:
-    #             raise ValueError('Usuário não encontrado')
-    #     else:
-    #         raise ValueError('Código de verificação inválido')
+    def update_user_profile_phone(self):
+        user = self.get_user_profile_by_uid()
+        if user:
+            try:
+                guest = self.get_user_profile_by_phone_hash()
+                if guest:
+                    UserProfile.objects.filter(phone_hash=self.phone_hash).delete()
+                user.phone_hash = self.phone_hash
+                user.save()
+                logging.info('update_user_profile_phone: phone hash atualizado!')
+                return user
+            except Exception as e:
+                return Exception(f'update_user_profile_phone Error: {e}')
+        else:
+            raise ValueError('update_user_profile_phone Error: Usuário não encontrado')
     
     def update_user_profile_telegram(self):
         try:

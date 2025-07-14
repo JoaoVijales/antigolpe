@@ -252,8 +252,52 @@ class TelegramService:
         except Exception as e:
             logger.error(f"TelegramService Error ao editar mensagem: {e}")
             raise Exception(f'Erro ao editar mensagem: {e}')
-
         
+
+    
+    def send_error_message(self, chat_id, language='pt'):
+        """
+        Envia uma mensagem de erro para o usuário.
+        """
+        if language == 'pt':
+            logger.info("TelegramService: send_error_message in Portuguese")
+            error_message = (
+                '<b>Ocorreu um erro ao processar sua solicitação.</b>'
+                'Por favor, tente novamente mais tarde.'
+            )
+        if language == 'en':
+            error_message = (
+                '<b>An error occurred while processing your request.</b>'
+                'Please try again later.'
+            )
+
+        try:
+            self.send_message_html(
+                chat_id=chat_id,
+                text=error_message
+            )
+            logger.info(f"TelegramService: Mensagem de erro enviada para chat_id {chat_id}")
+        except Exception as e:
+            logger.error(f"TelegramService Error ao enviar mensagem de erro: {e}")
+            raise Exception(f'Erro ao enviar mensagem de erro para o Telegram: {e}')
+        
+    def send_no_link_message(self, chat_id, language='pt'):
+        
+        if language == 'pt':
+            reply_text = 'Erro ao analisar o link:, por favor tente novamente mais tarde.'
+        if language == 'en':
+            reply_text = 'Error analyzing the link, please try again later.'
+
+        reply_text_html = f'<b>{reply_text}</b>'
+        try:
+            self.send_message_html(
+                chat_id=chat_id,
+                text=reply_text_html
+            )
+            logger.info(f"TelegramService: Mensagem de erro enviada para chat_id {chat_id}")
+        except Exception as e:
+            logger.error(f"TelegramService Error ao enviar mensagem de erro: {e}")
+            raise Exception(f'Erro ao enviar mensagem de erro para o Telegram: {e}')
 
     # def send_message_limit(self, chat_id):
     #     menssage = 'Você atingiu seu limite mensal de pesquisas, considere fazer um upgrade para continuar usando o bot.'

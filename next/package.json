@@ -36,6 +36,7 @@
     "next-sitemap": "^4.2.3",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
+    "react-phone-input-2": "^2.15.1",
     "react-router-dom": "^7.6.2",
     "tailwind-merge": "^1.14.0",
     "tailwind-scrollbar": "^3.1.0",

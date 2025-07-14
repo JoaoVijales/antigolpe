@@ -4,24 +4,28 @@ import { Button } from '@/components/ui/button';
 import { Smartphone, Settings2 } from 'lucide-react'; // Settings2 as generic "manage" icon
 import TelegramModal from './TelegramModal';
 import { useAuthContext } from '@/context/AuthContext';
+import WhatsappModal from './WhatsappModal';
 
 
 const DeviceSection = ({ handleFeatureClick }) => {
     const [isTelegramModalOpen, setIsTelegramModalOpen] = useState(false);
+    const [isWhatsAppModalOpen, setIsWhatsAppModalOpen] = useState(false);
     const [telegram, setTelegram] = useState("Desconectado");
+    const [whatsapp, setWhatsapp] = useState("Desconectado");
     const {user} = useAuthContext()
 
     function openTelegraModal() {
         setIsTelegramModalOpen(true)
     }
 
+    function openWhatsAppModal() {
+        setIsWhatsAppModalOpen(true)
+    }
+
     function deviceConect() {
         if (user) {
-            if (user.TelegramConect) {
-                setTelegram("Conectado")
-            } else {
-                setTelegram("Desconectado")
-            }
+            setTelegram(user?.TelegramConect ? "Conectado" : "Desconectado");
+            setWhatsapp(user?.WhatsAppConnect ? "Conectado" : "Desconectado");
         }
         
     }
@@ -56,10 +60,11 @@ const DeviceSection = ({ handleFeatureClick }) => {
                     <div className="flex items-center justify-between p-4 bg-neutral-800 rounded-lg">
                         <div>
                             <p className="font-medium text-gray-200">WhatsApp</p>
-                            <p className="text-sm text-yellow-400">Em desenvolvimento</p>
+                            <p className="text-sm text-green-400">{whatsapp}</p>
                         </div>
-                        <Button variant="outline" className="border-gray-600 text-gray-500 cursor-not-allowed" disabled>
-                            Conectar
+                        <Button variant="outline" className="border-primary text-primary hover:bg-primary/10" onClick={openWhatsAppModal}>
+                            <Settings2 className="w-4 h-4 mr-2" />
+                            Gerenciar
                         </Button>
                     </div>
                 </div>
@@ -72,6 +77,11 @@ const DeviceSection = ({ handleFeatureClick }) => {
                 isOpen={isTelegramModalOpen} 
                 setIsOpen={setIsTelegramModalOpen} 
                 handleFeatureClick={handleFeatureClick} 
+            />
+            <WhatsappModal 
+                isOpen={isWhatsAppModalOpen}
+                setIsOpen={setIsWhatsAppModalOpen}
+                handleFeatureClick={handleFeatureClick}
             />
         </>
     );

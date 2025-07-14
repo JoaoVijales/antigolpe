@@ -12,7 +12,8 @@ export interface AuthResponse {
         limit: number | null;
         usedLimit: number | null;
         plan: string | null;
-        TelegramConect?: boolean | null
+        TelegramConect?: boolean | null;
+        WhatsAppConnect?: boolean | null;
     };
     error?: string;
     menssage?: string;
@@ -24,6 +25,7 @@ export interface ProfileResponse {
     phoneNumber: string;
     error?: string;
     TelegramConect?: boolean;
+    WhatsAppConnect?: boolean | null;
 }
 
 export interface createCheckoutResponse {
@@ -121,7 +123,7 @@ class BackendService {
         await this.getCsrfToken();
         const response = await ApiService.apiFetch(`${this.backendUrl}/auth/phone`, {
             method: 'POST',
-            body: JSON.stringify({ phoneNumber }),
+            body: JSON.stringify({ phoneNumber: phoneNumber }),
         });
         return response as ProfileResponse;
     }

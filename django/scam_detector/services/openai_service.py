@@ -20,17 +20,20 @@ class OpenAIService:
         self.system_message = system_message if system_message is not None else self.get_setting(
             'openai_system_prompt', default=self._get_default_system_message()
         )
+        self.whatsapp_example = self.get_setting(
+            'whatsapp_example_message'
+        )
+        self.telegram_example = self.get_setting(
+            'telegram_example_message'
+        )
 
-    def _get_default_system_message(self):
-        return """Você é um agente virtual especializado em segurança cibernética. Sua tarefa é analisar links enviados pelos usuários para identificar se são seguros, suspeitos ou golpes.
-
-Siga estas etapas:
-1. Verifique se o domínio do link é suspeito.
-2. Consulte fontes como Reclame Aqui, listas de phishing, etc.
-3. Avalie o conteúdo da página (se disponível).
-4. Analise o contexto da mensagem (se houver).
-
-Sempre responda no formato:
+    def strategy_response_example(self, message_provider:str) -> str:
+        if message_provider == "whatsapp":
+            return self.whatsapp_example
+        elif message_provider == "telegram":
+            return self.telegram_example
+        else:
+            return """Sempre responda no formato:
 ---
 🔍 Classificação: [Seguro | Suspeito | Golpe | Inconclusivo]  
 💬 Motivo: [Explique brevemente]  
@@ -40,6 +43,24 @@ Sempre responda no formato:
 Se não houver dados suficientes, use "Inconclusivo".
 """
 
+
+
+    def _get_default_system_message(self):
+        """
+        modificar o system no banco de dados para incluir o response_example antes de subir para produção
+        """
+
+        return """Você é um agente virtual especializado em segurança cibernética. Sua tarefa é analisar links enviados pelos usuários para identificar se são seguros, suspeitos ou golpes.
+
+Siga estas etapas:
+1. Verifique se o domínio do link é suspeito.
+2. Consulte fontes como Reclame Aqui, listas de phishing, etc.
+3. Avalie o conteúdo da página (se disponível).
+4. Analise o contexto da mensagem (se houver).
+
+{response_example}
+"""
+
     def get_setting(self, key, default=None):
         try:
             setting = AppSetting.objects.get(key=key)
@@ -47,7 +68,7 @@ Se não houver dados suficientes, use "Inconclusivo".
         except AppSetting.DoesNotExist:
             return default
 
-    def analyze_link(self, link: str, language:str) -> str:
+    def analyze_link(self, link: str, language:str, message_provider:str="telegram") -> str:
         if self.prompt_template:
             prompt_template = self.prompt_template
             logger.info("Usando prompt template fornecido na inicialização.")
@@ -77,12 +98,16 @@ Idioma da resposta: {language}
                 logger.warning("Múltiplos prompts ativos encontrados. Usando o primeiro.")
 
         prompt = prompt_template.format(link=link, language=language)
+        response_example=self.strategy_response_example(message_provider)
+        system = self.system_message.format(
+            response_example=response_example
+        )
 
         try:
             response = self.client.chat.completions.create(
                 model=self.model_name,
                 messages=[
-                    {"role": "system", "content": self.system_message},
+                    {"role": "system", "content": system},
                     {"role": "user", "content": prompt}
                 ],
                 web_search_options={}  # ativa a busca na web
