@@ -27,3 +27,15 @@ class PromptTemplate(models.Model):
         verbose_name = 'Template de Prompt'
         verbose_name_plural = 'Templates de Prompts'
         ordering = ['name']
+
+
+class WhatsAppSetting(models.Model):
+    key = models.CharField(max_length=100, blank=True, null=True)
+    value = models.CharField(max_length=100, blank=True, null=True)
+
+    def __str__(self):
+        return self.key
+
+    class Meta:
+        verbose_name = 'Configuração do WhatsApp'
+        verbose_name_plural = 'Configurações do WhatsApp'

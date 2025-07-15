@@ -1,5 +1,5 @@
 "use client"
-import React, { JSX, useEffect, useRef, useState } from 'react';
+import React, { JSX, useState } from 'react';
 import { useAuthContext } from '@/context/AuthContext';
 import {
     Dialog,
@@ -10,15 +10,10 @@ import {
     DialogFooter,
     DialogClose,
 } from '@/components/ui/dialog';
-import TelegramLogin from './TelegramLogin';
 import { Button } from '@/components/ui/button';
 import { PhoneAuthProvider, multiFactor, RecaptchaVerifier, linkWithCredential } from "firebase/auth";
 import InputPhone from '@/components/ui/PhoneInput';
 import { auth } from '@/lib/firebase';
-import { backendService } from '@/services/backendService';
-import { reporters } from 'mocha';
-
-// type og dialog components for fixed Type '{ children: Element[]; className: string; }' is not assignable to type 'IntrinsicAttributes & RefAttributes<any>'.
 
 type DialogProps = {
     children?: React.ReactNode;

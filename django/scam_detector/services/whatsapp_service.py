@@ -1,14 +1,16 @@
 import os
 import logging
 import requests
+from models import WhatsAppSetting
 
 
 logger = logging.getLogger(__name__)
 
 class WhatsappService:
     def __init__(self):
-        self.access_token = os.environ.get('WHATSAPP_ACCESS_TOKEN')
-        self.phone_number_id = os.environ.get('WHATSAPP_PHONE_NUMBER_ID') # Precisamos adicionar essa config no .env e settings
+        
+        self.access_token = self.get_setting('WHATSAPP_ACCESS_TOKEN')
+        self.phone_number_id = self.get_setting('WHATSAPP_PHONE_NUMBER_ID')
         if not self.access_token or not self.phone_number_id:
             raise ValueError("WHATSAPP_ACCESS_TOKEN ou WHATSAPP_PHONE_NUMBER_ID não configurados nas variáveis de ambiente.")
 
@@ -17,6 +19,13 @@ class WhatsappService:
             'Authorization': f'Bearer {self.access_token}',
             'Content-Type': 'application/json'
         }
+
+    def get_setting(self, key, default=None):
+        try:
+            setting = WhatsAppSetting.objects.get(key=key)
+            return setting.value
+        except WhatsAppSetting.DoesNotExist:
+            return default
 
     def constructor_send_message(self, to_number: str, payload: dict):
         try:
