@@ -2,21 +2,19 @@ import os
 import logging
 import requests
 from ..models import WhatsAppSetting
+from whatsapp_bot.settings import WHATSAPP_ACCESS_TOKEN, WHATSAPP_PHONE_NUMBER_ID
 
 
 logger = logging.getLogger(__name__)
 
 class WhatsappService:
     def __init__(self):
-        
-        self.access_token = self.get_setting('WHATSAPP_ACCESS_TOKEN').long_value
-        self.phone_number_id = self.get_setting('WHATSAPP_PHONE_NUMBER_ID').value
-        if not self.access_token or not self.phone_number_id:
+        if not WHATSAPP_ACCESS_TOKEN or not WHATSAPP_PHONE_NUMBER_ID:
             raise ValueError("WHATSAPP_ACCESS_TOKEN ou WHATSAPP_PHONE_NUMBER_ID não configurados nas variáveis de ambiente.")
 
-        self.api_url = f'https://graph.facebook.com/v19.0/{self.phone_number_id}/messages'
+        self.api_url = f'https://graph.facebook.com/v19.0/{WHATSAPP_PHONE_NUMBER_ID}/messages'
         self.headers = {
-            'Authorization': f'Bearer {self.access_token}',
+            'Authorization': f'Bearer {WHATSAPP_ACCESS_TOKEN}',
             'Content-Type': 'application/json'
         }
 

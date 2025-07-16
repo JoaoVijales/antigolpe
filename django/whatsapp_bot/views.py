@@ -1,6 +1,6 @@
 from datetime import timedelta
 import json
-from django.http import HttpResponse, JsonResponse
+from django.http import HttpResponse, JsonResponse, HttpResponseBadRequest
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.csrf import ensure_csrf_cookie
 
@@ -12,7 +12,7 @@ from .services import FirebaseService, UserProfileService, PlanService
 from scam_detector.services.telegram_service import TelegramService
 import logging
 import stripe
-from .settings import STRIPE_SIGNATURE, STRIPE_SECRET_KEY
+from .settings import STRIPE_SIGNATURE, STRIPE_SECRET_KEY, WHATSAPP_VERIFY_TOKEN
 from django.middleware import csrf
 
 logger = logging.getLogger('myapp')
@@ -770,109 +770,119 @@ def telegram_webhook(request):
 @csrf_exempt
 def whatsapp_webhook(request):
     logger.info(f'whatsapp_webhook: Método {request.method} recebido')
-    if request.method != 'POST':
-        logger.error(f'whatsapp_webhook: Método não permitido: {request.method}')
-        return HttpResponse(status=405)
+    if request.method == 'GET':
+        mode = request.GET.get('hub.mode')
+        token = request.GET.get('hub.verify_token')
+        challenge = request.GET.get('hub.challenge')
+
+        if mode == 'subscribe' and token == WHATSAPP_VERIFY_TOKEN:
+            return HttpResponse(challenge, status=200)
+        else:
+            return HttpResponseBadRequest("Token inválido.")
 
     whatsapp_service = WhatsappService()
-    try:
-        data = json.loads(request.body)
+    if request.method == 'POST':
+        try:
+            data = json.loads(request.body)
 
-        entry = data.get('entry', [])
-        if not entry:
-            logger.warning("whatsapp_webhook: Nenhuma entrada encontrada no payload.")
-            return HttpResponse(status=200)
-        changes = entry[0].get('changes', [])
+            entry = data.get('entry', [])
+            if not entry:
+                logger.warning("whatsapp_webhook: Nenhuma entrada encontrada no payload.")
+                return HttpResponse(status=200)
+            changes = entry[0].get('changes', [])
 
-        if not changes:
-            logger.warning("whatsapp_webhook: Nenhuma mudança encontrada no payload.")
-            return HttpResponse(status=200)
-        
-        value = changes[0].get('value', {})
-        messages = value.get('messages', [])
-        if not messages:
-            logger.warning("whatsapp_webhook: Nenhuma mensagem encontrada no payload.")
-            return HttpResponse(status=200)
+            if not changes:
+                logger.warning("whatsapp_webhook: Nenhuma mudança encontrada no payload.")
+                return HttpResponse(status=200)
+            
+            value = changes[0].get('value', {})
+            messages = value.get('messages', [])
+            if not messages:
+                logger.warning("whatsapp_webhook: Nenhuma mensagem encontrada no payload.")
+                return HttpResponse(status=200)
 
-        message = messages[0]
-        from_number = message.get('from')
+            message = messages[0]
+            from_number = message.get('from')
 
-        message_body = None
-        if message.get('type') == 'text':
-            message_body = message['text']['body']
-            logger.info(f"whatsapp_webhook: Mensagem de texto recebida: {message_body}")
+            message_body = None
+            if message.get('type') == 'text':
+                message_body = message['text']['body']
+                logger.info(f"whatsapp_webhook: Mensagem de texto recebida: {message_body}")
 
-        elif message.get('type') == 'interactive':
-            interactive = message.get('interactive')
-            logger.info(f"whatsapp_webhook: Mensagem interativa recebida: {interactive}")
+            elif message.get('type') == 'interactive':
+                interactive = message.get('interactive')
+                logger.info(f"whatsapp_webhook: Mensagem interativa recebida: {interactive}")
 
-            if interactive['type'] == 'button_reply':
-                message_body = interactive['button_reply']['id']
-                logger.info(f"whatsapp_webhook: ID do botão interativo recebido: {message_body}")
+                if interactive['type'] == 'button_reply':
+                    message_body = interactive['button_reply']['id']
+                    logger.info(f"whatsapp_webhook: ID do botão interativo recebido: {message_body}")
 
-        if from_number and message_body:
-            logger.info(f"whatsapp_webhook: Número de telefone do remetente: {from_number}")
-            from_number_hash = hash_phone_number(from_number)
-            userProfileService = UserProfileService(phone_hash=from_number_hash)
-            user_exists = userProfileService.get_user_profile_by_phone_hash()
+            if from_number and message_body:
+                logger.info(f"whatsapp_webhook: Número de telefone do remetente: {from_number}")
+                from_number_hash = hash_phone_number(from_number)
+                userProfileService = UserProfileService(phone_hash=from_number_hash)
+                user_exists = userProfileService.get_user_profile_by_phone_hash()
 
-            if user_exists:
-                logger.info(f"whatsapp_webhook: Usuário encontrado: {user_exists.firebase_uid}")
-                if message_body in ['lang_ptbr', 'lang_en']:
-                    if message_body == 'lang_ptbr':
-                        logger.info(f"whatsapp_webhook: Idioma selecionado: Português")
-                        message_body = 'pt'
-                    elif message_body == 'lang_en':
-                        logger.info(f"whatsapp_webhook: Idioma selecionado: Inglês")
-                        message_body = 'en'
-                    logger.info(f"Idioma selecionado: {message_body} para o número {from_number}")
-                    try:
-                        userProfileService.update_user_language(language=message_body)
-                        whatsapp_service.send_selected_language_message(from_number, message_body)
-                        logger.info(f"Idioma do usuário {user_exists.firebase_uid} atualizado para {message_body}")
-                    except Exception as e:
-                        logger.error(f"Erro ao atualizar idioma do usuário: {e}")
-                    return HttpResponse(status=200)
-                
-                if user_exists.language is None:
-                    logger.info(f"whatsapp_webhook: Idioma não definido para o usuário {user_exists.firebase_uid}. Enviando botões de seleção de idioma.")
-                    whatsapp_service.send_language_buttons(from_number)
-                    return HttpResponse(status=200)
-                
-                authed = user_exists.verify_user_searchs_limit()
-                if authed:
-                    logger.info(f"whatsapp_webhook: Usuário {user_exists.firebase_uid} autorizado a enviar mensagem.")
-                    processor = MessageProcessor()
-                    processor.process_inbound_message(
-                        from_number=from_number,
-                        message_body=message_body,
-                        user_profile=user_exists,
-                        language=user_exists.language
-                    )
-                    return HttpResponse(status=200)
+                if user_exists:
+                    logger.info(f"whatsapp_webhook: Usuário encontrado: {user_exists.firebase_uid}")
+                    if message_body in ['lang_ptbr', 'lang_en']:
+                        if message_body == 'lang_ptbr':
+                            logger.info(f"whatsapp_webhook: Idioma selecionado: Português")
+                            message_body = 'pt'
+                        elif message_body == 'lang_en':
+                            logger.info(f"whatsapp_webhook: Idioma selecionado: Inglês")
+                            message_body = 'en'
+                        logger.info(f"Idioma selecionado: {message_body} para o número {from_number}")
+                        try:
+                            userProfileService.update_user_language(language=message_body)
+                            whatsapp_service.send_selected_language_message(from_number, message_body)
+                            logger.info(f"Idioma do usuário {user_exists.firebase_uid} atualizado para {message_body}")
+                        except Exception as e:
+                            logger.error(f"Erro ao atualizar idioma do usuário: {e}")
+                        return HttpResponse(status=200)
+                    
+                    if user_exists.language is None:
+                        logger.info(f"whatsapp_webhook: Idioma não definido para o usuário {user_exists.firebase_uid}. Enviando botões de seleção de idioma.")
+                        whatsapp_service.send_language_buttons(from_number)
+                        return HttpResponse(status=200)
+                    
+                    authed = user_exists.verify_user_searchs_limit()
+                    if authed:
+                        logger.info(f"whatsapp_webhook: Usuário {user_exists.firebase_uid} autorizado a enviar mensagem.")
+                        processor = MessageProcessor()
+                        processor.process_inbound_message(
+                            from_number=from_number,
+                            message_body=message_body,
+                            user_profile=user_exists,
+                            language=user_exists.language
+                        )
+                        return HttpResponse(status=200)
+                    else:
+
+                        whatsapp_service.send_limit_reached_message(from_number, user_exists.language)
+                        logger.info(f'Limite de pesquisas excedido para o usuário {user_exists.firebase_uid}')
+                        return HttpResponse(status=200)
                 else:
-
-                    whatsapp_service.send_limit_reached_message(from_number, user_exists.language)
-                    logger.info(f'Limite de pesquisas excedido para o usuário {user_exists.firebase_uid}')
-                    return HttpResponse(status=200)
+                    logger.info(f"whatsapp_webhook: Usuário não encontrado. Criando usuário anônimo.")
+                    user_profile = userProfileService.create_user_anonymous()
+                    if isinstance(user_profile, UserProfile):
+                        logger.info(f"whatsapp_webhook: Usuário anônimo criado com sucesso: {user_profile.firebase_uid}")
+                        whatsapp_service.send_language_buttons(from_number)
+                        logger.info(f"whatsapp_webhook: Botões de seleção de idioma enviados para o número {from_number}")
+                        return HttpResponse(status=200)
+                    else:
+                        logger.error(f'Erro ao criar usuário.')
+                        return HttpResponse(status=200)
             else:
-                logger.info(f"whatsapp_webhook: Usuário não encontrado. Criando usuário anônimo.")
-                user_profile = userProfileService.create_user_anonymous()
-                if isinstance(user_profile, UserProfile):
-                    logger.info(f"whatsapp_webhook: Usuário anônimo criado com sucesso: {user_profile.firebase_uid}")
-                    whatsapp_service.send_language_buttons(from_number)
-                    logger.info(f"whatsapp_webhook: Botões de seleção de idioma enviados para o número {from_number}")
-                    return HttpResponse(status=200)
-                else:
-                    logger.error(f'Erro ao criar usuário.')
-                    return HttpResponse(status=200)
-        else:
-            logger.warning("Número ou conteúdo da mensagem ausente.")
-            return HttpResponse(status=200)
+                logger.warning("Número ou conteúdo da mensagem ausente.")
+                return HttpResponse(status=200)
 
-    except Exception as e:
-        logger.error(f'Erro na view whatsapp_webhook: {e}')
-        return HttpResponse(status=200)
+        except Exception as e:
+            logger.error(f'Erro na view whatsapp_webhook: {e}')
+            return HttpResponse(status=200)
+    
+    logger.error(f'whatsapp_webhook: Método não permitido: {request.method}')
+    return HttpResponse(status=405)
 
 
 
