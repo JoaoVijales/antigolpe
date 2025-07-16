@@ -31,7 +31,7 @@ class PromptTemplate(models.Model):
 
 class WhatsAppSetting(models.Model):
     key = models.CharField(max_length=100, blank=True, null=True)
-    value = models.CharField( blank=True, null=True)
+    value = models.TextField( blank=True, null=True)
 
     def __str__(self):
         return self.key
