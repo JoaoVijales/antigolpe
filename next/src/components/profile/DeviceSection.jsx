@@ -6,6 +6,7 @@ import TelegramModal from './TelegramModal';
 import { useAuthContext } from '@/context/AuthContext';
 import WhatsappModal from './WhatsappModal';
 import { useRouter } from 'next/navigation';
+import { ArrowRight } from 'lucide-react';
 
 
 const DeviceSection = ({ handleFeatureClick }) => {
