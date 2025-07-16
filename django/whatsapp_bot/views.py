@@ -846,7 +846,7 @@ def whatsapp_webhook(request):
                         whatsapp_service.send_language_buttons(from_number)
                         return HttpResponse(status=200)
                     
-                    authed = user_exists.verify_user_searchs_limit()
+                    authed = userProfileService.verify_user_searchs_limit()
                     if authed:
                         logger.info(f"whatsapp_webhook: Usuário {user_exists.firebase_uid} autorizado a enviar mensagem.")
                         processor = MessageProcessor()
