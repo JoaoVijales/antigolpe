@@ -11,6 +11,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { AuthState, useAuthContext  } from '@/context/AuthContext';
+import { useLocale } from 'next-intl';
 
 
 interface DashboardHeaderProps {
@@ -27,10 +28,11 @@ function DashboardHeader(
   const navigate = useRouter().push;
   const {logout} = useAuthContext();
   const [email, setEmail] = useState("")
+  const locale  = useLocale()
 
   const handleLogout = async () => {
     logout();
-    navigate('/');
+    navigate(`/${locale}`);
   };
 
   useEffect(()=> {
@@ -63,15 +65,15 @@ function DashboardHeader(
               </div>
             </DropdownMenuLabel>
             <DropdownMenuSeparator className="bg-neutral-700" />
-            <DropdownMenuItem onClick={() => navigate('/dashboard')} className="hover:bg-neutral-700 focus:bg-neutral-700 cursor-pointer">
+            <DropdownMenuItem onClick={() => navigate(`/${locale}/dashboard`)} className="hover:bg-neutral-700 focus:bg-neutral-700 cursor-pointer">
               <UserCircle className="mr-2 h-4 w-4" />
               Dashboard
             </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => navigate('/profile')} className="hover:bg-neutral-700 focus:bg-neutral-700 cursor-pointer">
+            <DropdownMenuItem onClick={() => navigate(`/${locale}/profile`)} className="hover:bg-neutral-700 focus:bg-neutral-700 cursor-pointer">
               <SettingsIcon className="mr-2 h-4 w-4" />
               Configurações
             </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => navigate('/feedback')} className="hover:bg-neutral-700 focus:bg-neutral-700 cursor-pointer">
+            <DropdownMenuItem onClick={() => navigate(`/${locale}/feedback`)} className="hover:bg-neutral-700 focus:bg-neutral-700 cursor-pointer">
               Enviar Feedback
             </DropdownMenuItem>
             <DropdownMenuSeparator className="bg-neutral-700" />

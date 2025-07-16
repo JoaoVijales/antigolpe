@@ -8,14 +8,15 @@ import { useRouter } from 'next/navigation';
 import { backendService } from '@/services/backendService';
 import { usePixelObserver } from '@/lib/fpixel';
 import BannerTimer from './BannerTimer';
-import { useTranslations } from 'next-intl';
+import { useTranslations, useLocale } from 'next-intl';
 
 const PricingSection = ({ cardVariants, staggerContainer, handleFeatureClick, setSelectedPlan, openAuthModal }) => {
     const route = useRouter();
     const { user } = useAuthContext();
     const ref = useRef(null);
     const t = useTranslations('PricingSection');
-
+    const locale  = useLocale()
+    
     const setPlan = async (plan) => {
         //console.log("setPlan recebe: ", plan)
         setSelectedPlan(plan);
@@ -36,7 +37,7 @@ const PricingSection = ({ cardVariants, staggerContainer, handleFeatureClick, se
 
                         route.push(response.url);
                     } else {
-                        route.push('/profile')
+                        route.push(`/${locale}/profile`)
                     }
                 }
             } else {

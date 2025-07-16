@@ -7,6 +7,7 @@ import { Input } from '@/components/LandingPage/components/ui/input';
 import { Label } from '@/components/LandingPage/components/ui/label';
 import { toast } from '@/components/LandingPage/components/ui/use-toast';
 import { auth, googleProvider } from '@/lib/firebase.ts';
+import { useTranslations, useLocale } from 'next-intl';
 import {
     createUserWithEmailAndPassword,
     signInWithEmailAndPassword,
@@ -28,6 +29,7 @@ const AuthModal = ({ isOpen, onOpenChange, initialTab = "login", selectedPlan })
     const [mensageError, setMensageError] = useState('');
     const { register, login, loginWithGoogle, user, loading } = useAuthContext();
     const route = useRouter();
+    const locale = useLocale()
 
 
     async function checkoutRedirect(plan) {
@@ -117,7 +119,7 @@ const AuthModal = ({ isOpen, onOpenChange, initialTab = "login", selectedPlan })
                             }
                         }
                     } else {
-                        route.push("/dashboard");
+                        route.push(`/${locale}/dashboard`);
                     }
                 }
 
@@ -216,7 +218,7 @@ const AuthModal = ({ isOpen, onOpenChange, initialTab = "login", selectedPlan })
                         }
                     }
                 } else if (user?.plan == "Basic" || user?.plan == "Pro") {
-                    route.push("/dashboard");
+                    route.push(`/${locale}/dashboard`);
                 }
             } else {
                 setMensageError("Usuário não encontrado no backend. Por favor, tente novamente.");

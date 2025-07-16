@@ -12,7 +12,7 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from "@/components/LandingPage/components/ui/dropdown-menu"
-import { useTranslations } from 'next-intl';
+import { useTranslations, useLocale } from 'next-intl';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 
@@ -21,6 +21,7 @@ const Header = ({ openAuthModal, currentUser, handleSignOut }) => {
     const t = useTranslations('Header');
     const botUrl = 'https://t.me/ECiladaBot';
     const pathname = usePathname();
+    const locale  = useLocale()
 
     const getLocalizedPath = (locale) => {
         const pathSegments = pathname.split('/');
@@ -66,13 +67,13 @@ const Header = ({ openAuthModal, currentUser, handleSignOut }) => {
                                     {currentUser?.plan != "Free" ? (
                                         <>
                                             <DropdownMenuSeparator className="bg-border" />
-                                            <DropdownMenuItem onClick={() => route.push('/dashboard')} className="cursor-pointer hover:bg-input">
+                                            <DropdownMenuItem onClick={() => route.push(`/${locale}/dashboard`)} className="cursor-pointer hover:bg-input">
                                                 {t('dashboard')}
                                             </DropdownMenuItem>
-                                            <DropdownMenuItem onClick={() => route.push('/profile')} className="cursor-pointer hover:bg-input">
+                                            <DropdownMenuItem onClick={() => route.push(`/${locale}/profile`)} className="cursor-pointer hover:bg-input">
                                                 {t('settings')}
                                             </DropdownMenuItem>
-                                            <DropdownMenuItem onClick={() => route.push('/feedback')} className="cursor-pointer hover:bg-input">
+                                            <DropdownMenuItem onClick={() => route.push(`/${locale}/feedback`)} className="cursor-pointer hover:bg-input">
                                                 {t('feedback')}
                                             </DropdownMenuItem>
                                         </>
@@ -99,7 +100,7 @@ const Header = ({ openAuthModal, currentUser, handleSignOut }) => {
                             </Button>
                         )}
                         {currentUser?.plan != "Free" ? (
-                            <Button onClick={() => route.push('./dashboard')} className="bg-secondary hover:bg-yellow-500 text-background">
+                            <Button onClick={() => route.push(`/${locale}/dashboard`)} className="bg-secondary hover:bg-yellow-500 text-background">
                                 {t('dashboard')}
                             </Button>
                         ) : (
@@ -143,8 +144,8 @@ const Header = ({ openAuthModal, currentUser, handleSignOut }) => {
                                     <DropdownMenuItem onClick={() => window.location.hash = "#pricing"} className="cursor-pointer hover:bg-input">{t('plans')}</DropdownMenuItem>
                                     <DropdownMenuItem onClick={() => window.location.hash = "#testimonials"} className="cursor-pointer hover:bg-input">{t('testimonials')}</DropdownMenuItem>
                                     <DropdownMenuSeparator className="bg-border" />
-                                    <DropdownMenuItem onClick={() => route.push("/dashboard")} className="cursor-pointer hover:bg-input">{t('dashboard')}</DropdownMenuItem>
-                                    <DropdownMenuItem onClick={() => route.push("/profile")} className="cursor-pointer hover:bg-input">{t('settings')}</DropdownMenuItem>
+                                    <DropdownMenuItem onClick={() => route.push(`/${locale}/dashboard`)} className="cursor-pointer hover:bg-input">{t('dashboard')}</DropdownMenuItem>
+                                    <DropdownMenuItem onClick={() => route.push(`/${locale}/profile`)} className="cursor-pointer hover:bg-input">{t('settings')}</DropdownMenuItem>
                                     <DropdownMenuItem onClick={handleSignOut} className="text-destructive focus:text-destructive focus:bg-destructive/10 cursor-pointer">
                                         <LogOut className="mr-2 h-4 w-4" />
                                         {t('logout')}

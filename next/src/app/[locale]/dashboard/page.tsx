@@ -11,6 +11,7 @@ import { useAuthContext } from '@/context/AuthContext';
 import { useRouter } from 'next/navigation';
 import { handleFeatureClick } from '../utils/handleFeatureClick';
 import { Toaster } from '@/components/ui/toaster';
+import { useLocale } from 'next-intl';
 
 interface CustomMotionProps extends MotionProps {
   className: string;
@@ -20,13 +21,14 @@ const DashboardPage = () => {
     const router = useRouter();
     const {user, loading } = useAuthContext();
     const [userName, setUserName] = useState('');
-    const [plan, setPlan] = React.useState('Gratuito');;
+    const [plan, setPlan] = React.useState('Gratuito');
+    const locale  = useLocale()
     
 
     const sidebarNavItems = [
-        { icon: <LayoutDashboard className="w-5 h-5" />, label: "Visão Geral", action: () => router.push('/dashboard') },
-        { icon: <Settings className="w-5 h-5" />, label: "Configurações", action: () => router.push('/profile') },
-        { icon: <MessageSquare className="w-5 h-5" />, label: "Feedback", action: () => router.push('/feedback') },
+        { icon: <LayoutDashboard className="w-5 h-5" />, label: "Visão Geral", action: () => router.push(`/${locale}/dashboard`) },
+        { icon: <Settings className="w-5 h-5" />, label: "Configurações", action: () => router.push(`/${locale}/profile`) },
+        { icon: <MessageSquare className="w-5 h-5" />, label: "Feedback", action: () => router.push(`/${locale}/feedback`) },
     ];
 
     
@@ -91,7 +93,7 @@ const DashboardPage = () => {
                 <Button
                     variant="ghost"
                     className="w-full justify-start text-gray-300 hover:bg-neutral-800 hover:text-red-500 transition-colors duration-200 mt-auto"
-                    onClick={() => router.push('/')}
+                    onClick={() => router.push(`/${locale}`)}
                 >
                     <LogOut className="w-5 h-5" />
                     <span className="ml-3">Sair</span>

@@ -3,11 +3,13 @@ import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { ShieldCheck, AlertCircle, Smartphone, Tablet, CheckCircle, Info } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+import { useLocale } from 'next-intl';
 
 const StatsSection = ({ user, handleFeatureClick, plan }) => {
     const router = useRouter()
     const [connectedDevices, setConnectedDevices] = useState("0")
     const [deviceTypes, setDeviceTypes] = useState("Nenhum dispositivo conectado.")
+    const locale  = useLocale()
 
     function redirect(stat) {
         if (stat?.url) {
@@ -53,7 +55,7 @@ const StatsSection = ({ user, handleFeatureClick, plan }) => {
             details: deviceTypes,
             icon: <Smartphone className="w-8 h-8 text-primary" />,
             color: "blue",
-            url: "/profile"
+            url: `/${locale}/profile`
         },
     ];
 

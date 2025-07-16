@@ -4,6 +4,7 @@ import { ShieldAlert, Mail, Info, Lock, FileText, Users, Award } from 'lucide-re
 import { useRouter } from 'next/navigation';
 import { usePixelObserver } from '@/lib/fpixel';
 import { useTranslations } from 'next-intl';
+import { useLocale } from 'next-intl';
 
 const Footer = ({ handleFeatureClick }) => {
     const currentYear = new Date().getFullYear();
@@ -11,6 +12,8 @@ const Footer = ({ handleFeatureClick }) => {
     const suportUrl = 'https://wa.me/5548988699159'
     const ref = useRef(null);
     const t = useTranslations('Footer');
+    const locale  = useLocale()
+    
 
     function linkInPage(id) {
         document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
@@ -48,8 +51,8 @@ const Footer = ({ handleFeatureClick }) => {
                     <div>
                         <span className="font-semibold text-primary mb-3 block">{t('legal')}</span>
                         <ul className="space-y-2">
-                            <li><button onClick={() => route.push("/terms-of-service")} className="text-gray-400 hover:text-secondary transition-colors text-sm flex items-center"><FileText className="w-4 h-4 mr-2" />{t('termsOfUse')}</button></li>
-                            <li><button onClick={() => route.push("/privacy-policy")} className="text-gray-400 hover:text-secondary transition-colors text-sm flex items-center"><Lock className="w-4 h-4 mr-2" />{t('privacyPolicy')}</button></li>
+                            <li><button onClick={() => route.push(`/${locale}/terms-of-service`)} className="text-gray-400 hover:text-secondary transition-colors text-sm flex items-center"><FileText className="w-4 h-4 mr-2" />{t('termsOfUse')}</button></li>
+                            <li><button onClick={() => route.push(`/${locale}/privacy-policy`)} className="text-gray-400 hover:text-secondary transition-colors text-sm flex items-center"><Lock className="w-4 h-4 mr-2" />{t('privacyPolicy')}</button></li>
                         </ul>
                     </div>
 

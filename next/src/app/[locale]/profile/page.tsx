@@ -13,6 +13,7 @@ import DeviceSection from '@/components/profile/DeviceSection';
 import SecuritySection from '@/components/profile/SecuritySection';
 import { Toaster } from '@/components/ui/toaster';
 import AuthModal from '@/components/LandingPage/components/auth/AuthModal';
+import { useLocale } from 'next-intl';
 
 
 interface CustomMotionProps extends MotionProps {
@@ -26,14 +27,15 @@ export default function ProfilePage() {
     const [userName, setUserName] = useState('');
     const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
     const [authModalInitialTab, setAuthModalInitialTab] = useState('forgotPassword');
+    const locale  = useLocale()
 
     const sidebarNavItems = [
-        { icon: <LayoutDashboard className="w-5 h-5" />, label: "Visão Geral", action: () => router.push('/dashboard') },
+        { icon: <LayoutDashboard className="w-5 h-5" />, label: "Visão Geral", action: () => router.push(`/${locale}/dashboard`) },
         // { icon: <AlertTriangle className="w-5 h-5" />, label: "Alertas Recentes", action: () => handleFeatureClick("Alertas Recentes") },
         // { icon: <ShieldCheck className="w-5 h-5" />, label: "Verificações", action: () => handleFeatureClick("Verificações") },
         // { icon: <BarChart3 className="w-5 h-5" />, label: "Estatísticas", action: () => handleFeatureClick("Estatísticas") },
-        { icon: <Settings className="w-5 h-5" />, label: "Configurações", action: () => router.push('/profile') },
-        { icon: <MessageSquare className="w-5 h-5" />, label: "Feedback", action: () => router.push('/feedback') },
+        { icon: <Settings className="w-5 h-5" />, label: "Configurações", action: () => router.push(`/${locale}/profile`) },
+        { icon: <MessageSquare className="w-5 h-5" />, label: "Feedback", action: () => router.push(`/${locale}/feedback`) },
     ];
 
     const updateProfile = async (userName: string) => {

@@ -14,6 +14,7 @@ import { Textarea } from '@/components/ui/textarea';
 import  {Label}  from '@/components/ui/label';
 import DashboardHeader from '@/components/dashboard/DashboardHeader';
 import { Toaster } from '@/components/ui/toaster';
+import { useLocale } from 'next-intl';
 
 interface CustomMotionProps extends MotionProps {
   className: string;
@@ -26,11 +27,12 @@ export default function FeedbackPage() {
     const router = useRouter();
     const { user, loading } = useAuthContext();
     const [userName, setUserName] = useState('');
+    const locale  = useLocale()
 
 
     useEffect(() => {
         if (!loading && !user) {
-            router.push('/dashboard');
+            router.push(`/${locale}/dashboard`);
         } else if (user) {
             setUserName(user.displayName || user.email?.split('@')[0] || 'Usuário');
         }
@@ -46,12 +48,12 @@ export default function FeedbackPage() {
 
 
     const sidebarNavItems = [
-        { icon: <LayoutDashboard className="w-5 h-5" />, label: "Visão Geral", action: () => router.push('/dashboard') },
+        { icon: <LayoutDashboard className="w-5 h-5" />, label: "Visão Geral", action: () => router.push(`/${locale}/dashboard`) },
         // { icon: <AlertTriangle className="w-5 h-5" />, label: "Alertas Recentes", action: () => handleFeatureClick("Alertas Recentes") },
         // { icon: <ShieldCheck className="w-5 h-5" />, label: "Verificações", action: () => handleFeatureClick("Verificações") },
         // { icon: <BarChart3 className="w-5 h-5" />, label: "Estatísticas", action: () => handleFeatureClick("Estatísticas") },
-        { icon: <Settings className="w-5 h-5" />, label: "Configurações", action: () => router.push("/profile") },
-        { icon: <MessageSquare className="w-5 h-5" />, label: "Feedback", action: () => router.push('/feedback') },
+        { icon: <Settings className="w-5 h-5" />, label: "Configurações", action: () => router.push(`/${locale}/profile`) },
+        { icon: <MessageSquare className="w-5 h-5" />, label: "Feedback", action: () => router.push(`/${locale}/feedback`) },
     ];
 
     const handleSubmitFeedback = (e: React.FormEvent<HTMLFormElement>) => {
@@ -93,7 +95,7 @@ export default function FeedbackPage() {
                 <Button
                     variant="ghost"
                     className="w-full justify-start text-gray-300 hover:bg-neutral-800 hover:text-red-500 transition-colors duration-200 mt-auto"
-                    onClick={() => router.push('/')}
+                    onClick={() => router.push(`/${locale}`)}
                 >
                     <LogOut className="w-5 h-5" />
                     <span className="ml-3">Sair</span>
