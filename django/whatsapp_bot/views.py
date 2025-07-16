@@ -854,7 +854,6 @@ def whatsapp_webhook(request):
                             from_number=from_number,
                             message_body=message_body,
                             user_profile=user_exists,
-                            language=user_exists.language
                         )
                         return HttpResponse(status=200)
                     else:
