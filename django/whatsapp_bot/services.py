@@ -249,7 +249,11 @@ class UserProfileService():
         """
         Atualiza o idioma do usuário baseado no telegram_chat_id
         """
-        user = self.get_user_profile_by_telegram_chat_id()
+        if self.telegram_chat_id:
+            user = self.get_user_profile_by_telegram_chat_id()
+        elif self.phone_hash:
+            user = self.get_user_profile_by_phone_hash()
+        
         if user:
             try:
                 # Valida se o idioma é suportado
