@@ -9,8 +9,8 @@ logger = logging.getLogger(__name__)
 class WhatsappService:
     def __init__(self):
         
-        self.access_token = self.get_setting('WHATSAPP_ACCESS_TOKEN')
-        self.phone_number_id = self.get_setting('WHATSAPP_PHONE_NUMBER_ID')
+        self.access_token = self.get_setting('WHATSAPP_ACCESS_TOKEN').long_value
+        self.phone_number_id = self.get_setting('WHATSAPP_PHONE_NUMBER_ID').value
         if not self.access_token or not self.phone_number_id:
             raise ValueError("WHATSAPP_ACCESS_TOKEN ou WHATSAPP_PHONE_NUMBER_ID não configurados nas variáveis de ambiente.")
 
@@ -23,7 +23,7 @@ class WhatsappService:
     def get_setting(self, key, default=None):
         try:
             setting = WhatsAppSetting.objects.get(key=key)
-            return setting.value
+            return setting
         except WhatsAppSetting.DoesNotExist:
             return default
 
