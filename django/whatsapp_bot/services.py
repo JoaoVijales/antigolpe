@@ -383,7 +383,7 @@ class UserProfileService():
     
     def get_user_profile_by_phone_hash(self):
         try:
-            return UserProfile.objects.get(phone_hash=self.phone_hash)
+            return UserProfile.objects.get(phone_number_hash=self.phone_hash)
         except UserProfile.DoesNotExist:
             return False
     
