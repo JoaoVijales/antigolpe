@@ -71,8 +71,6 @@ class UserProfileService():
     
 
     def create_user_anonymous(self):
-        if user:
-            return user
         Plans = PlanService()
         try:
             user = UserProfile.objects.create(
