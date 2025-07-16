@@ -4,7 +4,7 @@ from django.http import HttpResponse, JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.csrf import ensure_csrf_cookie
 
-from django.scam_detector.services.whatsapp_service import WhatsappService
+from scam_detector.services.whatsapp_service import WhatsappService
 from .utils import hash_phone_number, is_valid_telegram_data, send_purchase_event
 from scam_detector.services.message_processor import MessageProcessor
 from .models import UserProfile
@@ -767,6 +767,7 @@ def telegram_webhook(request):
     else:
         return JsonResponse({'error': 'Método não permitido.'}, status=405)
     
+@csrf_exempt
 def whatsapp_webhook(request):
     logger.info(f'whatsapp_webhook: Método {request.method} recebido')
     if request.method != 'POST':
