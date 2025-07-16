@@ -1,7 +1,6 @@
 import os
 import logging
 import requests
-from ..models import WhatsAppSetting
 from whatsapp_bot.settings import WHATSAPP_ACCESS_TOKEN, WHATSAPP_PHONE_NUMBER_ID
 
 
