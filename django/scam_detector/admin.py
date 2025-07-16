@@ -1,10 +1,11 @@
 from django.contrib import admin
-from .models import AppSetting, PromptTemplate # Importe AppSetting e PromptTemplate
+from .models import AppSetting, PromptTemplate, WhatsAppSetting
 from whatsapp_bot.models import UserProfile, Plan, Searchs # Importe UserProfile e Plan
 from whatsapp_bot.utils import decrypt_data
 
 # Register your models here.
-admin.site.register(AppSetting) # Registre o modelo AppSetting
+admin.site.register(AppSetting) 
+admin.site.register(WhatsAppSetting)
 
 @admin.register(PromptTemplate) # Use o decorador para registrar
 class PromptTemplateAdmin(admin.ModelAdmin):
