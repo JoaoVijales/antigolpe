@@ -70,19 +70,28 @@ class UserProfileService():
     #     return code_assert
     
 
-    # def create_user_anonymous(self):
-    #     Plans = PlanService()
-    #     user = self.get_user_profile_by_phone_hash()
-    #     if user:
-    #         return user
-    #     else:
-    #         user = UserProfile.objects.create(
-    #             type_user='guest',
-    #             plan=Plans.get_plan('Free'),
-                
-    #         )
-    #         user.save()
-    #         return user
+    def create_user_anonymous(self):
+        if user:
+            return user
+        Plans = PlanService()
+        try:
+            user = UserProfile.objects.create(
+                firebase_uid= self.phone_hash,
+                type_user='guest',
+                plan=Plans.get_plan(self.plan),
+                phone_number_hash=self.phone_hash,
+            )
+            user.save()
+            searchs = Searchs.objects.create(
+                limit=user.plan.search_limit,
+                user=user,
+                month=datetime.now().month,
+                searchs=0
+            )
+            searchs.save()
+            return user
+        except Exception as e:
+            raise Exception(f"Erro ao salvar no banco de dados o usuário: {e}")
 
     def create_user_checkout(self):
         Plans = PlanService()
@@ -193,8 +202,8 @@ class UserProfileService():
             try:
                 guest = self.get_user_profile_by_phone_hash()
                 if guest:
-                    UserProfile.objects.filter(phone_hash=self.phone_hash).delete()
-                user.phone_hash = self.phone_hash
+                    UserProfile.objects.filter(phone_number_hash=self.phone_hash).delete()
+                user.phone_number_hash = self.phone_hash
                 user.save()
                 logging.info('update_user_profile_phone: phone hash atualizado!')
                 return user
