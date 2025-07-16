@@ -22,6 +22,7 @@ export interface AuthState {
 
 
 interface AuthContextType extends AuthState {
+    fastLogin: () => Promise< AuthResponse| null>;
     login: (idToken: string) => Promise<AuthResponse | null>;
     loginWithGoogle: (idToken: string) => Promise<AuthResponse | null>;
     register: (idToken: string) => Promise<AuthResponse | null>;
@@ -57,7 +58,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
         error: null,
     });
 
-    const fastLogin = useCallback(async () => {
+    const fastLogin = useCallback(async (): Promise<AuthResponse | null> => {
         if (document.cookie.split(';').some((item) => item.trim().startsWith('session'))) {
             try {
                 setState(prev => ({ ...prev, loading: true, error: null }));
@@ -68,12 +69,14 @@ export function AuthProvider({ children }: AuthProviderProps) {
                     loading: false,
                     error: null,
                 });
+                return response as AuthResponse
             } catch (error) {
                 setState(prev => ({
                     ...prev,
                     loading: false,
                     error: error instanceof Error ? error.message : 'Erro ao fazer login',
                 }));
+                return null
             }
         } else {
             setState(prev => ({
@@ -84,6 +87,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
                 error: null,
             }));
         }
+        return null;
     }, []);
 
     const login = useCallback(async (idToken: string): Promise<AuthResponse | null> => {
@@ -283,7 +287,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
             await fastLogin();
         };
         runFastLogin();
-    }, [fastLogin]);
+    }, [fastLogin, state.user]);
 
     const value = {
         ...state,

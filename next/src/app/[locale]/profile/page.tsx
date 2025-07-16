@@ -14,6 +14,7 @@ import SecuritySection from '@/components/profile/SecuritySection';
 import { Toaster } from '@/components/ui/toaster';
 import AuthModal from '@/components/LandingPage/components/auth/AuthModal';
 import { useLocale } from 'next-intl';
+import verify_login from '../utils/verify_login';
 
 
 interface CustomMotionProps extends MotionProps {
@@ -54,8 +55,12 @@ export default function ProfilePage() {
     // };
 
     useEffect(() => {
-        if (!loading && !user) {
-            router.push('/dashboard');
+        if (!loading && !user) {   
+            const login = verify_login()
+            if (!login) {
+                router.push(`/${locale}`);
+            }
+            
         } else if (user) {
             setUserName(user?.displayName || user.email?.split('@')[0] || 'Usuário');
         }

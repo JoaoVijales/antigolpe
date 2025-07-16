@@ -15,6 +15,7 @@ import  {Label}  from '@/components/ui/label';
 import DashboardHeader from '@/components/dashboard/DashboardHeader';
 import { Toaster } from '@/components/ui/toaster';
 import { useLocale } from 'next-intl';
+import verify_login from '../utils/verify_login';
 
 interface CustomMotionProps extends MotionProps {
   className: string;
@@ -32,7 +33,11 @@ export default function FeedbackPage() {
 
     useEffect(() => {
         if (!loading && !user) {
-            router.push(`/${locale}/dashboard`);
+            const login = verify_login()
+            if (!login) {
+                router.push(`/${locale}`);
+            }
+            
         } else if (user) {
             setUserName(user.displayName || user.email?.split('@')[0] || 'Usuário');
         }
