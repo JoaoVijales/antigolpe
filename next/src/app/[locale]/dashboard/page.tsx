@@ -12,7 +12,6 @@ import { useRouter } from 'next/navigation';
 import { handleFeatureClick } from '../utils/handleFeatureClick';
 import { Toaster } from '@/components/ui/toaster';
 import { useLocale } from 'next-intl';
-import verify_login from '../utils/verify_login';
 
 interface CustomMotionProps extends MotionProps {
   className: string;
@@ -20,7 +19,7 @@ interface CustomMotionProps extends MotionProps {
 
 const DashboardPage = () => {
     const router = useRouter();
-    const {user, loading } = useAuthContext();
+    const {user, loading, fastLogin } = useAuthContext();
     const [userName, setUserName] = useState('');
     const [plan, setPlan] = React.useState('Gratuito');
     const locale  = useLocale()
@@ -48,14 +47,16 @@ const DashboardPage = () => {
         }
     }, [user, setPlan]);
 
-    
+    const checkLogin = async () => {
+        const response = await fastLogin();
+        if (!response?.user) {
+        router.push(`/${locale}`);
+        }
+    };
 
-    useEffect(() => {
-        if (!loading && !user) {
-            const login = verify_login()
-            if (!login) {
-                router.push(`/${locale}`)
-            }
+    useEffect( () => {
+        if (!loading && !user) {   
+            checkLogin();    
         } else if (user) {
             setUserName(user?.displayName || user.email?.split('@')[0] || 'Usuário');
             updatePlan()

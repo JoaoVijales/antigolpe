@@ -287,7 +287,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
             await fastLogin();
         };
         runFastLogin();
-    }, [fastLogin, state.user]);
+    }, []);
 
     const value = {
         ...state,

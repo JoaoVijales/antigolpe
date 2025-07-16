@@ -14,7 +14,6 @@ import SecuritySection from '@/components/profile/SecuritySection';
 import { Toaster } from '@/components/ui/toaster';
 import AuthModal from '@/components/LandingPage/components/auth/AuthModal';
 import { useLocale } from 'next-intl';
-import verify_login from '../utils/verify_login';
 
 
 interface CustomMotionProps extends MotionProps {
@@ -24,7 +23,7 @@ interface CustomMotionProps extends MotionProps {
 export default function ProfilePage() {
     const router = useRouter();
     const pathname = usePathname();
-    const { user, loading, updateUserName } = useAuthContext();
+    const { user, loading, updateUserName, fastLogin } = useAuthContext();
     const [userName, setUserName] = useState('');
     const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
     const [authModalInitialTab, setAuthModalInitialTab] = useState('forgotPassword');
@@ -54,12 +53,16 @@ export default function ProfilePage() {
     //     await updateProfile(data);
     // };
 
+    const checkLogin = async () => {
+        const response = await fastLogin();
+        if (!response?.user) {
+        router.push(`/${locale}`);
+        }
+    }
+
     useEffect(() => {
         if (!loading && !user) {   
-            const login = verify_login()
-            if (!login) {
-                router.push(`/${locale}`);
-            }
+            checkLogin();
             
         } else if (user) {
             setUserName(user?.displayName || user.email?.split('@')[0] || 'Usuário');
