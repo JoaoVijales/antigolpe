@@ -10,7 +10,7 @@ const HeroSection = ({ fadeInUp, staggerContainer }) => {
     const t = useTranslations('HeroSection');
     const route = useRouter();
     const botUrl = 'https://t.me/ECiladaBot';
-    const videoUrl = 'https://t.me/ECiladaBot';
+    const videoUrl = 'https://wa.me/554892255258';
 
     const handleClick = (label, url) => {
         window.gtag('event', 'click_botao', {
@@ -63,10 +63,7 @@ const HeroSection = ({ fadeInUp, staggerContainer }) => {
                     >
                         <Button
                             size="lg"
-                            onClick={()=> handleClick(
-                                url=botUrl,
-                                label="botao_hero_telegram"
-                            )}
+                            onClick={()=>  window.location.hash = "#pricing"}
                             className="bg-secondary hover:bg-yellow-500 text-background text-lg px-8 py-4 pulse-glow-cilada"
                         >
                             {t('addToTelegram')}

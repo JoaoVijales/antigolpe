@@ -9,7 +9,7 @@ import { useTranslations } from 'next-intl';
 
 const CtaSection = ({ fadeInUp }) => {
     const route = useRouter();
-    const botUrl = 'https://t.me/ECiladaBot';
+    const botUrl = 'https://wa.me/554892255258';
     const suportUrl = 'https://wa.me/5548988699159'
     const ref = useRef(null);
     const t = useTranslations('CtaSection');

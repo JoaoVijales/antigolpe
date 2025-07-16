@@ -1,7 +1,7 @@
 { "Head": {
     "title": "É Cilada, Bot - Seu aliado contra golpes online",
-    "description": "É Cilada, Bot é sua proteção inteligente contra golpes e fraudes online, diretamente no Telegram. Adicione agora e navegue com tranquilidade!",
-    "keywords": "É Cilada, Bot, bot do Telegram, golpes online, proteção contra fraudes, verificação de links, Reclame Aqui, detecção de golpes",
+    "description": "É Cilada, Bot é sua proteção inteligente contra golpes e fraudes online, diretamente no WhatsApp. Adicione agora e navegue com tranquilidade!",
+    "keywords": "É Cilada, Bot, bot do WhatsApp, golpes online, proteção contra fraudes, verificação de links, Reclame Aqui, detecção de golpes",
     "author": "Equipe É Cilada, Bot",
     "creator": "Equipe É Cilada, Bot"
   },
@@ -27,8 +27,8 @@
     "title2": "Dinheiro",
     "title3": "Diga adeus às ",
     "title4": "ciladas",
-    "description": "O É Cilada, Bot analisa links suspeitos, verifica a reputação de lojas e produtos, e te protege de fraudes no Telegram. Simples, rápido e eficaz!",
-    "addToTelegram": "Adicionar ao Telegram",
+    "description": "O É Cilada, Bot analisa links suspeitos, verifica a reputação de lojas e produtos, e te protege de fraudes no WhatsApp. Simples, rápido e eficaz!",
+    "addToTelegram": "Pare de perder dinheiro",
     "seeInAction": "Ver em Ação"
   },
   "FeaturesSection": {
@@ -37,7 +37,7 @@
     "feature1_title": "Verificação de Links",
     "feature1_description": "Envie qualquer link e o bot analisa em segundos, identificando phishing e malware.",
     "feature2_title": "Reputação (Reclame Aqui)",
-    "feature2_description": "Confira a reputação de lojas e produtos diretamente pelo Reclame Aqui, sem sair do Telegram.",
+    "feature2_description": "Confira a reputação de lojas e produtos diretamente em sites como Reclame Aqui, sem sair do WhatsApp.",
     "feature3_title": "Checagem em Sites Oficiais",
     "feature3_description": "Verificamos a autenticidade de promoções e produtos em sites oficiais para você.",
     "feature4_title": "Detecção de Golpes",
@@ -57,7 +57,7 @@
     "free_description": "Para uma demonstração",
     "free_feature1": "Verificação de links: 1/mês",
     "free_feature2": "Um Dispositivo por conta",
-    "free_feature3": "Consulta avançada Reclame Aqui",
+    "free_feature3": "Consulta avançada",
     "free_feature4": "Checagem em sites oficiais",
     "free_button": "Começar Grátis",
     "basic_name": "Basico",
@@ -68,7 +68,7 @@
     "basic_description": "Para proteção Basica",
     "basic_feature1": "Verificação de links: 10/mês",
     "basic_feature2": "Um Dispositivo por conta",
-    "basic_feature3": "Consulta avançada Reclame Aqui",
+    "basic_feature3": "Consulta avançada",
     "basic_feature4": "Checagem em sites oficiais",
     "basic_button": "Assinar Agora",
     "pro_name": "Pro",
@@ -105,11 +105,11 @@
   "CtaSection": {
     "title": "Chega de cair em <ciladas>ciladas</ciladas>!",
     "subtitle": "Adicione o É Cilada, Bot ao seu Telegram agora mesmo e navegue com a tranquilidade que você merece. É grátis para começar!",
-    "addToTelegram": "Adicionar ao Telegram",
+    "addToTelegram": "Pare de perder dinheiro",
     "stillHaveDoubts": "Ainda com dúvidas?"
   },
   "Footer": {
-    "description": "Sua proteção inteligente contra golpes e fraudes online, direto no Telegram.",
+    "description": "Sua proteção inteligente contra golpes e fraudes online, direto no WhatsApp.",
     "resources": "Recursos",
     "howItWorks": "Como Funciona",
     "plansAndPrices": "Planos e Preços",
@@ -120,6 +120,6 @@
     "contact": "Contato",
     "whatsapp": "WhatsApp",
     "copyright": "© {currentYear} É Cilada, Bot. Todos os direitos reservados. Desenvolvido para sua segurança.",
-    "disclaimer": "É Cilada, Bot é uma ferramenta independente e não possui vínculo com o Reclame Aqui ou Telegram Inc."
+    "disclaimer": "É Cilada, Bot é uma ferramenta independente e não possui vínculo com o Reclame Aqui ou WhatsApp."
   }
 }
