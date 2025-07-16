@@ -1,7 +1,7 @@
 import os
 import logging
 import requests
-from models import WhatsAppSetting
+from ..models import WhatsAppSetting
 
 
 logger = logging.getLogger(__name__)
