@@ -104,21 +104,49 @@ const WhatsappModal = ({
             const result = await linkWithCredential(auth.currentUser, credential);
 
             if (phone) {
-                await updatePhone(phone);
-                setIsVerified(true);
-                console.log("Telefone vinculado:", result.user.phoneNumber);
+                const response = await updatePhone(phone);
+                if (response?.WhatsAppConnect) {
+                    setIsVerified(true);
+                    console.log("Telefone vinculado:", result.user.phoneNumber);
+                } else {
+                    console.error("Erro ao atualizar telefone no backend:", response?.error);
+                    alert("Erro ao atualizar telefone. Tente novamente.");
+                    return
+                }
             } else {
                 console.error("Erro: telefone não encontrado");
             }
-        } catch (error) {
-            console.error("Erro ao confirmar código:", error);
-            alert("Código inválido ou erro ao vincular número.");
+        } catch (error: any) {
+            if (error.code === 'auth/provider-already-linked') {
+                console.warn("Número já vinculado. Atualizando backend mesmo assim.");
+                if (phone) {
+                    const response = await updatePhone(phone);
+                    if (response?.WhatsAppConnect) {
+                        setIsVerified(true);
+                        console.log("Telefone vinculado:");
+                    } else {
+                        console.error("Erro ao atualizar telefone no backend:", response?.error);
+                        alert("Erro ao atualizar telefone. Tente novamente.");
+                        return
+                    }
+                } else {
+                    console.error("Erro: telefone não encontrado");
+                }
+            } else if (error.code === 'auth/invalid-verification-code') {
+                console.error("Código de verificação inválido");
+                alert("Código inválido. Tente novamente.");
+                return;
+            } else {
+                console.error("Erro ao vincular número:", error);
+                alert("Erro ao vincular número. Tente novamente.");
+                return;
+            }
         } finally {
             setIsConnecting(false);
-            setIsOpen(false);
-            setVerificationId(null);
-            setCode("");
         }
+
+
+        setIsOpen(false);
     };
 
     return (

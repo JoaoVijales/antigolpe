@@ -1,6 +1,6 @@
 'use client';
 import React, { createContext, useContext, useState, ReactNode, useCallback, useEffect } from 'react';
-import { AuthResponse, backendService } from '@/services/backendService';
+import { AuthResponse, backendService, ProfileResponse } from '@/services/backendService';
 
 export interface AuthState {
     isAuthenticated: boolean;
@@ -27,7 +27,7 @@ interface AuthContextType extends AuthState {
     loginWithGoogle: (idToken: string) => Promise<AuthResponse | null>;
     register: (idToken: string) => Promise<AuthResponse | null>;
     logout: () => void;
-    updatePhone: (phoneNumber: string) => Promise<void>;
+    updatePhone: (phoneNumber: string) => Promise<ProfileResponse | null>;
     verifyPhone: (code: string) => Promise<void>;
     updateProfile: (data: { displayName: string; phoneNumber: string }) => Promise<void>;
     updateUserName: (userName: string) => Promise<void>
@@ -173,7 +173,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
         }
     }, []);
 
-    const updatePhone = useCallback(async (phoneNumber: string)  => {
+    const updatePhone = useCallback(async (phoneNumber: string): Promise<ProfileResponse | null> => {
         try {
             setState(prev => ({ ...prev, loading: true, error: null }));
             const response = await backendService.updatePhone(phoneNumber);
@@ -181,18 +181,19 @@ export function AuthProvider({ children }: AuthProviderProps) {
                 ...prev,
                 user: prev.user ? {
                     ...prev.user,
-                    phoneNumber: response.phoneNumber,
                     WhatsAppConnect: response.WhatsAppConnect
                 } : null,
                 loading: false,
                 error: null,
             }));
+            return response;
         } catch (error) {
             setState(prev => ({
                 ...prev,
                 loading: false,
                 error: error instanceof Error ? error.message : 'Erro ao atualizar telefone',
             }));
+            return null;
         }
     }, []);
 
