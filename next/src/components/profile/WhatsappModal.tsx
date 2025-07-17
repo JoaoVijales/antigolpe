@@ -44,142 +44,148 @@ interface WhatsappModalProps {
 
 
 const WhatsappModal = ({
-  isOpen,
-  setIsOpen,
-  handleFeatureClick,
+    isOpen,
+    setIsOpen,
+    handleFeatureClick,
 }: WhatsappModalProps): JSX.Element => {
-  const [verificationId, setVerificationId] = useState<string | null>(null);
-  const [code, setCode] = useState("");
-  const [isVerified, setIsVerified] = useState(false);
-  const [isConnecting, setIsConnecting] = useState(false);
-  const [phone, setPhone] = useState<string | null>(null);
-  const { updatePhone } = useAuthContext();
+    const [verificationId, setVerificationId] = useState<string | null>(null);
+    const [code, setCode] = useState("");
+    const [isVerified, setIsVerified] = useState(false);
+    const [isConnecting, setIsConnecting] = useState(false);
+    const [phone, setPhone] = useState<string | null>(null);
+    const { updatePhone } = useAuthContext();
 
-  const setupRecaptcha = () => {
-    try {
-      if (!window.recaptchaVerifier) {
-        window.recaptchaVerifier = new RecaptchaVerifier(auth, "recaptcha-container", {
-          size: "invisible",
-          callback: () => {
-            console.log("Recaptcha resolvido");
-          },
-        });
-      }
-    } catch (err) {
-      console.error("Erro ao iniciar reCAPTCHA:", err);
-    }
-  };
+    const setupRecaptcha = () => {
+        try {
+            if (!window.recaptchaVerifier) {
+                window.recaptchaVerifier = new RecaptchaVerifier(auth, "recaptcha-container", {
+                    size: "invisible",
+                    callback: () => {
+                        console.log("Recaptcha resolvido");
+                    },
+                });
+            }
+        } catch (err) {
+            console.error("Erro ao iniciar reCAPTCHA:", err);
+        }
+    };
 
-  const handleValidPhone = (phoneNumber: string) => {
-    setPhone(phoneNumber);
-  };
+    const handleValidPhone = (phoneNumber: string) => {
+        setPhone(phoneNumber);
+    };
 
-  const sendVerificationCode = async () => {
-    if (!phone) return;
-    try {
-      setupRecaptcha();
-      const appVerifier = window.recaptchaVerifier!;
-      const provider = new PhoneAuthProvider(auth);
-      const verification = await provider.verifyPhoneNumber(`+${phone}`, appVerifier);
-      setVerificationId(verification);
-      alert("Código de verificação enviado via SMS.");
-    } catch (error) {
-      console.error("Erro ao enviar código SMS:", error);
-      alert("Erro ao enviar código SMS.");
-    }
-  };
+    const sendVerificationCode = async () => {
+        if (!phone) return;
+        try {
+            setupRecaptcha();
+            const appVerifier = window.recaptchaVerifier!;
+            const provider = new PhoneAuthProvider(auth);
+            const verification = await provider.verifyPhoneNumber(`+${phone}`, appVerifier);
+            setVerificationId(verification);
+            //alert("Código de verificação enviado via SMS.");
+        } catch (error) {
+            console.error("Erro ao enviar código SMS:", error);
+            //alert("Erro ao enviar código SMS.");
+        }
+    };
 
-  const confirmCode = async () => {
-    if (!verificationId || !auth.currentUser || code.trim().length < 6) return;
+    const confirmCode = async () => {
+        if (!verificationId || !auth.currentUser || code.trim().length < 6) return;
 
-    try {
-      setIsConnecting(true);
-      const credential = PhoneAuthProvider.credential(verificationId, code);
-      const result = await linkWithCredential(auth.currentUser, credential);
+        try {
+            setIsConnecting(true);
+            const credential = PhoneAuthProvider.credential(verificationId, code);
+            const result = await linkWithCredential(auth.currentUser, credential);
 
-      if (phone) {
-        await updatePhone(phone);
-        setIsVerified(true);
-        console.log("Telefone vinculado:", result.user.phoneNumber);
-      } else {
-        console.error("Erro: telefone não encontrado");
-      }
-    } catch (error) {
-      console.error("Erro ao confirmar código:", error);
-      alert("Código inválido ou erro ao vincular número.");
-    } finally {
-      setIsConnecting(false);
-      setIsOpen(false);
-    }
-  };
+            if (phone) {
+                await updatePhone(phone);
+                setIsVerified(true);
+                console.log("Telefone vinculado:", result.user.phoneNumber);
+            } else {
+                console.error("Erro: telefone não encontrado");
+            }
+        } catch (error) {
+            console.error("Erro ao confirmar código:", error);
+            alert("Código inválido ou erro ao vincular número.");
+        } finally {
+            setIsConnecting(false);
+            setIsOpen(false);
+        }
+    };
 
-  return (
-    <Dialog open={isOpen} onOpenChange={setIsOpen}>
-      <DialogContentTyped className="bg-neutral-850 border border-neutral-700 text-white">
-        <DialogHeaderTyped>
-          <DialogTitleTyped className="text-primary">
-            Gerenciar Conexão com WhatsApp
-          </DialogTitleTyped>
-          <DialogDescriptionTyped className="text-gray-400">
-            Conecte ou troque sua conta do WhatsApp. Digite seu número e envie para autenticar.
-          </DialogDescriptionTyped>
-        </DialogHeaderTyped>
+    return (
+        <Dialog open={isOpen} onOpenChange={setIsOpen}>
+            <DialogContentTyped className="bg-neutral-850 border border-neutral-700 text-white">
+                <DialogHeaderTyped>
+                    <DialogTitleTyped className="text-primary">
+                        Gerenciar Conexão com WhatsApp
+                    </DialogTitleTyped>
+                    <DialogDescriptionTyped className="text-gray-400">
+                        Conecte ou troque sua conta do WhatsApp. Digite seu número e envie para autenticar.
+                    </DialogDescriptionTyped>
+                </DialogHeaderTyped>
 
-        <div className="grid gap-4 py-4">
-          {!isVerified ? (
-            <>
-              <InputPhone onValidPhone={handleValidPhone} />
-              <Button
-                onClick={sendVerificationCode}
-                disabled={!phone}
-                className="w-full"
-              >
-                Enviar código
-              </Button>
-
-              {verificationId && (
-                <div className="flex flex-col gap-2">
-                  <input
-                    type="text"
-                    value={code}
-                    onChange={(e) => setCode(e.target.value)}
-                    placeholder="Digite o código SMS"
-                    className="w-full p-2 rounded bg-neutral-800 border border-neutral-600 text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  />
-                  <Button
-                    onClick={confirmCode}
-                    disabled={isConnecting || code.trim().length < 6}
-                    className="w-full"
-                  >
-                    {isConnecting ? 'Conectando...' : 'Confirmar código'}
-                  </Button>
+                <div className="grid gap-4 py-4">
+                    {!isVerified ? (
+                        <>
+                            {!verificationId ? (
+                                <>
+                                    <InputPhone onValidPhone={handleValidPhone} />
+                                    <Button
+                                        onClick={sendVerificationCode}
+                                        disabled={!phone}
+                                        className="w-full"
+                                    >
+                                        Enviar código
+                                    </Button>
+                                </>
+                            ) : (
+                                <>
+                                    {verificationId && (
+                                        <div className="flex flex-col gap-2">
+                                            <input
+                                                type="text"
+                                                value={code}
+                                                //onChange={(e) => setCode(e.target.value)}
+                                                placeholder="Digite o código SMS"
+                                                className="w-full p-2 rounded bg-neutral-800 border border-neutral-600 text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                            />
+                                            <Button
+                                                onClick={confirmCode}
+                                                disabled={isConnecting || code.trim().length < 6}
+                                                className="w-full"
+                                            >
+                                                {isConnecting ? 'Conectando...' : 'Confirmar código'}
+                                            </Button>
+                                        </div>
+                                    )}
+                                </>
+                            )}
+                        </>
+                    ) : (
+                        <div className="text-green-400 text-center text-sm">
+                            ✅ Telefone verificado com sucesso!
+                        </div>
+                    )}
                 </div>
-              )}
-            </>
-          ) : (
-            <div className="text-green-400 text-center text-sm">
-              ✅ Telefone verificado com sucesso!
-            </div>
-          )}
-        </div>
 
-        <DialogFooterTyped>
-          <DialogClose asChild>
-            <Button
-              type="button"
-              variant="secondary"
-              className="bg-neutral-700 hover:bg-neutral-600 text-gray-200"
-              disabled={isConnecting}
-            >
-              Cancelar
-            </Button>
-          </DialogClose>
-        </DialogFooterTyped>
+                <DialogFooterTyped>
+                    <DialogClose asChild>
+                        <Button
+                            type="button"
+                            variant="secondary"
+                            className="bg-neutral-700 hover:bg-neutral-600 text-gray-200"
+                            disabled={isConnecting}
+                        >
+                            Cancelar
+                        </Button>
+                    </DialogClose>
+                </DialogFooterTyped>
 
-        <div id="recaptcha-container" />
-      </DialogContentTyped>
-    </Dialog>
-  );
+                <div id="recaptcha-container" />
+            </DialogContentTyped>
+        </Dialog>
+    );
 };
 
 export default WhatsappModal;
