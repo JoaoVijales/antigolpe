@@ -146,7 +146,7 @@ const WhatsappModal = ({
                                             <input
                                                 type="text"
                                                 value={code}
-                                                //onChange={(e) => setCode(e.target.value)}
+                                                onChange={(e) => setCode(e.target.value)}
                                                 placeholder="Digite o código SMS"
                                                 className="w-full p-2 rounded bg-neutral-800 border border-neutral-600 text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
                                             />

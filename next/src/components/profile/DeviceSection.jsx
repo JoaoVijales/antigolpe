@@ -53,12 +53,12 @@ const DeviceSection = ({ handleFeatureClick }) => {
                     Dispositivos Conectados
                 </h3>
                 <div className="space-y-4">
-                    <div className="flex sm:flex-col items-center justify-between p-4 bg-neutral-800 rounded-lg">
+                    <div className="flex sm:flex-row flex-col items-center justify-between p-4 bg-neutral-800 rounded-lg">
                         <div>
                             <p className="font-medium text-gray-200">Telegram</p>
                             <p className="text-sm text-green-400">{telegram}</p>
                         </div>
-                        <div className="flex gap-4 sm:flex-col">
+                        <div className="flex gap-4 sm:flex-row flex-col">
                             <Button
                                 size="lg"
                                 onClick={() => route.push(telegramUrl)}
@@ -73,12 +73,12 @@ const DeviceSection = ({ handleFeatureClick }) => {
                             </Button>
                         </div>
                     </div>
-                    <div className="flex sm:flex-col items-center justify-between p-4 bg-neutral-800 rounded-lg">
+                    <div className="flex sm:flex-row flex-col items-center justify-between p-4 bg-neutral-800 rounded-lg">
                         <div>
                             <p className="font-medium text-gray-200">WhatsApp</p>
                             <p className="text-sm text-green-400">{whatsapp}</p>
                         </div>
-                        <div className="flex gap-4 sm:flex-col">
+                        <div className="flex gap-4 sm:flex-row flex-col">
                             <Button
                                 size="lg"
                                 onClick={() => route.push(whatsappUrl)}
