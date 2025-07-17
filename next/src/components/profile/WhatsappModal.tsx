@@ -89,6 +89,12 @@ const WhatsappModal = ({
         }
     };
 
+    const resetVerification = () => {
+        setVerificationId(null);
+        setCode("");
+        setIsVerified(false);
+    };
+
     const confirmCode = async () => {
         if (!verificationId || !auth.currentUser || code.trim().length < 6) return;
 
@@ -110,6 +116,8 @@ const WhatsappModal = ({
         } finally {
             setIsConnecting(false);
             setIsOpen(false);
+            setVerificationId(null);
+            setCode("");
         }
     };
 
@@ -142,7 +150,7 @@ const WhatsappModal = ({
                             ) : (
                                 <>
                                     {verificationId && (
-                                        <div className="flex flex-col gap-2">
+                                        <div className="flex flex-col gap-4">
                                             <input
                                                 type="text"
                                                 value={code}
@@ -156,6 +164,12 @@ const WhatsappModal = ({
                                                 className="w-full"
                                             >
                                                 {isConnecting ? 'Conectando...' : 'Confirmar código'}
+                                            </Button>
+                                            <Button
+                                                onClick={resetVerification}
+                                                className="w-full"
+                                            >
+                                                Alterar Numero
                                             </Button>
                                         </div>
                                     )}
@@ -176,6 +190,7 @@ const WhatsappModal = ({
                             variant="secondary"
                             className="bg-neutral-700 hover:bg-neutral-600 text-gray-200"
                             disabled={isConnecting}
+                            onClick={() => resetVerification()}
                         >
                             Cancelar
                         </Button>
