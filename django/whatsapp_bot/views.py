@@ -5,7 +5,7 @@ from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.csrf import ensure_csrf_cookie
 
 from scam_detector.services.whatsapp_service import WhatsappService
-from .utils import hash_phone_number, is_valid_telegram_data, send_purchase_event
+from .utils import format_phone_number, hash_phone_number, is_valid_telegram_data, send_purchase_event
 from scam_detector.services.message_processor import MessageProcessor
 from .models import UserProfile
 from .services import FirebaseService, UserProfileService, PlanService
@@ -803,6 +803,7 @@ def whatsapp_webhook(request):
 
             message = messages[0]
             from_number = message.get('from')
+            from_number = format_phone_number(from_number)
 
             message_body = None
             if message.get('type') == 'text':
