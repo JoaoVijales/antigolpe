@@ -121,7 +121,7 @@ class BackendService {
 
     async updatePhone(phoneNumber: string): Promise<ProfileResponse> {
         await this.getCsrfToken();
-        const response = await ApiService.apiFetch(`${this.backendUrl}/auth/phone`, {
+        const response = await ApiService.apiFetch(`${this.backendUrl}/auth/phone/`, {
             method: 'POST',
             body: JSON.stringify({ phoneNumber: phoneNumber }),
         });

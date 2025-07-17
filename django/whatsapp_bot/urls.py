@@ -31,6 +31,7 @@ urlpatterns = [
     path('auth/login/google/', views.user_login_google, name='user_login_google'),
     path('auth/login/fast/', views.fast_login, name='fast_login'),
     path('auth/register/', views.user_register, name='user_register'),
+    path('auth/phone/', views.user_update_phone_number, name='user_update_phone_number'),
 
     path('checkout/', views.create_checkout_session, name='create_checkout_session'),
 
