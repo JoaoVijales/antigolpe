@@ -850,6 +850,7 @@ def whatsapp_webhook(request):
                     if authed:
                         logger.info(f"whatsapp_webhook: Usuário {user_exists.firebase_uid} autorizado a enviar mensagem.")
                         processor = MessageProcessor()
+                        whatsapp_service.send_calmess_message(to_number=from_number, language=user_exists.language)
                         processor.process_inbound_message(
                             from_number=from_number,
                             message_body=message_body,
